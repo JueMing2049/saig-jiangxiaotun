@@ -1,7 +1,8 @@
 import { Text, View, type JSX } from "nsh";
 import { Button } from "nsh/base";
 import { signal } from "nsh";
-import type { Fact } from "./data";
+import { t, type Fact } from "./data";
+import { lang } from "./store";
 
 export function Card(props: { title?: string; subtitle?: string; children: JSX.Element; class?: string }) {
   return (
@@ -49,14 +50,14 @@ export function EvidenceTag(props: { facts?: Fact[] }) {
   return (
     <View class="mt-2 gap-1">
       <Button onPress={() => open.update((v) => !v)} class="self-start rounded-md border border-border px-2 py-1 active:opacity-80">
-        <Text class="text-xs text-muted-foreground">证据 {facts.length} · {facts[0].source}</Text>
+        <Text class="text-xs text-muted-foreground">{t(lang(), "证据", "Source")} {facts.length} · {facts[0].source}</Text>
       </Button>
       <If when={open()}>
         <View class="gap-1 rounded-md border border-border bg-background p-3">
           <Each of={facts} key={(f: Fact) => f.id}>
             {(f) => <View class="gap-0.5">
               <Text class="text-xs text-foreground">{f().id}</Text>
-              <Text class="text-xs text-muted-foreground">来源：{f().source}{f().page ? " · " + f().page : ""} · 抓取 {f().fetched}</Text>
+              <Text class="text-xs text-muted-foreground">　{t(lang(), "来源", "Source")}：{f().source}{f().page ? " · " + f().page : ""} · {t(lang(), "抓取", "fetched")} {f().fetched}</Text>
             </View>}
           </Each>
         </View>

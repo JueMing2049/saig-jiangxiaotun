@@ -1,7 +1,7 @@
-import { List, Scroll, Text, View, setColorScheme, signal } from "nsh";
+import { List, PanResponder, Scroll, Text, View, keymap, setColorScheme, signal } from "nsh";
 import { Button, Input } from "nsh/base";
 import { mount } from "nsh";
-import { DOMAIN_PODS, chatOpen, clearLocal, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, summon, theme, type Domain, type DockState } from "./src/store";
+import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, summon, theme, type Domain, type DockState } from "./src/store";
 import { screenFor } from "./src/screens";
 import { t, type Lang } from "./src/data";
 import { EvidenceTag } from "./src/ui";
@@ -167,6 +167,17 @@ function Dock() {
 
 function App() {
   setColorScheme("light");
+  keymap.bind("mod+k", () => {
+    dockState.set("full");
+    chatOpen.set(true);
+    summon(t(lang(), "快捷键唤起", "Opened by shortcut"));
+  });
+  keymap.bind("mod+l", () => {
+    lang.update((x: Lang) => (x === "zh" ? "en" : "zh"));
+  });
+  keymap.bind("escape", () => {
+    if (dockState() === "full") { dockState.set("docked"); chatOpen.set(false); }
+  });
   return (
     <View class="relative flex-1 bg-background">
       <TopBar />

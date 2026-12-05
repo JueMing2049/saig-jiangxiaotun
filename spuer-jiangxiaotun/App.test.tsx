@@ -33,3 +33,15 @@ test("进入 SPU 泊位可见四问定层", async () => {
   await app.press("SPU");
   expect(app.texts()).toContain("四问定层");
 });
+
+test("英文切换覆盖线路名", async () => {
+  const app = await open("./App.tsx");
+  await app.keyboard.press("mod+l");
+  expect(app.texts()).toContain("River & Crane Panorama");
+});
+
+test("快捷键唤起引航员", async () => {
+  const app = await open("./App.tsx");
+  await app.keyboard.press("mod+k");
+  expect(app.texts()).toContain("江小豚 · 引航中");
+});

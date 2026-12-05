@@ -9,6 +9,7 @@ export const domain = signal<Domain>("wuhan");
 export const pod = signal("wuhan");
 export const lang = signal<Lang>("zh");
 export const theme = signal<"day" | "night">("day");
+export const dockSide = signal<"left" | "right">("right");
 export const dockState = signal<DockState>("docked");
 export const chatOpen = signal(false);
 export const contextPod = signal("wuhan");

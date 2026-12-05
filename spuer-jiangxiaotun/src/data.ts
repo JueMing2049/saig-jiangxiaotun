@@ -103,8 +103,78 @@ export const PRODUCTS = [
   { id: "community", name: "SPU 社区", role: "AI 实战社区", desc: "订单即教材，AI 工坊组织交付，以订单养才，培养 FDE 并孵化 OPC。", source: "数命SPU社区说明" },
 ];
 
+export const PRODUCT_EN: Record<string, string> = {
+  biwen: "Turns a vague request into tasks, finds the cheapest solution, then organizes suppliers and accepts delivery.",
+  mark: "Tap a card to wake a cultural-relic guide; 300+ museums, about 2.3M cards and 900k users.",
+  engine: "Aggregates compliant model compute for BIWEN and SPU.",
+  community: "Real orders are the curriculum: AI workshops, learning by delivery, FDE training and OPC incubation.",
+};
+
+export const LAYER_DETAIL_EN: Record<string, string> = {
+  bds: "Not an organization or a job title, but a state of mind: telling which tasks suit AI and which still need you.",
+  spu: "One person plus AI is a complete production unit. Taking responsibility is the most overlooked ability.",
+  opx: "Five levels, each with one question. Incorporation changes what you can apply for, not what you can deliver.",
+  fde: "Miss one of the four conditions and it becomes another kind of business; if delivery cost never falls, it is pricier outsourcing.",
+};
+
 export const QUICK = ["必吃美食", "黄鹤楼", "3天行程", "SPU是什么", "怎么报名", "武汉历史", "气候"];
 
 export function t(lang: Lang, zh: string, en: string): string {
   return lang === "zh" ? zh : en;
 }
+
+/** 英文降级词典：线路名称与常见时长/费用标签。 */
+export const STOP_EN: Record<string, string> = {
+  "龟山公园":"Guishan Park","晴川阁":"Qingchuan Pavilion","武汉长江大桥":"Wuhan Yangtze River Bridge",
+  "黄鹤楼公园":"Yellow Crane Tower Park","户部巷 / 斗级营":"Hubu Alley / Doujiying",
+  "东湖樱花园":"East Lake Cherry Blossom Garden","东湖游船至凌波门":"East Lake ferry to Lingbomen",
+  "武汉大学樱花大道":"Wuhan University Cherry Blossom Avenue","昙华林":"Tanhualin",
+  "湖北省博物馆":"Hubei Provincial Museum","东湖听涛景区":"East Lake Tingtao Area",
+  "凌波门栈道":"Lingbomen Boardwalk","武汉大学":"Wuhan University","楚河汉街":"Chu River Han Street",
+  "江汉关大楼":"Jianghanguan Customs House","平和打包厂":"Heping Packing Factory",
+  "黎黄陂路 · 巴公房子":"Lihuangpi Rd · Bagong House","古德寺":"Gude Temple",
+  "知音号夜游":"Zhiyinhao Night Cruise","武汉革命博物馆":"Wuhan Revolutionary Museum",
+  "夜上黄鹤楼":"Night at Yellow Crane Tower","楚望台遗址公园":"Chuwangtai Heritage Park",
+  "八路军武汉办事处旧址":"Eighth Route Army Wuhan Office","东湖荷园":"East Lake Lotus Garden",
+  "沙湖公园":"Shahu Park","木兰山":"Mulan Mountain","木兰草原":"Mulan Grassland",
+  "木兰天池":"Mulan Tianchi","木兰云雾山":"Mulan Yunwu Mountain",
+  "湖北省科技馆":"Hubei Science & Technology Museum","中国建筑科技馆":"China Architecture Museum",
+  "光谷空轨":"Optics Valley Suspended Monorail","光谷步行街":"Optics Valley Pedestrian Street",
+  "武汉欢乐谷":"Happy Valley Wuhan","武商梦时代":"Wushang Dream Time","武汉动物园":"Wuhan Zoo",
+  "琴台站 · 古琴台 / 龟山":"Qintai Station · Guqin Tai / Guishan",
+  "司门口黄鹤楼站":"Simenkou Yellow Crane Tower Station","江汉路站":"Jianghan Road Station",
+  "楚河汉街站":"Chuhehanjie Station",
+};
+
+export function enLabel(v: string): string {
+  const pairs: [string, string][] = [
+    ["免费·扫码预约", "free · QR reservation"], ["免费·预约", "free · reservation"],
+    ["需购票", "ticketed"], ["部分收费", "partly charged"], ["按公告", "per notice"],
+    ["按政策", "per policy"], ["自理", "self-arranged"], ["小时", "h"], ["分钟", "min"],
+    ["半天–1 天", "half–1 day"], ["半天", "half day"], ["晚餐", "dinner"], ["单程", "one way"],
+  ];
+  let out = v;
+  for (const [a, b] of pairs) out = out.split(a).join(b);
+  return out;
+}
+
+export const TIPS_EN: Record<string, string> = {
+  "黄鹤楼建议提前预约购票":"Book Yellow Crane Tower in advance",
+  "全天步行约 8–10 公里，穿舒适鞋":"8–10 km on foot; wear comfortable shoes",
+  "武大樱花季严格预约":"Wuhan University cherry season requires reservation",
+  "樱花园停车难，优先地铁":"Parking is tight; take the metro",
+  "省博提前 3–7 天预约":"Reserve the provincial museum 3–7 days ahead",
+  "编钟演出需另购票":"The bell concert needs a separate ticket",
+  "里份多为石板路，穿舒适鞋":"Stone-paved lanes; wear comfortable shoes",
+  "八七会议会址免费登记":"August 7th site: free registration",
+  "多为室内场馆，雨天友好":"Mostly indoors; rain-friendly",
+  "绿道适合骑行与漫步":"The greenway suits cycling and walking",
+  "节假日优先公共交通":"Prefer public transport on holidays",
+  "适合 2–3 天微度假":"Good for a 2–3 day short break",
+  "草原夜间常有篝火晚会":"Evening bonfire events on the grassland",
+  "科技馆影院票需现场预约，名额紧张":"Theater tickets are on-site only and limited",
+  "空轨为国内首条商业运营线路":"China's first commercial suspended monorail",
+  "周末排队较长，建议早到":"Weekend queues; arrive early",
+  "三日版：江湖全景 → 汉口漫游 → 赛博潮流":"3-day: panorama → Hankou → cyber",
+  "一张地铁票串起三镇":"One metro ticket links all three towns",
+};

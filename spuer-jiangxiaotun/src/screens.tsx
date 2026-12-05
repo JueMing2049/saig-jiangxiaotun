@@ -2,8 +2,8 @@ import { Scroll, Text, View, signal, type JSX } from "nsh";
 import { Button } from "nsh/base";
 import { Card, EvidenceTag, LinkButton, Pill, Row } from "./ui";
 import {
-  FACTS, LAYERS, OPX_LEVELS, PRODUCTS, ROUTES, t,
-  type Fact, type Lang, type TripRoute,
+  FACTS, LAYERS, OPX_LEVELS, PRODUCTS, ROUTES, STOP_EN, TIPS_EN, PRODUCT_EN, LAYER_DETAIL_EN, enLabel, t,
+  type Fact, type TripRoute,
 } from "./data";
 import {
   answered, filters, goPod, lang, opxLevel,
@@ -83,7 +83,12 @@ export function WuhanScreen() {
           <View class="gap-1">
             <Text class="text-base font-semibold text-foreground">{lang() === "zh" ? chosen().name : chosen().en}</Text>
             <Each of={chosen().stops} key={(s) => s.name}>
-              {(s, i) => <Text class="text-sm leading-6 text-foreground">{i() + 1}. {s().name} · {s().time} · {s().cost}</Text>}
+              {(s, i) => <Text class="text-sm leading-6 text-foreground">{i() + 1}. {lang() === "zh" ? s().name : (STOP_EN[s().name] ?? s().name)} · {lang() === "zh" ? s().time : enLabel(s().time)} · {lang() === "zh" ? s().cost : enLabel(s().cost)}</Text>}
+            </Each>
+          </View>
+          <View class="gap-0.5">
+            <Each of={chosen().tips} key={(x) => x}>
+              {(x) => <Text class="text-xs text-muted-foreground">{lang() === "zh" ? x() : (TIPS_EN[x()] ?? x())}</Text>}
             </Each>
           </View>
           <View class="flex-row flex-wrap gap-2">
@@ -109,7 +114,7 @@ export function GuangguScreen() {
           <FactBlock facts={[ROUTES[7] && FACTS.find((x) => x.id === "wh.research")].filter(Boolean) as Fact[]} />
           <View class="gap-1">
             <Each of={ROUTES[7].stops} key={(s) => s.name}>
-              {(s) => <Text class="text-sm leading-6 text-foreground">{s().name} · {s().time}</Text>}
+              {(s) => <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? s().name : (STOP_EN[s().name] ?? s().name)} · {lang() === "zh" ? s().time : enLabel(s().time)}</Text>}
             </Each>
           </View>
           <MoreButton routeId="r8" />
@@ -127,9 +132,9 @@ export function ZhiminliScreen() {
           <FactBlock facts={factsOf("zhiminli.")} />
           <FactBlock facts={factsOf("community.mode")} />
           <View class="gap-1">
-            <Text class="text-sm leading-6 text-foreground">{t(lang(), "地铁：江汉路站（2、6 号线）／大智路站（1、6 号线）", "Metro: Jianghan Road / Dazhi Road")}</Text>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "地铁：江汉路站（2、6 号线）／大智路站（1、6 号线）", "Metro: Jianghan Road (Lines 2/6) or Dazhi Road (Lines 1/6)")}</Text>
             <Text class="text-sm leading-6 text-foreground">{t(lang(), "周边过早：山海关路、兰陵路；宵夜：万松园", "Breakfast: Shanhaiguan Rd, Lanling Rd. Late night: Wansongyuan")}</Text>
-            <Text class="text-sm leading-6 text-foreground">{t(lang(), "无障碍：共享展厅与工坊在同层，可询问接待员", "Accessibility: shared showroom and workshop on the same level")}</Text>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "无障碍：共享展厅与工坊在同层，可询问接待员", "Accessibility: shared showroom and workshop on the same level; ask the receptionist")}</Text>
           </View>
           <MoreButton />
         </Card>
@@ -157,10 +162,10 @@ export function SaigScreen() {
           </View>
         </Card>
         <Card title={t(lang(), "日程", "Schedule")}>
-          <Text class="text-sm leading-6 text-foreground">12.17 {t(lang(), "预备日·签到与彩排", "Preparation")}</Text>
-          <Text class="text-sm leading-6 text-foreground">12.18 {t(lang(), "开城·主论坛·点亮老街", "Opening + forum")}</Text>
-          <Text class="text-sm leading-6 text-foreground">12.19 {t(lang(), "人间·创业决赛与两岸对话", "Finals + dialogue")}</Text>
-          <Text class="text-sm leading-6 text-foreground">12.20 {t(lang(), "知音·长者照护课与开放日", "Care class + open day")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.17 {t(lang(), "预备日·签到与彩排", "Preparation: check-in and rehearsal")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.18 {t(lang(), "开城·主论坛·点亮老街", "Opening, forum and street lighting")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.19 {t(lang(), "人间·创业决赛与两岸对话", "Startup finals and cross-strait dialogue")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.20 {t(lang(), "知音·长者照护课与开放日", "Elder care class and open day")}</Text>
           <EvidenceTag facts={factsOf("saig.")} />
         </Card>
       </View>
@@ -256,7 +261,7 @@ export function LayerScreen(props: { id: string }) {
           </Card>
         </If>
         <Card title={layer.code + " · " + (lang() === "zh" ? layer.name : layer.en)} subtitle={lang() === "zh" ? layer.criteria : layer.criteriaEn}>
-          <Text class="text-base leading-7 text-foreground">{lang() === "zh" ? layer.detail : layer.detail}</Text>
+          <Text class="text-base leading-7 text-foreground">{lang() === "zh" ? layer.detail : (LAYER_DETAIL_EN[layer.id] ?? layer.detail)}</Text>
           <Text class="text-xs text-muted-foreground">{layer.source}</Text>
           <MoreButton />
         </Card>
@@ -301,7 +306,7 @@ export function TechScreen() {
         <View class="gap-3">
           <Each of={PRODUCTS} key={(p) => p.id}>
             {(p) => <Card title={p().name} subtitle={p().role}>
-              <Text class="text-sm leading-6 text-foreground">{p().desc}</Text>
+              <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? p().desc : (PRODUCT_EN[p().id] ?? p().desc)}</Text>
               <Text class="text-xs text-muted-foreground">{p().source}</Text>
               <If when={p().id === "biwen"}>
                 <LinkButton label={t(lang(), "运行需求拆解演示器", "Run the demo")} onPress={runDemo} />
