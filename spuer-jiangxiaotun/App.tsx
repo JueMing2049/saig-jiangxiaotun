@@ -1,10 +1,11 @@
-import { List, PanResponder, Scroll, Text, View, keymap, setColorScheme, signal } from "nsh";
+import { Image, List, PanResponder, Scroll, Text, View, keymap, setColorScheme, signal } from "nsh";
 import { Button, Input } from "nsh/base";
 import { mount } from "nsh";
-import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, summon, theme, type Domain, type DockState } from "./src/store";
+import mascot from "./assets/mascot.png";
+import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, sourcesOpen, summon, theme, type Domain, type DockState } from "./src/store";
 import { screenFor } from "./src/screens";
-import { t, type Lang } from "./src/data";
-import { EvidenceTag } from "./src/ui";
+import { FACTS, t, type Lang } from "./src/data";
+import { EvidenceTag, SourcePanel } from "./src/ui";
 
 const domains: { id: Domain; zh: string; en: string }[] = [
   { id: "wuhan", zh: "光聚武汉", en: "Wuhan" },
@@ -35,6 +36,12 @@ function TopBar() {
             class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80"
           >
             <Text class="text-sm">{lang() === "zh" ? "中 / EN" : "EN / 中"}</Text>
+          </Button>
+          <Button
+            onPress={() => sourcesOpen.update((v) => !v)}
+            class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80"
+          >
+            <Text class="text-sm">{t(lang(), "资料来源", "Sources")}</Text>
           </Button>
           <Button
             onPress={clearLocal}
@@ -159,7 +166,7 @@ function Dock() {
         }}
         class="h-14 w-14 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80"
       >
-        <Text class="text-lg font-semibold text-primary-foreground">豚</Text>
+        <Image src={mascot} class="h-12 w-12 rounded-full" />
       </Button>
     </View>
   );
@@ -184,6 +191,9 @@ function App() {
       <Waterline />
       {screenFor(pod())}
       <Dock />
+      <If when={sourcesOpen()}>
+        <SourcePanel facts={FACTS} onClose={() => sourcesOpen.set(false)} />
+      </If>
     </View>
   );
 }

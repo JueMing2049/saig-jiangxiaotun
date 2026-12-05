@@ -1,4 +1,4 @@
-import { Text, View, type JSX } from "nsh";
+import { Scroll, Text, View, type JSX } from "nsh";
 import { Button } from "nsh/base";
 import { signal } from "nsh";
 import { t, type Fact } from "./data";
@@ -77,5 +77,37 @@ export function Row(props: { label: string; value: string; note?: string; onPres
       </View>
       <Text class="text-xs text-muted-foreground">{props.value}</Text>
     </Button>
+  );
+}
+
+export function SourcePanel(props: { facts: Fact[]; onClose: () => void }) {
+  const unique = (): { key: string; source: string; page: string; count: number }[] => {
+    const map = new Map<string, { key: string; source: string; page: string; count: number }>();
+    for (const f of props.facts) {
+      const key = f.source + " · " + (f.page ?? "—");
+      const hit = map.get(key);
+      if (hit) hit.count += 1;
+      else map.set(key, { key, source: f.source, page: f.page ?? "—", count: 1 });
+    }
+    return Array.from(map.values());
+  };
+  return (
+    <View class="absolute right-5 top-24 z-20 w-[380px] max-w-[360px] gap-3 rounded-(--radius) border border-border bg-card p-4">
+      <View class="flex-row items-center justify-between">
+        <Text class="text-base font-semibold text-foreground">{t(lang(), "资料室", "Source room")}</Text>
+        <Button onPress={props.onClose} class="rounded-md px-2 py-1">
+          <Text class="text-xs text-muted-foreground">{t(lang(), "关闭", "Close")}</Text>
+        </Button>
+      </View>
+      <Text class="text-xs text-muted-foreground">{t(lang(), "本应用只使用以下资料；所有事实均可追溯。", "Every fact in this app comes from these sources.")}</Text>
+      <Scroll class="max-h-[520px]">
+        <Each of={unique()} key={(x) => x.key}>
+          {(x) => <View class="gap-0.5 border-b border-border py-2">
+            <Text class="text-sm text-foreground">{x().source}</Text>
+            <Text class="text-xs text-muted-foreground">{x().page} · {x().count} {t(lang(), "条", "items")}</Text>
+          </View>}
+        </Each>
+      </Scroll>
+    </View>
   );
 }

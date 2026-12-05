@@ -10,6 +10,7 @@ export const pod = signal("wuhan");
 export const lang = signal<Lang>("zh");
 export const theme = signal<"day" | "night">("day");
 export const dockSide = signal<"left" | "right">("right");
+export const sourcesOpen = signal(false);
 export const dockState = signal<DockState>("docked");
 export const chatOpen = signal(false);
 export const contextPod = signal("wuhan");
@@ -34,9 +35,6 @@ void Storage.getItem("jxt.chat").then((v) => {
       nextId = saved.reduce((m, x) => Math.max(m, x.id), 1) + 1;
     }
   } catch { /* 忽略损坏的本地记录 */ }
-});
-void Storage.getItem("jxt.pod").then((v) => {
-  if (v && DOMAIN_PODS && Object.values(DOMAIN_PODS).some((list) => list.indexOf(v) >= 0)) goPod(v, false);
 });
 export function saveCard(): void {
   void Storage.setItem("jxt.card", JSON.stringify({ answered: answered(), opx: opxLevel() }));
@@ -75,6 +73,11 @@ export const POD_EN: Record<string, string> = {
   biwen: "BIWEN", mark: "Mark Print", engine: "Super-brain", community: "SPU Community",
 };
 
+const initialId = (UrlScheme.url() ?? "").split("#/")[1]?.split("?")[0] ?? "";
+if (initialId && Object.values(DOMAIN_PODS).some((list) => list.indexOf(initialId) >= 0)) goPod(initialId, false);
+void Storage.getItem("jxt.pod").then((v) => {
+  if (!initialId && v && Object.values(DOMAIN_PODS).some((list) => list.indexOf(v) >= 0)) goPod(v, false);
+});
 export function podName(id: string, l: Lang = lang()): string {
   return l === "zh" ? (POD_NAMES[id] ?? id) : (POD_EN[id] ?? id);
 }
@@ -85,7 +88,7 @@ export function goPod(id: string, push = true): void {
   pod.set(id);
   contextPod.set(id);
   contextRoute.set(null);
-  if (push) UrlScheme.setUrl("/" + id, { history: "push" });
+  if (push) UrlScheme.setUrl("#/" + id, { history: "push" });
   void Storage.setItem("jxt.pod", id);
 }
 

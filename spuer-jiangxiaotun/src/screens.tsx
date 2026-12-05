@@ -20,7 +20,6 @@ function FactBlock(props: { facts: Fact[] }) {
       <Each of={props.facts} key={(f: Fact) => f.id}>
         {(f) => <View class="gap-0.5">
           <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? f().zh : f().en}</Text>
-          <Text class="text-xs text-muted-foreground">{f().source}{f().page ? " · " + f().page : ""}</Text>
         </View>}
       </Each>
     </View>
@@ -58,7 +57,7 @@ export function WuhanScreen() {
           </View>
         </Card>
 
-        <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "来自《2026 武汉旅游产品手册》线路攻略", "From the Wuhan Tourism Product Handbook")}>
+        <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "含分日安排、时长、票价与预约要点", "With daily plan, duration, cost and booking notes")}>
           <View class="gap-1">
             <Each of={ROUTES} key={(r: TripRoute) => r.id}>
               {(r) => <Row
@@ -262,7 +261,6 @@ export function LayerScreen(props: { id: string }) {
         </If>
         <Card title={layer.code + " · " + (lang() === "zh" ? layer.name : layer.en)} subtitle={lang() === "zh" ? layer.criteria : layer.criteriaEn}>
           <Text class="text-base leading-7 text-foreground">{lang() === "zh" ? layer.detail : (LAYER_DETAIL_EN[layer.id] ?? layer.detail)}</Text>
-          <Text class="text-xs text-muted-foreground">{layer.source}</Text>
           <MoreButton />
         </Card>
         {props.id === "opx" && (
@@ -307,7 +305,6 @@ export function TechScreen() {
           <Each of={PRODUCTS} key={(p) => p.id}>
             {(p) => <Card title={p().name} subtitle={p().role}>
               <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? p().desc : (PRODUCT_EN[p().id] ?? p().desc)}</Text>
-              <Text class="text-xs text-muted-foreground">{p().source}</Text>
               <If when={p().id === "biwen"}>
                 <LinkButton label={t(lang(), "运行需求拆解演示器", "Run the demo")} onPress={runDemo} />
               </If>
