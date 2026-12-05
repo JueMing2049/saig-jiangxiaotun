@@ -1,0 +1,134 @@
+# comet-execution: managed-run
+schema: comet.native.v4
+name: jiangxiaotun-agent
+language: zh-CN
+phase: shape
+status: await-user
+state_version: 2
+brief: brief.md
+document_constraints_version: 3
+spec_changes:
+  - capability: jiangxiaotun-receptionist
+    operation: create
+    source: specs/jiangxiaotun-receptionist/spec.md
+workspace:
+  isolation: current
+  change_branch: main
+  target_branch: main
+  finish: null
+loop:
+  stage: await-user
+  goal_cycle: 1
+  iteration: 0
+  attempt: 0
+  retry_epoch: 0
+  failed_iteration_count: 0
+  no_progress_count: 0
+  execution_failure_count: 0
+  previous_unresolved_ids: []
+  next_action: confirm-shape
+acceptance:
+  - id: A1
+    source: brief.md
+    text: A1 四项赛题功能（介绍武汉、介绍数命 SPU 社区、武汉旅游规划、介绍 SPU 与
+      SAIG）均可从首屏一次点击到达并完成一次完整问答，各有一条直达 URL 与第二入口。
+    result: pending
+    reason: null
+  - id: A2
+    source: brief.md
+    text: A2 Top10
+      线路数据完整，每条含分日安排、单点时长、票价或免费、预约要点与手册页码；行程生成器支持天数／季节／预算／兴趣筛选，「换一换」同档内轮换并保留必去锚点。
+    result: pending
+    reason: null
+  - id: A3
+    source: brief.md
+    text: A3 三域十二泊位导航成立：顶栏只有三个域，域内四泊位、无第三级导航，每格独立 URL；点击「更多介绍／路线」触发唤豚并自动带入当前域／泊位／线路
+      ID。
+    result: pending
+    reason: null
+  - id: A4
+    source: brief.md
+    text: A4 江小豚位于右下角并具备泊靠／探头／全展三态，滚动时下沉避让，移动端不遮挡输入区，⌘/Ctrl+K 可唤起，空闲提示 45 秒冷却。
+    result: pending
+    reason: null
+  - id: A5
+    source: brief.md
+    text: A5 日光江城与夜江灯影双主题共用语义 token，切换只换语义色不改布局，正文对比度不低于 4.5:1，表现层无裸色值。
+    result: pending
+    reason: null
+  - id: A6
+    source: brief.md
+    text: A6 超体 SPU 按 BDS 基础认知→SPU 个体单元→OPX 组织形态→FDE
+      交付形态四层递进；每层一条判断标准与层内刻度；四问定层，坐标卡输出位置／最多三条缺口／三个动作／证据锚点；不排名、不评判、不上传。
+    result: pending
+    reason: null
+  - id: A7
+    source: brief.md
+    text: A7 每条事实带
+      id／来源／抓取日／语言／置信度，无据时回答资料里没有并给替代入口，事实后可展开证据角标来源卡；票价、赛程、奖金、截止日期取原值不推算。
+    result: pending
+    reason: null
+  - id: A8
+    source: brief.md
+    text: A8 A3 智民里讲空间、C4 SPU 社区讲机制、A2 光谷讲产业，三格无同义段落；BIWEN
+      需求拆解演示器离线可用并标注非线上引擎；外链为舷窗卡且返回后保持状态与滚动位置。
+    result: pending
+    reason: null
+  - id: A9
+    source: brief.md
+    text: A9 首屏＋四功能＋SAIG 中英切换无溢出、无截断、无生硬直译，朗读默认关闭且可在设置中开启。
+    result: pending
+    reason: null
+  - id: A10
+    source: brief.md
+    text: A10 工程目录为 spuer-jiangxiaotun，NSH TSX
+      模式；src/theme、src/ui、src/store、src/data、src/features 五层齐备；features 只依赖
+      src/ui，不直接引用 nsh/base 控件；对话列表使用虚拟化 List；交互键盘可达且焦点可见。
+    result: pending
+    reason: null
+  - id: A11
+    source: brief.md
+    text: A11 nsh check、nsh build、nsh test 全绿；nsh package --target web 产物部署到可公开访问
+      URL；.wasm 以 application/wasm 返回，index.html 与 manifest 为 no-cache，其余
+      immutable，SPA 重写与 CSP 配置正确；现场有离线包。
+    result: pending
+    reason: null
+  - id: A12
+    source: brief.md
+    text: A12 首屏下载不超过 1.5MB gzip，中端安卓 4G 三秒内可交互，reduced motion 生效。
+    result: pending
+    reason: null
+  - id: A13
+    source: brief.md
+    text: A13 坐标卡答案与对话记录仅存本机 localStorage，BYOK 模型 Key 不上传不写日志，设置中一键清除。
+    result: pending
+    reason: null
+  - id: A14
+    source: brief.md
+    text: A14 工作区存在 DEVELOPMENT.md，含影响地图与故事地图，并与 brief、spec、A1–A15 验收项一一对应。
+    result: pending
+    reason: null
+  - id: A15
+    source: brief.md
+    text: A15 赛事 PDF／DOCX、对标截图、设计稿位图与 .workbuddy 目录不进入版本库，README 说明仓库与工程目录约定。
+    result: pending
+    reason: null
+builder_handoff: null
+blockers: []
+verification: null
+history: []
+history_overflow:
+  dropped_entries: 0
+  first_dropped_at: null
+  last_dropped_at: null
+  outcome_counts:
+    pass: 0
+    fail: 0
+    blocked: 0
+    execution-error: 0
+    recovery: 0
+verification_result: pending
+verification_report: null
+archived: false
+created_at: 2026-12-05T08:49:19.827Z
+run_checkpoint: {"schema":"comet.workflow-run-checkpoint.v1","hash":"155003930f27902239823edf2536caa64ea1134f809b74f323cb46613fff264e","run":{"protocolVersion":1,"schemaVersion":1,"runId":"jiangxiaotun-agent","revision":1,"workflow":{"id":"comet-native","version":"4","hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb"},"definitionHashes":{"[\"comet-native\",\"4\"]":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb"},"initialStateHash":"8bab8bc40c68ea4863ce03f2281d9722537aa93981b568c6d1720054a8e1e33f","input":{"artifactRootRef":"docs","name":"jiangxiaotun-agent","task":"SPUer-江小豚智能体应用开发：在 D:/SAIG-江小豚 工作区，把《【方案】SPUer·江小豚-前期讨论稿-v0.1.html》(v0.2) 定稿为开发文档，必须包含影响地图与故事地图；满足 SAIG 线上赛题四项功能（介绍武汉、介绍数命SPU社区、武汉旅游规划、介绍SPU与SAIG），同时具备服务 SPUer 生态级/平台级潜力；三大板块光聚武汉/超体SPU/数命科技各四子格；用 NSH(TSX) 框架开发，Web 为唯一发布面；工程目录统一 spuer-jiangxiaotun。我审阅通过开发文档后再执行开发。"},"state":{"acceptance":[{"id":"A1","reason":null,"result":"pending","source":"brief.md","text":"A1 四项赛题功能（介绍武汉、介绍数命 SPU 社区、武汉旅游规划、介绍 SPU 与 SAIG）均可从首屏一次点击到达并完成一次完整问答，各有一条直达 URL 与第二入口。"},{"id":"A2","reason":null,"result":"pending","source":"brief.md","text":"A2 Top10 线路数据完整，每条含分日安排、单点时长、票价或免费、预约要点与手册页码；行程生成器支持天数／季节／预算／兴趣筛选，「换一换」同档内轮换并保留必去锚点。"},{"id":"A3","reason":null,"result":"pending","source":"brief.md","text":"A3 三域十二泊位导航成立：顶栏只有三个域，域内四泊位、无第三级导航，每格独立 URL；点击「更多介绍／路线」触发唤豚并自动带入当前域／泊位／线路 ID。"},{"id":"A4","reason":null,"result":"pending","source":"brief.md","text":"A4 江小豚位于右下角并具备泊靠／探头／全展三态，滚动时下沉避让，移动端不遮挡输入区，⌘/Ctrl+K 可唤起，空闲提示 45 秒冷却。"},{"id":"A5","reason":null,"result":"pending","source":"brief.md","text":"A5 日光江城与夜江灯影双主题共用语义 token，切换只换语义色不改布局，正文对比度不低于 4.5:1，表现层无裸色值。"},{"id":"A6","reason":null,"result":"pending","source":"brief.md","text":"A6 超体 SPU 按 BDS 基础认知→SPU 个体单元→OPX 组织形态→FDE 交付形态四层递进；每层一条判断标准与层内刻度；四问定层，坐标卡输出位置／最多三条缺口／三个动作／证据锚点；不排名、不评判、不上传。"},{"id":"A7","reason":null,"result":"pending","source":"brief.md","text":"A7 每条事实带 id／来源／抓取日／语言／置信度，无据时回答资料里没有并给替代入口，事实后可展开证据角标来源卡；票价、赛程、奖金、截止日期取原值不推算。"},{"id":"A8","reason":null,"result":"pending","source":"brief.md","text":"A8 A3 智民里讲空间、C4 SPU 社区讲机制、A2 光谷讲产业，三格无同义段落；BIWEN 需求拆解演示器离线可用并标注非线上引擎；外链为舷窗卡且返回后保持状态与滚动位置。"},{"id":"A9","reason":null,"result":"pending","source":"brief.md","text":"A9 首屏＋四功能＋SAIG 中英切换无溢出、无截断、无生硬直译，朗读默认关闭且可在设置中开启。"},{"id":"A10","reason":null,"result":"pending","source":"brief.md","text":"A10 工程目录为 spuer-jiangxiaotun，NSH TSX 模式；src/theme、src/ui、src/store、src/data、src/features 五层齐备；features 只依赖 src/ui，不直接引用 nsh/base 控件；对话列表使用虚拟化 List；交互键盘可达且焦点可见。"},{"id":"A11","reason":null,"result":"pending","source":"brief.md","text":"A11 nsh check、nsh build、nsh test 全绿；nsh package --target web 产物部署到可公开访问 URL；.wasm 以 application/wasm 返回，index.html 与 manifest 为 no-cache，其余 immutable，SPA 重写与 CSP 配置正确；现场有离线包。"},{"id":"A12","reason":null,"result":"pending","source":"brief.md","text":"A12 首屏下载不超过 1.5MB gzip，中端安卓 4G 三秒内可交互，reduced motion 生效。"},{"id":"A13","reason":null,"result":"pending","source":"brief.md","text":"A13 坐标卡答案与对话记录仅存本机 localStorage，BYOK 模型 Key 不上传不写日志，设置中一键清除。"},{"id":"A14","reason":null,"result":"pending","source":"brief.md","text":"A14 工作区存在 DEVELOPMENT.md，含影响地图与故事地图，并与 brief、spec、A1–A15 验收项一一对应。"},{"id":"A15","reason":null,"result":"pending","source":"brief.md","text":"A15 赛事 PDF／DOCX、对标截图、设计稿位图与 .workbuddy 目录不进入版本库，README 说明仓库与工程目录约定。"}],"archived":false,"blockers":[],"brief":"brief.md","builder_handoff":null,"created_at":"2026-12-05T08:49:19.827Z","document_constraints_version":3,"history":[],"history_overflow":{"dropped_entries":0,"first_dropped_at":null,"last_dropped_at":null,"outcome_counts":{"blocked":0,"execution-error":0,"fail":0,"pass":0,"recovery":0}},"language":"zh-CN","loop":{"attempt":0,"execution_failure_count":0,"failed_iteration_count":0,"goal_cycle":1,"iteration":0,"next_action":"confirm-shape","no_progress_count":0,"previous_unresolved_ids":[],"retry_epoch":0,"stage":"await-user"},"name":"jiangxiaotun-agent","phase":"shape","schema":"comet.native.v4","spec_changes":[{"capability":"jiangxiaotun-receptionist","operation":"create","source":"specs/jiangxiaotun-receptionist/spec.md"}],"state_version":2,"status":"await-user","verification":null,"verification_report":null,"verification_result":"pending","workspace":{"change_branch":"main","finish":null,"isolation":"current","target_branch":"main"}},"status":"waiting","sequence":2,"actions":[{"attempt":1,"claim":{"executorId":"native-host","sessionId":"021b9410-2d7e-4591-bd7f-29498cc88b56","token":"portable-2c3eb5f364d35ff6a64275dff88ab1f45a3a659a15f2af95c3bcc13876ea60c6"},"executionOrigin":{"workflow":{"hash":"a4e64ffbd76a550331a69bca1a149bcae73b6fabe8117152be4bfc1abf28d8eb","id":"comet-native","version":"4"}},"id":"jiangxiaotun-agent:1","input":{"input":{"artifactRootRef":"docs","name":"jiangxiaotun-agent","task":"SPUer-江小豚智能体应用开发：在 D:/SAIG-江小豚 工作区，把《【方案】SPUer·江小豚-前期讨论稿-v0.1.html》(v0.2) 定稿为开发文档，必须包含影响地图与故事地图；满足 SAIG 线上赛题四项功能（介绍武汉、介绍数命SPU社区、武汉旅游规划、介绍SPU与SAIG），同时具备服务 SPUer 生态级/平台级潜力；三大板块光聚武汉/超体SPU/数命科技各四子格；用 NSH(TSX) 框架开发，Web 为唯一发布面；工程目录统一 spuer-jiangxiaotun。我审阅通过开发文档后再执行开发。"},"outputs":{}},"inputHash":"07dc910731ca13d39330b36b1f0c1e450da4c2f6dd1ecdf9db7bbd1ce5d14f0b","outcome":{"actionId":"jiangxiaotun-agent:1","attempt":1,"claimToken":"portable-2c3eb5f364d35ff6a64275dff88ab1f45a3a659a15f2af95c3bcc13876ea60c6","inputHash":"07dc910731ca13d39330b36b1f0c1e450da4c2f6dd1ecdf9db7bbd1ce5d14f0b","outcomeId":"native-result-d855e2f129ea416222c137d4f13b94fee54f9e1d8593b20fd5600b5abdd46b55","output":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1 四项赛题功能（介绍武汉、介绍数命 SPU 社区、武汉旅游规划、介绍 SPU 与 SAIG）均可从首屏一次点击到达并完成一次完整问答，各有一条直达 URL 与第二入口。"},{"id":"A2","source":"brief.md","text":"A2 Top10 线路数据完整，每条含分日安排、单点时长、票价或免费、预约要点与手册页码；行程生成器支持天数／季节／预算／兴趣筛选，「换一换」同档内轮换并保留必去锚点。"},{"id":"A3","source":"brief.md","text":"A3 三域十二泊位导航成立：顶栏只有三个域，域内四泊位、无第三级导航，每格独立 URL；点击「更多介绍／路线」触发唤豚并自动带入当前域／泊位／线路 ID。"},{"id":"A4","source":"brief.md","text":"A4 江小豚位于右下角并具备泊靠／探头／全展三态，滚动时下沉避让，移动端不遮挡输入区，⌘/Ctrl+K 可唤起，空闲提示 45 秒冷却。"},{"id":"A5","source":"brief.md","text":"A5 日光江城与夜江灯影双主题共用语义 token，切换只换语义色不改布局，正文对比度不低于 4.5:1，表现层无裸色值。"},{"id":"A6","source":"brief.md","text":"A6 超体 SPU 按 BDS 基础认知→SPU 个体单元→OPX 组织形态→FDE 交付形态四层递进；每层一条判断标准与层内刻度；四问定层，坐标卡输出位置／最多三条缺口／三个动作／证据锚点；不排名、不评判、不上传。"},{"id":"A7","source":"brief.md","text":"A7 每条事实带 id／来源／抓取日／语言／置信度，无据时回答资料里没有并给替代入口，事实后可展开证据角标来源卡；票价、赛程、奖金、截止日期取原值不推算。"},{"id":"A8","source":"brief.md","text":"A8 A3 智民里讲空间、C4 SPU 社区讲机制、A2 光谷讲产业，三格无同义段落；BIWEN 需求拆解演示器离线可用并标注非线上引擎；外链为舷窗卡且返回后保持状态与滚动位置。"},{"id":"A9","source":"brief.md","text":"A9 首屏＋四功能＋SAIG 中英切换无溢出、无截断、无生硬直译，朗读默认关闭且可在设置中开启。"},{"id":"A10","source":"brief.md","text":"A10 工程目录为 spuer-jiangxiaotun，NSH TSX 模式；src/theme、src/ui、src/store、src/data、src/features 五层齐备；features 只依赖 src/ui，不直接引用 nsh/base 控件；对话列表使用虚拟化 List；交互键盘可达且焦点可见。"},{"id":"A11","source":"brief.md","text":"A11 nsh check、nsh build、nsh test 全绿；nsh package --target web 产物部署到可公开访问 URL；.wasm 以 application/wasm 返回，index.html 与 manifest 为 no-cache，其余 immutable，SPA 重写与 CSP 配置正确；现场有离线包。"},{"id":"A12","source":"brief.md","text":"A12 首屏下载不超过 1.5MB gzip，中端安卓 4G 三秒内可交互，reduced motion 生效。"},{"id":"A13","source":"brief.md","text":"A13 坐标卡答案与对话记录仅存本机 localStorage，BYOK 模型 Key 不上传不写日志，设置中一键清除。"},{"id":"A14","source":"brief.md","text":"A14 工作区存在 DEVELOPMENT.md，含影响地图与故事地图，并与 brief、spec、A1–A15 验收项一一对应。"},{"id":"A15","source":"brief.md","text":"A15 赛事 PDF／DOCX、对标截图、设计稿位图与 .workbuddy 目录不进入版本库，README 说明仓库与工程目录约定。"}],"children":null,"specChanges":[{"capability":"jiangxiaotun-receptionist","operation":"create","source":"specs/jiangxiaotun-receptionist/spec.md"}]},"status":"succeeded"},"protocolVersion":1,"receipts":[{"hash":"1afdc15b622403af098d18bbb94fa653dba5951c96e72fd77e02a7cdb50fb330","outcomeId":"native-result-d855e2f129ea416222c137d4f13b94fee54f9e1d8593b20fd5600b5abdd46b55"}],"reconciliations":[],"ref":"native-shape-prepare","requiredCapabilities":[],"retry":"manual","runId":"jiangxiaotun-agent","status":"succeeded","stepId":"shape.prepare","type":"call_tool"}],"actionContexts":{"jiangxiaotun-agent:1":{"results":{},"sequence":1}},"waits":[{"id":"jiangxiaotun-agent:2","stepId":"shape.confirm","sequence":2,"status":"pending","proposal":{"input":{"artifactRootRef":"docs","name":"jiangxiaotun-agent","task":"SPUer-江小豚智能体应用开发：在 D:/SAIG-江小豚 工作区，把《【方案】SPUer·江小豚-前期讨论稿-v0.1.html》(v0.2) 定稿为开发文档，必须包含影响地图与故事地图；满足 SAIG 线上赛题四项功能（介绍武汉、介绍数命SPU社区、武汉旅游规划、介绍SPU与SAIG），同时具备服务 SPUer 生态级/平台级潜力；三大板块光聚武汉/超体SPU/数命科技各四子格；用 NSH(TSX) 框架开发，Web 为唯一发布面；工程目录统一 spuer-jiangxiaotun。我审阅通过开发文档后再执行开发。"},"outputs":{"shape.prepare":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1 四项赛题功能（介绍武汉、介绍数命 SPU 社区、武汉旅游规划、介绍 SPU 与 SAIG）均可从首屏一次点击到达并完成一次完整问答，各有一条直达 URL 与第二入口。"},{"id":"A2","source":"brief.md","text":"A2 Top10 线路数据完整，每条含分日安排、单点时长、票价或免费、预约要点与手册页码；行程生成器支持天数／季节／预算／兴趣筛选，「换一换」同档内轮换并保留必去锚点。"},{"id":"A3","source":"brief.md","text":"A3 三域十二泊位导航成立：顶栏只有三个域，域内四泊位、无第三级导航，每格独立 URL；点击「更多介绍／路线」触发唤豚并自动带入当前域／泊位／线路 ID。"},{"id":"A4","source":"brief.md","text":"A4 江小豚位于右下角并具备泊靠／探头／全展三态，滚动时下沉避让，移动端不遮挡输入区，⌘/Ctrl+K 可唤起，空闲提示 45 秒冷却。"},{"id":"A5","source":"brief.md","text":"A5 日光江城与夜江灯影双主题共用语义 token，切换只换语义色不改布局，正文对比度不低于 4.5:1，表现层无裸色值。"},{"id":"A6","source":"brief.md","text":"A6 超体 SPU 按 BDS 基础认知→SPU 个体单元→OPX 组织形态→FDE 交付形态四层递进；每层一条判断标准与层内刻度；四问定层，坐标卡输出位置／最多三条缺口／三个动作／证据锚点；不排名、不评判、不上传。"},{"id":"A7","source":"brief.md","text":"A7 每条事实带 id／来源／抓取日／语言／置信度，无据时回答资料里没有并给替代入口，事实后可展开证据角标来源卡；票价、赛程、奖金、截止日期取原值不推算。"},{"id":"A8","source":"brief.md","text":"A8 A3 智民里讲空间、C4 SPU 社区讲机制、A2 光谷讲产业，三格无同义段落；BIWEN 需求拆解演示器离线可用并标注非线上引擎；外链为舷窗卡且返回后保持状态与滚动位置。"},{"id":"A9","source":"brief.md","text":"A9 首屏＋四功能＋SAIG 中英切换无溢出、无截断、无生硬直译，朗读默认关闭且可在设置中开启。"},{"id":"A10","source":"brief.md","text":"A10 工程目录为 spuer-jiangxiaotun，NSH TSX 模式；src/theme、src/ui、src/store、src/data、src/features 五层齐备；features 只依赖 src/ui，不直接引用 nsh/base 控件；对话列表使用虚拟化 List；交互键盘可达且焦点可见。"},{"id":"A11","source":"brief.md","text":"A11 nsh check、nsh build、nsh test 全绿；nsh package --target web 产物部署到可公开访问 URL；.wasm 以 application/wasm 返回，index.html 与 manifest 为 no-cache，其余 immutable，SPA 重写与 CSP 配置正确；现场有离线包。"},{"id":"A12","source":"brief.md","text":"A12 首屏下载不超过 1.5MB gzip，中端安卓 4G 三秒内可交互，reduced motion 生效。"},{"id":"A13","source":"brief.md","text":"A13 坐标卡答案与对话记录仅存本机 localStorage，BYOK 模型 Key 不上传不写日志，设置中一键清除。"},{"id":"A14","source":"brief.md","text":"A14 工作区存在 DEVELOPMENT.md，含影响地图与故事地图，并与 brief、spec、A1–A15 验收项一一对应。"},{"id":"A15","source":"brief.md","text":"A15 赛事 PDF／DOCX、对标截图、设计稿位图与 .workbuddy 目录不进入版本库，README 说明仓库与工程目录约定。"}],"children":null,"specChanges":[{"capability":"jiangxiaotun-receptionist","operation":"create","source":"specs/jiangxiaotun-receptionist/spec.md"}]}}},"proposalHash":"6959ded4a6089cc56465cf59fdcbf0fdc6501c9da828e813dd25701c3ef31e55","choices":["approved","rejected"],"results":{"shape.prepare":{"sequence":1,"value":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1 四项赛题功能（介绍武汉、介绍数命 SPU 社区、武汉旅游规划、介绍 SPU 与 SAIG）均可从首屏一次点击到达并完成一次完整问答，各有一条直达 URL 与第二入口。"},{"id":"A2","source":"brief.md","text":"A2 Top10 线路数据完整，每条含分日安排、单点时长、票价或免费、预约要点与手册页码；行程生成器支持天数／季节／预算／兴趣筛选，「换一换」同档内轮换并保留必去锚点。"},{"id":"A3","source":"brief.md","text":"A3 三域十二泊位导航成立：顶栏只有三个域，域内四泊位、无第三级导航，每格独立 URL；点击「更多介绍／路线」触发唤豚并自动带入当前域／泊位／线路 ID。"},{"id":"A4","source":"brief.md","text":"A4 江小豚位于右下角并具备泊靠／探头／全展三态，滚动时下沉避让，移动端不遮挡输入区，⌘/Ctrl+K 可唤起，空闲提示 45 秒冷却。"},{"id":"A5","source":"brief.md","text":"A5 日光江城与夜江灯影双主题共用语义 token，切换只换语义色不改布局，正文对比度不低于 4.5:1，表现层无裸色值。"},{"id":"A6","source":"brief.md","text":"A6 超体 SPU 按 BDS 基础认知→SPU 个体单元→OPX 组织形态→FDE 交付形态四层递进；每层一条判断标准与层内刻度；四问定层，坐标卡输出位置／最多三条缺口／三个动作／证据锚点；不排名、不评判、不上传。"},{"id":"A7","source":"brief.md","text":"A7 每条事实带 id／来源／抓取日／语言／置信度，无据时回答资料里没有并给替代入口，事实后可展开证据角标来源卡；票价、赛程、奖金、截止日期取原值不推算。"},{"id":"A8","source":"brief.md","text":"A8 A3 智民里讲空间、C4 SPU 社区讲机制、A2 光谷讲产业，三格无同义段落；BIWEN 需求拆解演示器离线可用并标注非线上引擎；外链为舷窗卡且返回后保持状态与滚动位置。"},{"id":"A9","source":"brief.md","text":"A9 首屏＋四功能＋SAIG 中英切换无溢出、无截断、无生硬直译，朗读默认关闭且可在设置中开启。"},{"id":"A10","source":"brief.md","text":"A10 工程目录为 spuer-jiangxiaotun，NSH TSX 模式；src/theme、src/ui、src/store、src/data、src/features 五层齐备；features 只依赖 src/ui，不直接引用 nsh/base 控件；对话列表使用虚拟化 List；交互键盘可达且焦点可见。"},{"id":"A11","source":"brief.md","text":"A11 nsh check、nsh build、nsh test 全绿；nsh package --target web 产物部署到可公开访问 URL；.wasm 以 application/wasm 返回，index.html 与 manifest 为 no-cache，其余 immutable，SPA 重写与 CSP 配置正确；现场有离线包。"},{"id":"A12","source":"brief.md","text":"A12 首屏下载不超过 1.5MB gzip，中端安卓 4G 三秒内可交互，reduced motion 生效。"},{"id":"A13","source":"brief.md","text":"A13 坐标卡答案与对话记录仅存本机 localStorage，BYOK 模型 Key 不上传不写日志，设置中一键清除。"},{"id":"A14","source":"brief.md","text":"A14 工作区存在 DEVELOPMENT.md，含影响地图与故事地图，并与 brief、spec、A1–A15 验收项一一对应。"},{"id":"A15","source":"brief.md","text":"A15 赛事 PDF／DOCX、对标截图、设计稿位图与 .workbuddy 目录不进入版本库，README 说明仓库与工程目录约定。"}],"children":null,"specChanges":[{"capability":"jiangxiaotun-receptionist","operation":"create","source":"specs/jiangxiaotun-receptionist/spec.md"}]}}}}],"ready":[],"joins":{},"outputs":{"shape.prepare":{"sequence":1,"value":{"acceptance":[{"id":"A1","source":"brief.md","text":"A1 四项赛题功能（介绍武汉、介绍数命 SPU 社区、武汉旅游规划、介绍 SPU 与 SAIG）均可从首屏一次点击到达并完成一次完整问答，各有一条直达 URL 与第二入口。"},{"id":"A2","source":"brief.md","text":"A2 Top10 线路数据完整，每条含分日安排、单点时长、票价或免费、预约要点与手册页码；行程生成器支持天数／季节／预算／兴趣筛选，「换一换」同档内轮换并保留必去锚点。"},{"id":"A3","source":"brief.md","text":"A3 三域十二泊位导航成立：顶栏只有三个域，域内四泊位、无第三级导航，每格独立 URL；点击「更多介绍／路线」触发唤豚并自动带入当前域／泊位／线路 ID。"},{"id":"A4","source":"brief.md","text":"A4 江小豚位于右下角并具备泊靠／探头／全展三态，滚动时下沉避让，移动端不遮挡输入区，⌘/Ctrl+K 可唤起，空闲提示 45 秒冷却。"},{"id":"A5","source":"brief.md","text":"A5 日光江城与夜江灯影双主题共用语义 token，切换只换语义色不改布局，正文对比度不低于 4.5:1，表现层无裸色值。"},{"id":"A6","source":"brief.md","text":"A6 超体 SPU 按 BDS 基础认知→SPU 个体单元→OPX 组织形态→FDE 交付形态四层递进；每层一条判断标准与层内刻度；四问定层，坐标卡输出位置／最多三条缺口／三个动作／证据锚点；不排名、不评判、不上传。"},{"id":"A7","source":"brief.md","text":"A7 每条事实带 id／来源／抓取日／语言／置信度，无据时回答资料里没有并给替代入口，事实后可展开证据角标来源卡；票价、赛程、奖金、截止日期取原值不推算。"},{"id":"A8","source":"brief.md","text":"A8 A3 智民里讲空间、C4 SPU 社区讲机制、A2 光谷讲产业，三格无同义段落；BIWEN 需求拆解演示器离线可用并标注非线上引擎；外链为舷窗卡且返回后保持状态与滚动位置。"},{"id":"A9","source":"brief.md","text":"A9 首屏＋四功能＋SAIG 中英切换无溢出、无截断、无生硬直译，朗读默认关闭且可在设置中开启。"},{"id":"A10","source":"brief.md","text":"A10 工程目录为 spuer-jiangxiaotun，NSH TSX 模式；src/theme、src/ui、src/store、src/data、src/features 五层齐备；features 只依赖 src/ui，不直接引用 nsh/base 控件；对话列表使用虚拟化 List；交互键盘可达且焦点可见。"},{"id":"A11","source":"brief.md","text":"A11 nsh check、nsh build、nsh test 全绿；nsh package --target web 产物部署到可公开访问 URL；.wasm 以 application/wasm 返回，index.html 与 manifest 为 no-cache，其余 immutable，SPA 重写与 CSP 配置正确；现场有离线包。"},{"id":"A12","source":"brief.md","text":"A12 首屏下载不超过 1.5MB gzip，中端安卓 4G 三秒内可交互，reduced motion 生效。"},{"id":"A13","source":"brief.md","text":"A13 坐标卡答案与对话记录仅存本机 localStorage，BYOK 模型 Key 不上传不写日志，设置中一键清除。"},{"id":"A14","source":"brief.md","text":"A14 工作区存在 DEVELOPMENT.md，含影响地图与故事地图，并与 brief、spec、A1–A15 验收项一一对应。"},{"id":"A15","source":"brief.md","text":"A15 赛事 PDF／DOCX、对标截图、设计稿位图与 .workbuddy 目录不进入版本库，README 说明仓库与工程目录约定。"}],"children":null,"specChanges":[{"capability":"jiangxiaotun-receptionist","operation":"create","source":"specs/jiangxiaotun-receptionist/spec.md"}]}}},"children":[],"lineage":[]},"sourceRevision":3,"sourceHash":"b5381e5f131d2a5ebbd3c4660c0efe58861cb2b4b63a6f6b2bef398ad66676d4"}
