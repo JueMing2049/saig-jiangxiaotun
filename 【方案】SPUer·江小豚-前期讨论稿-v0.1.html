@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPUer·江小豚 智能体应用开发方案 · 前期讨论稿 v0.1</title>
+<title>SPUer·江小豚 智能体应用开发方案 · 前期讨论稿 v0.2</title>
 <style>
 :root{
   --bg:#0b0f14; --bg2:#10161d; --panel:#141c24; --panel2:#18222c;
@@ -138,11 +138,11 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
   <h1>一个城市接待员的<em>三副面孔</em><br>以及它为什么可能长成平台</h1>
   <p class="lede">本稿对「三大板块 × 四子格」的原始设想做了一次结构审查：先证明它 100% 覆盖 SAIG 初赛四项硬指标，再指出其中 8 处会拖累体验或评审认知的冲突，并给出可执行的合题。技术侧以 NSH（TSX）为唯一实现、Web 为唯一发布面，附 12 天赛期路线与 5 道硬关卡。</p>
   <div class="meta">
-    <span>版本 <b>v0.1 讨论稿</b></span>
+    <span>版本 <b>v0.2 讨论稿</b></span>
     <span>日期 <b>2026-12-05</b></span>
     <span>距 12.17 预备日 <b>12 天</b></span>
     <span>状态 <b>待抉择 · 7 问</b></span>
-    <span>缺口 <b>3 项已标注</b></span>
+    <span>缺口 <b>2 项已标注</b></span>
   </div>
   <div class="thesis">
     <h3>一句话结论</h3>
@@ -381,8 +381,8 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
       <g>
         <rect x="150" y="142" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
         <text x="164" y="168" font-size="13.5" fill="#e7eef6" font-weight="600">BDS</text>
-        <text x="164" y="187" font-size="10.5" fill="#9b8cf0">需求发现 · 界定</text>
-        <text x="164" y="201" font-size="10" fill="#9b8cf0" font-family="monospace">定义待裁决</text>
+        <text x="164" y="187" font-size="10.5" fill="#9b8cf0">基础认知 · 认知起点</text>
+        <text x="164" y="201" font-size="10" fill="#9b8cf0" font-family="monospace">起点层 · 深度 0</text>
 
         <rect x="288" y="142" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
         <text x="302" y="168" font-size="13.5" fill="#e7eef6" font-weight="600">SPU</text>
@@ -429,7 +429,7 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
       </g>
       <text x="14" y="390" font-size="10" fill="#8ba0b2">↑ 顶栏只暴露三域；泊位在域内横向移动，减少一级认知负荷</text>
     </svg>
-    <figcaption>图 1 · 三域十二泊位。金色描边为「首屏最高频」的四个泊位（正对赛题四项指标）；紫色为定义待裁决位；江面与引航员是全站共用层，不属于任何一域。</figcaption>
+    <figcaption>图 1 · 三域十二泊位。金色描边为「首屏最高频」的四个泊位（正对赛题四项指标）；紫色为 BDS 定义补位（现已确认，见第 06 节）；江面与引航员是全站共用层，不属于任何一域。</figcaption>
   </figure>
 
   <h3 class="sub">3.1 导航规则（三条，写进设计规范）</h3>
@@ -550,7 +550,7 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
   <table class="tbl tbl-sm">
     <thead><tr><th style="width:9%">泊位</th><th style="width:22%">任务</th><th style="width:33%">必含内容</th><th style="width:18%">交互</th><th style="width:18%">数据源 / 验收判据</th></tr></thead>
     <tbody>
-      <tr><td><b>B1 BDS</b><br><span class="b b-gap">定义待裁决</span></td><td>（按「需求发现／商机界定」暂读）判断一单能不能接、怎么把模糊需求变成可验收的活</td><td>三段验收（技术交付／流程变化／业务指标）；定价三档（雇佣价／项目价／订阅价，只写区间与来源）；客户配合条款；不接的三种信号</td><td>「可接性三问」→ 输出 可接／需补条件／建议不接 ＋ 理由</td><td>⑩ 册 08 §02／§05；<br><b>三问的每一种结果都对应一条具体条款，不是笼统建议</b></td></tr>
+      <tr><td><b>B1 BDS</b></td><td>让人先回答一件事：我现在能用 AI 做什么、哪些活仍必须自己做——这是一切后续能力的起点</td><td>BDS＝<b>基础认知层</b>（深度 0）：不是组织、不是职位，而是一种认知状态；判据「知道自己能用 AI 做什么」；<br>能分清哪些任务适合 AI、哪些仍需要人</td><td>「任务分拣」自查：列出 3 件可交给 AI 的事 ＋ 3 件必须自己做 → 输出「你可以先从哪件开始」</td><td>⑩ screen-data.js · SPU_LAYERS；<br><b>不得写成「需求发现／商务拓展」——原定义是认知层</b></td></tr>
       <tr><td><b>B2 SPU</b></td><td>用一句话让人明白 SPU 是什么，并知道自己在五能力里缺哪一项</td><td>U = P^S 与 P&gt;1 的临界含义；五项能力（独立判断／调用 AI／组织任务／完成交付／承担责任）；六类画像与六种现金流</td><td>五能力自评（5 个勾选）→ 短板定位 ＋ 一条对应动作</td><td>⑩ 册 05、②③；<br><b>能区分「SPU 不是一人公司」这一常见误读</b></td></tr>
       <tr><td><b>B3 OPX</b></td><td>回答「我现在算第几级、能申请什么」</td><td>五级刻度（OPE 一人经营体／OPT 一人团队／OPD 一人部门／OPC 一人公司／OPG 一人集团）与判级问句；法人分水岭；八类十二条政策（税收／算力／场地／人才／场景／揭榜／社保／金融）；四条孵化通路</td><td>级别判定（1 问即出结果）→ 政策匹配清单 ＋ 四通路可行性</td><td>⑩ 册 07；<br><b>必须标注「OPE 不失败、OPG 不高级」；未取得案例的两级明确写「无公开案例」</b></td></tr>
       <tr><td><b>B4 FDE</b></td><td>判断一单交付算不算 FDE，以及为什么交付成本不降就只是更贵的外包</td><td>四条件（雇佣／现场／写码／担责）；三个反例（驻场外包／售前／内部自设岗）；市场金字塔（中小企业 20–60 万／政务 80–350 万／厂商自建）；能力 8 项与风险 8 项；FDE ⇄ FDR 五步回路</td><td>四问自评 → 判定 ＋ 「你会退化成什么」提示</td><td>⑩ 册 08；<br><b>回路第 4 步必须点明「第二单要同行业，不是要更大」</b></td></tr>
@@ -575,104 +575,109 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
 <section class="sec" id="s6">
   <div class="sec-head"><div class="sec-num">06</div>
     <h2>超体 SPU：把「认知坐标」做出来
-      <small>不是画一张四象限图，而是六问定级、三条缺口、三个动作、证据可追。</small></h2>
+      <small>不是并列四张卡，而是一条从认知到交付的阶梯：BDS → SPU → OPX → FDE。</small></h2>
   </div>
-  <p class="lede">你给这一域的任务是「辅助建立智能个体进化认知坐标」。这句话若不落到可操作物上，就只是一句口号。本节的解法是：<strong>把纵轴（组织半径五级）× 横轴（三类贡献角色）× 第三维（AI 原生度）合成一张卡</strong>，用六个问句判定，输出位置、缺口、动作与证据。它不是测评，是一面镜子——这条边界必须写进产品文案，否则它就变成了等级焦虑制造机。</p>
+  <p class="lede">上一稿我把 BDS 读成「需求发现／商机界定」——<strong>读错了</strong>。你现有的数据源 <code>DSH-Spuer/light-wuhan/src/common/screen-data.js</code> 里 <code>SPU_LAYERS</code> 已经写定：<b>BDS＝基础认知层</b>，「知道自己能用 AI 做什么」，不是组织、也不是职位，而是一种认知状态。四层的正确关系同样不是并列，而是<b>由下往上的进化</b>——这一点你早前的策划（v3 定稿 D2）自己写过：「并排会抹掉递进关系」。</p>
 
   <figure class="fig">
-    <svg class="svg" viewBox="0 0 700 400" role="img" aria-label="SPU 认知坐标图">
-      <!-- 轴 -->
-      <line x1="86" y1="330" x2="650" y2="330" stroke="#33414e"/>
-      <line x1="86" y1="330" x2="86" y2="46" stroke="#33414e"/>
-      <!-- 纵轴五级 -->
-      <g font-size="11.5" fill="#b6c4d2">
-        <text x="74" y="326" text-anchor="end" fill="#7f92a3">OPE</text>
-        <text x="74" y="272" text-anchor="end" fill="#7f92a3">OPT</text>
-        <text x="74" y="218" text-anchor="end" fill="#7f92a3">OPD</text>
-        <text x="74" y="164" text-anchor="end" fill="#7f92a3">OPC</text>
-        <text x="74" y="110" text-anchor="end" fill="#7f92a3">OPG</text>
+    <svg class="svg" viewBox="0 0 700 396" role="img" aria-label="BDS 到 FDE 的四层进化坐标">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#48c9c0"/>
+        </marker>
+      </defs>
+      <!-- 进化箭头 -->
+      <line x1="48" y1="340" x2="48" y2="72" stroke="#48c9c0" stroke-opacity=".55" stroke-width="1.4" marker-end="url(#arw)"/>
+      <text x="34" y="212" font-size="10" fill="#48c9c0" text-anchor="middle" transform="rotate(-90 34 212)">进化方向</text>
+
+      <!-- 表头 -->
+      <g font-size="9.5" fill="#5a6c7c">
+        <text x="90" y="46">层 · 深度</text>
+        <text x="196" y="46">判断标准（一句）</text>
+        <text x="574" y="46" text-anchor="end">层内刻度</text>
+        <text x="648" y="46" text-anchor="end">示例状态</text>
       </g>
-      <g font-size="10.5" fill="#5a6c7c">
-        <text x="94" y="322">一人经营体 · 停下来就没收入</text>
-        <text x="94" y="268">一人团队 · 替一个小组交结果</text>
-        <text x="94" y="214">一人部门 · 背部门预算（无公开案例）</text>
-        <text x="94" y="160">一人公司 · 有法人主体可签约开票</text>
-        <text x="94" y="106">一人集团 · 离开两周业务照转（无公开案例）</text>
-      </g>
-      <!-- 分水岭 -->
-      <line x1="86" y1="192" x2="650" y2="192" stroke="#d8a44a" stroke-dasharray="6 5" stroke-opacity=".75"/>
-      <rect x="90" y="176" width="308" height="14" fill="#141c24"/>
-      <text x="94" y="187" font-size="10" fill="#d8a44a">法人分水岭 · 决定你能申请什么，不决定你能交付什么</text>
-      <!-- 横轴三角色 -->
-      <g font-size="11" fill="#8ba0b2" text-anchor="middle">
-        <text x="196" y="350">Builder 定义</text>
-        <text x="368" y="350">Developer 实现</text>
-        <text x="540" y="350">Seller 成交</text>
-      </g>
-      <text x="86" y="374" font-size="10" fill="#5a6c7c">横轴＝同一笔生意里的三种贡献（可兼具，但必须分开判）</text>
-      <!-- 六画像簇 -->
-      <g>
-        <circle cx="196" cy="300" r="20" fill="#4ea8de" fill-opacity=".18" stroke="#4ea8de"/><text x="196" y="304" text-anchor="middle" font-size="9.5" fill="#cfe6f7">P1</text>
-        <circle cx="368" cy="286" r="17" fill="#48c9c0" fill-opacity=".16" stroke="#48c9c0"/><text x="368" y="290" text-anchor="middle" font-size="9.5" fill="#cfe6f7">P2</text>
-        <circle cx="300" cy="248" r="15" fill="#9b8cf0" fill-opacity=".16" stroke="#9b8cf0"/><text x="300" y="252" text-anchor="middle" font-size="9.5" fill="#ded8ff">P4</text>
-        <circle cx="228" cy="232" r="15" fill="#9b8cf0" fill-opacity=".16" stroke="#9b8cf0"/><text x="228" y="236" text-anchor="middle" font-size="9.5" fill="#ded8ff">P5</text>
-        <circle cx="540" cy="272" r="16" fill="#d8a44a" fill-opacity=".16" stroke="#d8a44a"/><text x="540" y="276" text-anchor="middle" font-size="9.5" fill="#f0dcae">P3</text>
-        <circle cx="424" cy="164" r="22" fill="#5fbf7f" fill-opacity=".16" stroke="#5fbf7f"/><text x="424" y="168" text-anchor="middle" font-size="9.5" fill="#c8ecd2">P6</text>
-      </g>
-      <!-- 你的位置 -->
-      <g>
-        <circle cx="548" cy="164" r="28" fill="none" stroke="#5fbf7f" stroke-opacity=".55" stroke-dasharray="3 4"/>
-        <text x="548" y="126" text-anchor="middle" font-size="10" fill="#5fbf7f">示例：你在这里</text>
-        <line x1="548" y1="132" x2="548" y2="142" stroke="#5fbf7f" stroke-opacity=".5"/>
-        <text x="548" y="208" text-anchor="middle" font-size="9.5" fill="#7f92a3">OPC · 双贡献 · AI 原生 2/3</text>
-      </g>
-      <!-- 图例 -->
-      <g font-size="10" fill="#7f92a3">
-        <rect x="560" y="46" width="90" height="52" rx="6" fill="#0f161d" stroke="#26323d"/>
-        <text x="570" y="62">纵：责任半径</text>
-        <text x="570" y="76">横：贡献角色</text>
-        <text x="570" y="90">圈：AI 原生度</text>
-      </g>
+
+      <!-- FDE -->
+      <rect x="76" y="64" width="584" height="58" rx="10" fill="#0f161d" stroke="#33414e"/>
+      <rect x="76" y="64" width="3" height="58" rx="1.5" fill="#5fbf7f" fill-opacity=".28"/>
+      <text x="92" y="88" font-size="12.5" fill="#5fbf7f" font-weight="700" font-family="monospace">FDE</text>
+      <text x="92" y="107" font-size="9.5" fill="#7f92a3">交付形态 · 深度 3</text>
+      <text x="196" y="98" font-size="10.5" fill="#e7eef6">从「驻场」到「对结果负责」</text>
+      <text x="574" y="98" text-anchor="end" font-size="9" fill="#8ba0b2">四条件 · 市场金字塔 · 五步回路</text>
+      <text x="648" y="98" text-anchor="end" font-size="9.5" fill="#5a6c7c">未进入</text>
+
+      <!-- OPX -->
+      <rect x="76" y="136" width="584" height="58" rx="10" fill="#0f161d" stroke="#33414e"/>
+      <rect x="76" y="136" width="3" height="58" rx="1.5" fill="#d8a44a"/>
+      <text x="92" y="160" font-size="12.5" fill="#d8a44a" font-weight="700" font-family="monospace">OPX</text>
+      <text x="92" y="179" font-size="9.5" fill="#7f92a3">组织形态 · 深度 2</text>
+      <text x="196" y="170" font-size="10.5" fill="#e7eef6">一个人的组织半径能撑到多大</text>
+      <text x="574" y="170" text-anchor="end" font-size="9" fill="#8ba0b2">OPE → OPT → OPD → OPC → OPG</text>
+      <text x="648" y="170" text-anchor="end" font-size="9.5" fill="#d8a44a">OPT</text>
+
+      <!-- SPU -->
+      <rect x="76" y="208" width="584" height="58" rx="10" fill="#0f161d" stroke="#33414e"/>
+      <rect x="76" y="208" width="3" height="58" rx="1.5" fill="#5fbf7f"/>
+      <text x="92" y="232" font-size="12.5" fill="#48c9c0" font-weight="700" font-family="monospace">SPU</text>
+      <text x="92" y="251" font-size="9.5" fill="#7f92a3">个体单元 · 深度 1</text>
+      <text x="196" y="242" font-size="10.5" fill="#e7eef6">独立判断／调用 AI／组织任务／完成交付／承担责任</text>
+      <text x="574" y="242" text-anchor="end" font-size="9" fill="#8ba0b2">五项能力 · 六画像</text>
+      <text x="648" y="242" text-anchor="end" font-size="9.5" fill="#5fbf7f">4 / 5</text>
+
+      <!-- BDS -->
+      <rect x="76" y="280" width="584" height="58" rx="10" fill="#0f161d" stroke="#33414e"/>
+      <rect x="76" y="280" width="3" height="58" rx="1.5" fill="#5fbf7f"/>
+      <text x="92" y="304" font-size="12.5" fill="#4ea8de" font-weight="700" font-family="monospace">BDS</text>
+      <text x="92" y="323" font-size="9.5" fill="#7f92a3">基础认知 · 深度 0</text>
+      <text x="196" y="314" font-size="10.5" fill="#e7eef6">知道自己能用 AI 做什么</text>
+      <text x="574" y="314" text-anchor="end" font-size="9" fill="#8ba0b2">认知状态 · 起点</text>
+      <text x="648" y="314" text-anchor="end" font-size="9.5" fill="#5fbf7f">已过</text>
+
+      <!-- 说明 -->
+      <text x="92" y="368" font-size="9.5" fill="#7f92a3">每层只问一句话；答不上来就退回上一层。层内刻度不参与定层，只决定「下一步做什么」。</text>
+      <text x="92" y="384" font-size="9.5" fill="#5a6c7c">左侧色条＝一次示例卡的达标状态（虚构）。BDS / SPU 已过，OPX 在第二级，FDE 未进入。</text>
     </svg>
-    <figcaption>图 3 · 认知坐标。纵轴刻度来自 07 册 OPX 五级，横轴来自 05 册三类角色，圆形大小表示 AI 原生度 0–3 分（链路／重写／担责）。虚线为法人分水岭——它决定「你能申请什么」，不决定「你能交付什么」。图内 P1–P6 为六类画像的典型位置簇，虚线圆为一次示例卡输出。</figcaption>
+    <figcaption>图 3 · 四层进化坐标。纵轴顺序 BDS → SPU → OPX → FDE（由下往上），每层一条判断标准；层内刻度分别来自 07 册（OPX 五级）、08 册（FDE 四条件）、05 册（SPU 五能力与六类画像）。<b>OPX 层内从 OPC 起为法人分水岭</b>：决定你能申请什么，不决定你能交付什么。</figcaption>
   </figure>
 
-  <h3 class="sub">6.1 六问判定（全部单选，30 秒可答完）</h3>
+  <div class="note"><b>因此本稿改了什么：</b>原设计把纵轴换成 OPX 五级、横轴换成三类角色、再加一维 AI 原生度——那其实是一张「能力分布图」，好看，但<strong>不忠于四层的递进语义</strong>，而且让 BDS 无处安放（它没有级别、没有横向位置）。改为：<b>纵轴＝四层</b>，<b>每层一条判断标准</b>，<b>层内刻度</b>挂在层里。三角色与六画像退为层内注解，只影响「下一步建议」，不参与定层。</div>
+
+  <h3 class="sub">6.1 四问定层（每层一问，答不上来就退回上一层）</h3>
   <table class="tbl tbl-sm">
-    <thead><tr><th style="width:6%">#</th><th style="width:32%">问句</th><th style="width:40%">映射规则</th><th style="width:22%">决定</th></tr></thead>
+    <thead><tr><th style="width:6%">层</th><th style="width:30%">问句</th><th style="width:40%">判定规则</th><th style="width:24%">层内刻度</th></tr></thead>
     <tbody>
-      <tr><td class="c">Q1</td><td>最近三个月，你的收入主要来自哪一类？</td><td>订阅买断→P1／薪资项目款→P2／会员课程→P3／单一雇主月薪→P4／多客户项目款→P5／合同款→P6</td><td>画像初判（横轴锚点）</td></tr>
-      <tr><td class="c">Q2</td><td>有没有一个「做什么、不做什么」的取舍是你定的，并且被别人采纳了？</td><td>是 → 具备 Builder 贡献；否 → 不计</td><td>横向贡献 ①</td></tr>
-      <tr><td class="c">Q3</td><td>有没有一个成果是别人真在用、且由你维护？</td><td>是 → 具备 Developer 贡献；否 → 不计</td><td>横向贡献 ②</td></tr>
-      <tr><td class="c">Q4</td><td>有没有一笔钱是客户付给你、并且交付由你负责？</td><td>是 → 具备 Seller 贡献；否 → 不计</td><td>横向贡献 ③</td></tr>
-      <tr><td class="c">Q5</td><td>停下来（两周）就没有收入吗？／你有一个必须负责的预算吗？／合同上盖章的是公司还是你？／你离开两周业务会停吗？</td><td><b>按序问，第一个「是」即停</b>：是停就无收入→OPE；能替小组交结果→OPT；有部门预算→OPD；有法人主体→OPC；离开照转→OPG</td><td>纵轴级别</td></tr>
-      <tr><td class="c">Q6</td><td>关掉 AI，你今天的主要交付物还能同质同交期产出吗？AI 改了工序还是贴在原工序上？出错时有具体的人验收并担责吗？</td><td>三问各 0/1 分：链路／重写／担责。3 分＝高，2 分＝中，≤1 分＝低</td><td>第三维 AI 原生度</td></tr>
+      <tr><td class="c">L1<br><b>BDS</b></td><td>你能说出<strong>今天就能交给 AI</strong> 的三件事，和<strong>必须你自己做</strong>的三件事吗？</td><td>说得出来 → 过 BDS；说不出来 → 从这一层开始，先做「任务分拣」练习（把一周的活分成可交／不可交两堆）</td><td>认知状态，无级别；只判「过／未过」</td></tr>
+      <tr><td class="c">L2<br><b>SPU</b></td><td>独立判断／调用 AI／组织任务／完成交付／承担责任——你能<strong>独立做到</strong>几项？</td><td>≥4 项 → 过 SPU；≤3 项 → 回到缺的那项补，最常见的缺口是「组织任务」与「承担责任」</td><td>五项能力 ＋ 六类画像（Builder／Developer／Seller 三贡献作注解）</td></tr>
+      <tr><td class="c">L3<br><b>OPX</b></td><td>停下来两周有没有收入？／能替一个小组交结果吗？／有一个必须负责的预算吗？／合同上盖章的是公司还是你？／你离开两周业务会停吗？</td><td><b>按序问，第一个「是」即停</b>：停就无收入 → OPE；能替小组交结果 → OPT；有部门预算 → OPD；有法人主体 → OPC；离开照转 → OPG</td><td>OPE → OPT → OPD → OPC → OPG；OPC 起过法人分水岭（OPD／OPG 目前无公开可核案例）</td></tr>
+      <tr><td class="c">L4<br><b>FDE</b></td><td>谁发工资？是否嵌入客户现场？是否亲手写生产代码？是否为业务指标负责、并把现场问题带回产品？</td><td>四条<strong>同时成立</strong> → FDE；缺一条 → 明确告诉你退化成什么：内部 AI 团队／远程交付／售前／驻场外包</td><td>四条件 ＋ 市场金字塔（中小企业 20–60 万／政务 80–350 万）＋ FDE⇄FDR 五步回路</td></tr>
+      <tr><td class="c">注</td><td colspan="3" style="color:#7f92a3">层与层之间不存在「跳级奖励」：BDS 未过就直接问 FDE，只会得到一句「这单不该你接」。</td></tr>
     </tbody>
   </table>
 
-  <h3 class="sub">6.2 输出样例：一张坐标卡长什么样</h3>
+  <h3 class="sub">6.2 输出：一张四层坐标卡</h3>
   <div class="card" style="border-color:#33414e">
-    <span class="n">COORDINATE CARD · 示例（非真实用户）</span>
-    <h4 style="margin-bottom:12px">OPC · Seller / Builder · AI-Native 2/3</h4>
+    <span class="n">COORDINATE CARD · 示例（虚构用户）</span>
+    <h4 style="margin-bottom:12px">BDS 已过 · SPU 4/5 · OPX=OPT · FDE 未进入</h4>
     <dl class="kv">
-      <dt>位置</dt><dd>第 4 级「一人公司」：有法人主体、可签约开票；跨在法人分水岭之上，但交付仍高度依赖本人。</dd>
-      <dt>卡点 ①</dt><dd>分发是瓶颈，不是开发能力。<span class="b b-warn">识别信号</span> 你能做出东西，但没有人来看。</dd>
-      <dt>卡点 ②</dt><dd>收入过半来自一个客户。<span class="b b-warn">识别信号</span> 该客户换采购负责人时你会心慌。</dd>
-      <dt>卡点 ③</dt><dd>每单从零做，第 N 单工时不降。<span class="b b-warn">识别信号</span> 你无法说出上一单沉淀了什么组件。</dd>
-      <dt>动作 ①</dt><dd>把第二单限定在<strong>同一行业</strong>（不是更大），验证复用——这是 FDE⇄FDR 回路第 4 步唯一不塌的方式。</dd>
-      <dt>动作 ②</dt><dd>按结果分段收款，改掉按件验收条款（三段式：技术交付／流程变化／业务指标）。</dd>
-      <dt>动作 ③</dt><dd>查一遍能申请的政策：你有法人主体，八类工具里算力券与场地补贴对你开放；揭榜挂帅类明确排除个人，不必浪费时间。</dd>
-      <dt>证据</dt><dd>07 册 §02／§03／§05；08 册 §02／§05／§06。<span class="b b-info">可点开原文摘录</span></dd>
+      <dt>你现在</dt><dd>第 2 层「个体单元」，组织半径在 OPT（一人团队：能替一个小组交结果，但不背预算）。离 OPC 还差一个法人主体与一份能开票的合同。</dd>
+      <dt>卡点 ①</dt><dd>五项能力里缺<strong>承担责任</strong>。<span class="b b-warn">识别信号</span> 交付出问题时，你第一反应是解释原因，而不是先赔付或返工。</dd>
+      <dt>卡点 ②</dt><dd>每单从零做，第 N 单工时不降。<span class="b b-warn">识别信号</span> 你说不出上一单沉淀了什么组件。</dd>
+      <dt>卡点 ③</dt><dd>分工不清：你既在定义问题，也在实现，也在成交，三件事互相打断。<span class="b b-warn">识别信号</span> 一周里没有一段连续四小时只做一件事。</dd>
+      <dt>动作 ①</dt><dd>先补「担责」：下一单主动写三段验收（技术交付／流程变化／业务指标），并按结果分段收款。</dd>
+      <dt>动作 ②</dt><dd>第二单<strong>限定同一行业</strong>（不是更大），验证复用——这是五步回路第 4 步唯一不塌的方式。</dd>
+      <dt>动作 ③</dt><dd>暂不碰 FDE：你缺「嵌入式现场」与「回归产品」两条，现在接企业单只会退化成驻场外包。</dd>
+      <dt>证据</dt><dd>screen-data.js · SPU_LAYERS（四层定义）；07 册 §02／§03／§05；08 册 §02／§05／§06；05 册 §02。<span class="b b-info">可点开原文摘录</span></dd>
     </dl>
   </div>
 
   <h3 class="sub">6.3 三条伦理边界（写死，不可在实现时妥协）</h3>
   <div class="grid3" style="margin-top:12px">
-    <div class="card"><span class="n">BOUND 01</span><h4>不做排名</h4><p>只显示「半径」不显示「等级分数」，不与他人比较，不出排行榜。OPG 不比 OPC 高级，OPE 不是失败。</p></div>
-    <div class="card"><span class="n">BOUND 02</span><h4>不评判</h4><p>沿用 Mark 印 那句「只记录，不评判」。缺口用「识别信号」表述，不用「你不合格」。</p></div>
-    <div class="card"><span class="n">BOUND 03</span><h4>不上传</h4><p>答案只存本机（localStorage），默认不出设备。要参与社区分布图必须显式授权，且只上传聚合后的级别分布。</p></div>
+    <div class="card"><span class="n">BOUND 01</span><h4>不做排名</h4><p>只说「你在第几层、层内哪一格」，不与他人比较，不出排行榜，不给总分。FDE 不比 BDS 高级，它只是另一件事。</p></div>
+    <div class="card"><span class="n">BOUND 02</span><h4>不评判</h4><p>沿用 Mark 印 那句「只记录，不评判」。缺口用「识别信号」表述，不用「你不合格」；退回上一层是正常路径，不是失败。</p></div>
+    <div class="card"><span class="n">BOUND 03</span><h4>不上传</h4><p>答案只存本机（localStorage），默认不出设备。要参与社区分布图必须显式授权，且只上传聚合后的层分布。</p></div>
   </div>
-  <p style="margin-top:16px">这三条不只是伦理姿态，也是产品策略。BOUND 03 让「坐标卡」在赛后市场验证期能被真实用户接受；BOUND 01/02 让它不会被当成又一个「能力测评」——<strong>一旦变成测评，它就失去了「认知坐标」的公共品属性</strong>，而公共品属性正是生态级产品的入场券。</p>
+  <p style="margin-top:16px">这三条不只是伦理姿态，也是产品策略。BOUND 03 让「坐标卡」在赛后市场验证期能被真实用户接受；BOUND 01/02 让它不会变成又一个「能力测评」——<strong>一旦变成测评，它就失去了「认知坐标」的公共品属性</strong>，而公共品属性正是生态级产品的入场券。</p>
 </section>
 
 <!-- ================= 07 ================= -->
@@ -710,7 +715,7 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
 │  │   ├─ session.ts          # 当前域/泊位/语言/主题（私有 signal）
 │  │   ├─ dock.ts             # 引航员三态 + 冷却 + 上下文对象
 │  │   ├─ chat.ts             # 消息列表（List 虚拟化）+ 证据引用
-│  │   └─ card.ts             # 坐标卡草稿（六问答案，仅本机）
+│  │   └─ card.ts             # 坐标卡草稿（四层判定答案，仅本机）
 │  ├─ data/                   # 框架无关：JSON + 纯函数，可直接给小程序复用
 │  │   ├─ knowledge/*.json    # 事实条目（id/source/page/lang/text）
 │  │   ├─ routes.json         # Top10 线路（分日/时长/票价/预约/页码）
@@ -731,7 +736,7 @@ hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
       <tr><td>当前域／泊位／语言／主题</td><td><code>store/session</code></td><td>全局单例，私有 signal，外部只读订阅</td></tr>
       <tr><td>引航员三态与上下文对象</td><td><code>store/dock</code></td><td>三态是派生值（意图强度 → 态），不手写赋值；冷却时间戳存在 store 内，不存组件</td></tr>
       <tr><td>对话消息</td><td><code>store/chat</code></td><td>列表用 <code>List</code> 虚拟化；单条消息不持有 signal，避免复用单元格串味</td></tr>
-      <tr><td>坐标卡六问答案</td><td><code>store/card</code></td><td>仅本机持久化；清空按钮只清这一份</td></tr>
+      <tr><td>坐标卡四层判定答案</td><td><code>store/card</code></td><td>仅本机持久化；清空按钮只清这一份</td></tr>
       <tr><td>行程筛选（天数/季节/预算/兴趣）</td><td>页面本地 signal</td><td>离开页面即丢弃，符合「草稿属于页面」</td></tr>
       <tr><td>设置（模型 Key 等）</td><td><code>store/session</code> → 本机存储</td><td>Key 永不上传，不写日志</td></tr>
     </tbody>
@@ -831,7 +836,7 @@ nsh test</pre>
       <tr><td><b>D0 · 12.05 今日</b></td><td>7 问决策定稿；安装 nsh／wasm32 target／clang；<code>nsh init</code> 骨架；<b>跑通 <code>nsh package --target web</code> 并部署到真实 URL</b></td><td><span class="b b-no">G1</span> 公网 URL 打得开、首屏有内容</td><td>若失败 → 当日切静态 HTML 底座</td></tr>
       <tr><td><b>D1–D2 · 12.06–07</b></td><td>theme token（双主题）＋ ui 层 12 个基础件 ＋ 顶栏／水位线 ＋ 引航员三态 ＋ 三域骨架</td><td><span class="b b-no">G2</span> 三域可横渡、泊位可沿岸、三态可切换；键盘全通</td><td>长辈模式、拖拽吸附</td></tr>
       <tr><td><b>D3–D4 · 12.08–09</b></td><td>A 域四格内容 ＋ Top10 线路数据 ＋ 行程生成器 ＋ 「唤豚」交接动效</td><td><span class="b b-no">G3</span> 四功能中 ①③ 可完整走通，线路可展开到页码</td><td>A2 光谷降为舷窗卡</td></tr>
-      <tr><td><b>D5 · 12.10</b></td><td>B 域四格 ＋ <b>认知坐标卡</b>（六问 → 坐标 → 缺口 → 动作 → 证据）</td><td><span class="b b-ok">G4</span> 六问全答后能出卡；三边界文案到位</td><td>B1 BDS 暂用「待定义」占位卡</td></tr>
+      <tr><td><b>D5 · 12.10</b></td><td>B 域四格 ＋ <b>认知坐标卡</b>（四问定层 → 层内刻度 → 缺口 → 动作 → 证据）</td><td><span class="b b-ok">G4</span> 四问全答后能出卡；三边界文案到位</td><td>B1 BDS 暂用「待定义」占位卡</td></tr>
       <tr><td><b>D6 · 12.11</b></td><td>C 域四格 ＋ BIWEN 拆解演示器 ＋ 舷窗卡（外链三件套）</td><td>十二格全绿：每格有验收判据、无重复段</td><td>C3 超脑引擎降为一屏图</td></tr>
       <tr><td><b>D7 · 12.12</b></td><td>知识层入库（knowledge／routes／policy／levels）＋ 证据角标 ＋ 四铁律 ＋ 无网兜底</td><td><span class="b b-ok">G5</span> 断网可走完四功能；每条事实可点开来源</td><td>LLM 接入整体推迟到赛后</td></tr>
       <tr><td><b>D8 · 12.13</b></td><td>双语（中英全站）＋ 朗读 ＋ 设置面板 ＋ 清除本地记录</td><td>英文模式下无溢出、无截断、无中式硬译</td><td>英文只覆盖首屏＋四功能</td></tr>
@@ -870,23 +875,14 @@ nsh test</pre>
 <!-- ================= 11 ================= -->
 <section class="sec" id="s11">
   <div class="sec-head"><div class="sec-num">11</div>
-    <h2>待你抉择的 7 问
-      <small>这七问没有一条能由我代答——它们分别决定内容边界、审美主张、成本结构与赛后路线。</small></h2>
+    <h2>待你抉择的 6 问
+      <small>这六问没有一条能由我代答——它们分别决定审美主张、成本结构、内容边界与赛后路线。</small></h2>
   </div>
-  <p class="lede">建议按此顺序回答：<b>Q1 → Q2 → Q3</b> 决定 D0 能否开工；<b>Q4 → Q5</b> 决定 D3–D7 的内容边界；<b>Q6 → Q7</b> 决定赛后走向。每题都给了推荐项与代价，直接选或直接推翻。</p>
+  <div class="note" style="margin-bottom:18px"><b>已定（本轮新增）：</b>BDS＝<b>基础认知层</b>，判据「知道自己能用 AI 做什么」。来源是你已有的数据源 <code>DSH-Spuer/light-wuhan/src/common/screen-data.js</code> 的 <code>SPU_LAYERS</code>（id=bds, depth=0）。注：早前的策划 v3 写「BDS 全称仍未定」，与数据源不一致——本稿以<b>数据源</b>为准。</div>
+  <p class="lede">建议按此顺序回答：<b>Q1 → Q2</b> 决定 D0 能否开工；<b>Q3 → Q4</b> 决定 D3–D7 的内容边界；<b>Q5 → Q6</b> 决定赛后走向。每题都给了推荐项与代价，直接选或直接推翻。</p>
 
   <div class="dec">
-    <div class="dec-h"><i>Q1</i><b>BDS 到底指什么？（全案唯一硬缺口）</b></div>
-    <div class="dec-b">
-      <p style="margin-bottom:10px">四份资料、官网、公开报道中均未出现 BDS 定义。<b>这一格不定，B 域就少一根柱子。</b></p>
-      <div class="opt"><b>A. 需求发现／商机界定层（本方案暂读，推荐）</b><br><span>把模糊需求变成可接、可验收的单；与 FDE 形成「找单→交付」上下句。判定问句可直接复用 08 册的三段验收与不接信号。</span></div>
-      <div class="opt"><b>B. Business Development Specialist（商务拓展角色）</b><br><span>作为「人」的岗位，与 SPU／OPX／FDE 构成四种角色。内容改为「BD 的一天与现金流」，需新增画像数据。</span></div>
-      <div class="opt"><b>C. 你另有定义（如某册的研究层名）</b><br><span>请给一句定义 ＋ 2–3 条判据，我按同一架构替换 B1 内容，其余不动。</span></div>
-    </div>
-  </div>
-
-  <div class="dec">
-    <div class="dec-h"><i>Q2</i><b>默认主题：日光江城，还是夜江灯影？</b></div>
+    <div class="dec-h"><i>Q1</i><b>默认主题：日光江城，还是夜江灯影？</b></div>
     <div class="dec-b">
       <div class="opt"><b>A. 日光江城为默认，夜江灯影可切（推荐）</b><br><span>对外场景正确，代价是你日常看到的不是偏好的那一套。</span></div>
       <div class="opt"><b>B. 跟随系统时段自动切换</b><br><span>最省心，但评委白天看到的是浅色——需确认你接受。</span></div>
@@ -895,7 +891,7 @@ nsh test</pre>
   </div>
 
   <div class="dec">
-    <div class="dec-h"><i>Q3</i><b>LLM 接不接？怎么接？</b></div>
+    <div class="dec-h"><i>Q2</i><b>LLM 接不接？怎么接？</b></div>
     <div class="dec-b">
       <div class="opt"><b>A. 默认不接，BYOK 可选（推荐）</b><br><span>可信度最高、成本为零、断网可演示。对话自然度靠预置话术与行程生成器补。</span></div>
       <div class="opt"><b>B. 服务端代理一把 Key（体验最顺）</b><br><span>所有访客都能用，但要处理额度、滥用与「资料外不乱说」的强约束，且断网即失效。</span></div>
@@ -904,7 +900,7 @@ nsh test</pre>
   </div>
 
   <div class="dec">
-    <div class="dec-h"><i>Q4</i><b>双语范围：全站，还是首屏＋四功能？</b></div>
+    <div class="dec-h"><i>Q3</i><b>双语范围：全站，还是首屏＋四功能？</b></div>
     <div class="dec-b">
       <div class="opt"><b>A. 首屏＋四功能＋SAIG 全英（推荐）</b><br><span>覆盖海外选手与评委最关心的部分，工作量可控。</span></div>
       <div class="opt"><b>B. 全站双语</b><br><span>最完整，代价是 D8 至少要占两天，会挤压动效与打磨。</span></div>
@@ -912,7 +908,7 @@ nsh test</pre>
   </div>
 
   <div class="dec">
-    <div class="dec-h"><i>Q5</i><b>外链策略：舷窗卡，还是新窗口直跳？</b></div>
+    <div class="dec-h"><i>Q4</i><b>外链策略：舷窗卡，还是新窗口直跳？</b></div>
     <div class="dec-b">
       <div class="opt"><b>A. 舷窗卡（本地摘要＋状态＋新窗口）</b><br><span>推荐。把「未完成」翻译成「路线图」，是这场比赛的加分项。</span></div>
       <div class="opt"><b>B. 新窗口直跳</b><br><span>省一天工，但人设断裂、评审可感知为未完成。</span></div>
@@ -920,7 +916,7 @@ nsh test</pre>
   </div>
 
   <div class="dec">
-    <div class="dec-h"><i>Q6</i><b>小程序：本次排除，还是硬塞进来？</b></div>
+    <div class="dec-h"><i>Q5</i><b>小程序：本次排除，还是硬塞进来？</b></div>
     <div class="dec-b">
       <div class="opt"><b>A. 本次排除，赛后复用数据层（推荐）</b><br><span>NSH 不产小程序，硬塞等于两条渲染线并行，12 天内必崩其一。</span></div>
       <div class="opt"><b>B. 现在并行</b><br><span>除非你能接受 NSH 版降级为「桌面演示」、小程序为「真交付」，二选一。</span></div>
@@ -928,7 +924,7 @@ nsh test</pre>
   </div>
 
   <div class="dec">
-    <div class="dec-h"><i>Q7</i><b>江小豚与主办方「豚豚」的关系怎么摆？</b></div>
+    <div class="dec-h"><i>Q6</i><b>江小豚与主办方「豚豚」的关系怎么摆？</b></div>
     <div class="dec-b">
       <div class="opt"><b>A. 城市接待员视角的分身（推荐）</b><br><span>借势不越位：豚豚是赛事／校园智能体，江小豚是在地接待员。文案明确分工，视觉保留差异。</span></div>
       <div class="opt"><b>B. 完全独立人格</b><br><span>避免混淆，但放弃了一半的品牌联想红利。</span></div>
@@ -940,7 +936,7 @@ nsh test</pre>
 <section class="sec" id="s12">
   <div class="sec-head"><div class="sec-num">12</div>
     <h2>附录 · 事实与来源锚点
-      <small>本方案引用的每一个数字都能回到这里。三处缺口显式标注，不补、不猜、不含糊。</small></h2>
+      <small>本方案引用的每一个数字都能回到这里。缺口显式标注，不补、不猜、不含糊。</small></h2>
   </div>
 
   <h3 class="sub">A 资料锚点</h3>
@@ -962,7 +958,8 @@ nsh test</pre>
   <table class="tbl tbl-sm">
     <thead><tr><th style="width:18%">缺口</th><th style="width:44%">状态</th><th style="width:38%">本稿处理</th></tr></thead>
     <tbody>
-      <tr><td><b>BDS 定义</b></td><td>四份资料、官网、公开报道均未出现；你引用的 05／07／08 三册中亦无</td><td>按「需求发现／商机界定」暂读，列为 Q1 待裁决；架构不依赖该定义</td></tr>
+      <tr><td><b>BDS 定义</b><br><span class="b b-ok">已解决</span></td><td>中文资料、官网、公开报道、05／07／08 三册中均无；实际写在 <code>DSH-Spuer/light-wuhan/src/common/screen-data.js</code> 的 <code>SPU_LAYERS</code>：BDS＝基础认知层（depth 0），判据「知道自己能用 AI 做什么」</td><td>已按数据源改正 B1 与第 06 节；上一稿的「需求发现／商机界定」作废</td></tr>
+      <tr><td><b>BDS 口径冲突</b></td><td>早前策划 v3 定稿／v3.1 记「BDS 全称仍未定，在配置里保留」</td><td>以数据源为准（有判据、有 detail）；策划文件属旧版，不必回头改</td></tr>
       <tr><td><b>比赛时长口径</b></td><td>说明文档写「48 小时」（12.18 12:00–12.20 12:00）；官网写「16 小时，两天每天 10:00–18:00，不通宵」</td><td>本稿按官网「16 小时」表述，并在产品内双写差异、标注抓取日</td></tr>
       <tr><td><b>报名截止</b></td><td>说明文档 2026-11-20 截止；官网显示「报名顺延中，截止以赛事公告为准」</td><td>产品内不写死日期，改为状态条＋「以官网公告为准」</td></tr>
     </tbody>
@@ -977,8 +974,9 @@ nsh test</pre>
 </section>
 
 <div class="foot">
-  <p><b>【方案】SPUer·江小豚 · 智能体应用开发方案（前期讨论稿 v0.1）</b>　·　2026-12-05　·　供抉明子裁决，非最终版</p>
+  <p><b>【方案】SPUer·江小豚 · 智能体应用开发方案（前期讨论稿 v0.2）</b>　·　2026-12-05　·　供抉明子裁决，非最终版</p>
   <p>下一步：回答 Q1–Q3 → 我出 D0 施工单（环境安装清单＋骨架文件树＋首屏线框＋第一条四功能数据），并当日完成 G1。</p>
+  <p style="color:#5a6c7c">v0.2 变更：① 依 screen-data.js 更正 BDS＝基础认知层，第 06 节由「级别×角色」改为「四层递进坐标」，B1 与图 1／图 3 同步重写；② 决策问由 7 项减为 6 项；③ 附录缺口由 3 项改为 1 项已解决 ＋ 1 项口径冲突。</p>
   <p style="color:#5a6c7c">资料口径：官方资料优先，媒体信息标注来源；推断处已明示。凡本稿未标注的结论，请视为待验证。</p>
 </div>
 

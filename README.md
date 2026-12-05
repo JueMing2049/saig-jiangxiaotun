@@ -30,6 +30,17 @@
 - **超体 SPU（Who）** BDS / SPU / OPX / FDE
 - **数命科技（What）** BIWEN / Mark 印 / 超脑引擎 / SPU 社区
 
+超体 SPU 四层不是并列栏目，而是一条**进化路径**（由下往上）：
+
+| 层 | 名称 | 判断标准（一句） | 层内刻度 |
+| --- | --- | --- | --- |
+| BDS | 基础认知 | 知道自己能用 AI 做什么 | 认知状态，无级别 |
+| SPU | 个体单元 | 独立判断／调用 AI／组织任务／完成交付／承担责任 | 五项能力、六类画像 |
+| OPX | 组织形态 | 一个人的组织半径能撑到多大 | OPE → OPT → OPD → OPC → OPG |
+| FDE | 交付形态 | 从「驻场」到「对结果负责」 | 四条件、市场金字塔、五步回路 |
+
+定义来源：`DSH-Spuer/light-wuhan/src/common/screen-data.js` 的 `SPU_LAYERS`（id=bds, depth=0）。
+
 ## 仓库约定
 
 - 赛题资料、对标作品截图、官方手册 PDF **不入库**（版权与体积），保留在本地；见 `.gitignore`。
@@ -38,13 +49,16 @@
 
 ## 计划目录（初始化 NSH 后落地）
 
+工程目录名统一为 `spuer-jiangxiaotun`（与方案一致）：
+
 ```
-App.tsx            # mount 与根布局
-src/theme/         # 语义 token（双主题：日光江城 / 夜江灯影）
-src/ui/            # 应用自有样式层，只包 nsh/base
-src/store/         # session / dock / chat / card
-src/data/          # knowledge / routes / policy / levels + 规则生成器
-src/features/      # wuhan / spu / tech / shell
+spuer-jiangxiaotun/
+  App.tsx            # mount 与根布局
+  src/theme/         # 语义 token（双主题：日光江城 / 夜江灯影）
+  src/ui/            # 应用自有样式层，只包 nsh/base
+  src/store/         # session / dock / chat / card
+  src/data/          # knowledge / routes / policy / levels + 规则生成器
+  src/features/      # wuhan / spu / tech / shell
 ```
 
 ---
