@@ -1,4 +1,4 @@
-import { Animated, Easing, Image, Scroll, Text, View, cleanup, createAnimatedValue, createMotion, effect, keymap, reduceMotion, setColorScheme, signal, windowSize, type ImageAsset } from "nsh";
+import { Animated, Easing, Image, Scroll, Text, View, cleanup, createAnimatedValue, createMotion, effect, keymap, reduceMotion, setColorScheme, signal, type ImageAsset } from "nsh";
 import { Button, Input } from "nsh/base";
 import { mount } from "nsh";
 import mascot from "./assets/mascot-front.png";
@@ -250,113 +250,8 @@ function MessageRow(props: { msg: any; withCard?: boolean }) {
   );
 }
 
-function toTurns(list: any[]): { id: string; items: any[] }[] {
-  const turns: { id: string; items: any[] }[] = [];
-  for (const m of list) {
-    const last = turns[turns.length - 1];
-    if (m.role === "user" || !last || last.items[0].role === "user") {
-      turns.push({ id: "t" + m.id, items: [m] });
-    } else {
-      last.items.push(m);
-    }
-  }
-  return turns;
-}
-
-function toPairs(turns: any[]): any[][] {
-  const pairs: any[][] = [];
-  for (let i = 0; i < turns.length; i += 2) pairs.push([turns[i], turns[i + 1]]);
-  return pairs;
-}
-
-function ContextCard() {
-  const lastUser = (): string => {
-    const list = messages();
-    for (let i = list.length - 1; i >= 0; i--) if (list[i].role === "user") return list[i].text;
-    return "";
-  };
-  return (
-    <View class="gap-3 rounded-2xl border border-border/60 bg-card/75 p-4 shadow-sm backdrop-blur-md">
-      <View class="flex-row items-center gap-2">
-        <Image src={mascot} class="h-8 w-8" />
-        <View class="gap-0">
-          <Text class="text-sm font-semibold text-foreground">{t(lang(), "本轮上下文", "This session")}</Text>
-          <Text class="text-xs text-muted-foreground">{t(lang(), "小豚记住的内容", "What Xiaotun keeps in mind")}</Text>
-        </View>
-      </View>
-      <View class="gap-1 rounded-xl bg-background/60 p-3">
-        <Text class="text-xs text-muted-foreground">{t(lang(), "当前板块", "Current section")}</Text>
-        <Text class="text-sm text-foreground">{activeRail() || t(lang(), "尚未选择", "Not chosen yet")}</Text>
-        <Text class="text-xs text-muted-foreground">{t(lang(), "最近一问", "Last question")}</Text>
-        <Text class="text-sm text-foreground">{lastUser() || t(lang(), "还没有提问", "No question yet")}</Text>
-      </View>
-      <View class="flex-row flex-wrap gap-1.5">
-        <Each of={quickQuestions().slice(0, 4)} key={(q) => q}>
-          {(q) => <Button onPress={() => send(q())} class="rounded-full border border-border/70 bg-card px-2.5 py-1 active:opacity-80">
-            <Text class="text-xs text-muted-foreground">{q()}</Text>
-          </Button>}
-        </Each>
-      </View>
-      <View class="flex-row items-center justify-between rounded-xl bg-primary/8 px-3 py-2">
-        <Text class="text-xs text-foreground">{t(lang(), "资料 " + FACTS.length + " 条 · 证据可追溯", FACTS.length + " facts · traceable")}</Text>
-        <Button onPress={() => ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these."))} class="rounded-full px-2 py-0.5">
-          <Text class="text-xs text-primary">{t(lang(), "查看", "View")}</Text>
-        </Button>
-      </View>
-    </View>
-  );
-}
-
-function TurnView(props: { turn: any }) {
-  const items = props.turn.items as any[];
-  return (
-    <View class="gap-3">
-      <Each of={items} key={(m: any) => String(m.id)}>
-        {(m) => <MessageRow msg={m()} />}
-      </Each>
-    </View>
-  );
-}
-
-function StagePanel() {
-  const latest = (): any => {
-    const list = messages();
-    for (let i = list.length - 1; i >= 0; i--) {
-      const m = list[i];
-      if (m.role === "bot" && (m.kind || m.spec)) return m;
-    }
-    return null;
-  };
-  return (
-    <View class="gap-3">
-      <View class="flex-row items-center justify-between rounded-xl border border-border/60 bg-card/70 px-3 py-2 backdrop-blur-md">
-        <Text class="text-xs font-semibold text-foreground">{t(lang(), "小豚的展示屏", "Xiaotun's stage")}</Text>
-        <Text class="text-xs text-muted-foreground">{t(lang(), "随回复更新", "Updates with replies")}</Text>
-      </View>
-      <If when={latest()}>
-        <View class="gap-2">
-          <If when={latest().spec}>
-            <A2UISurface spec={latest().spec} />
-          </If>
-          <If when={!latest().spec && latest().kind}>
-            <CardFor kind={latest().kind ?? ""} />
-          </If>
-        </View>
-      </If>
-      <If when={!latest()}>
-        <View class="gap-2 rounded-2xl border border-dashed border-border bg-card/50 p-5">
-          <Text class="text-sm font-medium text-foreground">{t(lang(), "这里会显示小豚的回复卡", "Replies appear here")}</Text>
-          <Text class="text-xs leading-5 text-muted-foreground">{t(lang(), "点左侧任一能力，或直接在下面提问。", "Pick a capability on the left, or ask below.")}</Text>
-        </View>
-      </If>
-      <ContextCard />
-    </View>
-  );
-}
-
 function Conversation() {
   const end = signal<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
-  const wide = () => windowSize().width >= 1024;
   effect(() => {
     messages();
     thinking();
@@ -365,19 +260,10 @@ function Conversation() {
   });
   return (
     <Scroll ref={end as any} style={{ flex: 1, width: "100%" }}>
-      <View style={{ width: "100%" }} class="mx-auto max-w-[768px] gap-5 px-3 py-5 lg:px-6 lg:py-6 xl:max-w-[1180px]">
-        <View class="flex-col gap-5 lg:flex-row lg:items-start">
-          <View class="w-full gap-4 lg:w-[46%]">
-            <Each of={messages()} key={(m: any) => String(m.id)}>
-              {(m) => <MessageRow msg={m()} withCard={!wide()} />}
-            </Each>
-          </View>
-          <If when={wide()}>
-            <View class="w-full lg:flex-1">
-              <StagePanel />
-            </View>
-          </If>
-        </View>
+      <View style={{ width: "100%" }} class="mx-auto max-w-[820px] gap-5 px-3 py-5 lg:px-6 lg:py-6">
+        <Each of={messages()} key={(m: any) => String(m.id)}>
+          {(m) => <MessageRow msg={m()} withCard />}
+        </Each>
         <If when={thinking()}>
           <View class="flex-row items-center gap-3">
             <Image src={mascot} class="h-9 w-9" />
