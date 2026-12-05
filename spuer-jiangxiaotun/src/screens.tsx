@@ -1,0 +1,343 @@
+import { Scroll, Text, View, signal, type JSX } from "nsh";
+import { Button } from "nsh/base";
+import { Card, EvidenceTag, LinkButton, Pill, Row } from "./ui";
+import {
+  FACTS, LAYERS, OPX_LEVELS, PRODUCTS, ROUTES, t,
+  type Fact, type Lang, type TripRoute,
+} from "./data";
+import {
+  answered, filters, goPod, lang, opxLevel,
+  routeSeed, saveCard, summon,
+} from "./store";
+
+function factsOf(prefix: string): Fact[] {
+  return FACTS.filter((f) => f.id.startsWith(prefix));
+}
+
+function FactBlock(props: { facts: Fact[] }) {
+  return (
+    <View class="gap-1.5">
+      <Each of={props.facts} key={(f: Fact) => f.id}>
+        {(f) => <View class="gap-0.5">
+          <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? f().zh : f().en}</Text>
+          <Text class="text-xs text-muted-foreground">{f().source}{f().page ? " · " + f().page : ""}</Text>
+        </View>}
+      </Each>
+    </View>
+  );
+}
+
+function MoreButton(props: { routeId?: string; label?: string }) {
+  return (
+    <LinkButton
+      primary
+      label={props.label ?? t(lang(), "更多介绍 / 路线", "More / route")}
+      onPress={() => summon(t(lang(), "展开这个泊位", "Open this berth"), props.routeId)}
+    />
+  );
+}
+
+// ---------- A 域 ----------
+export function WuhanScreen() {
+  const chosen = (): TripRoute => {
+    const f = filters();
+    let pool = ROUTES.filter((r) => filters().season === "四季" || r.season === filters().season);
+    if (!pool.length) pool = ROUTES.slice();
+    return pool[(routeSeed() + filters().days) % pool.length];
+  };
+
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
+        <Card title={t(lang(), "武汉 · 一眼看清", "Wuhan at a glance")} subtitle={t(lang(), "地理 · 三镇 · 湖泊 · 文脉", "Geography · three towns · lakes · heritage")}>
+          <FactBlock facts={factsOf("wh.")} />
+          <View class="flex-row flex-wrap gap-2">
+            <Pill label={t(lang(), "必吃美食", "Must-eat food")} onPress={() => summon(t(lang(), "必吃美食", "Must-eat food"))} />
+            <Pill label={t(lang(), "黄鹤楼", "Yellow Crane Tower")} onPress={() => summon(t(lang(), "黄鹤楼", "Yellow Crane Tower"))} />
+            <Pill label={t(lang(), "3天行程", "3-day trip")} onPress={() => summon(t(lang(), "3天行程", "3-day trip"))} />
+          </View>
+        </Card>
+
+        <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "来自《2026 武汉旅游产品手册》线路攻略", "From the Wuhan Tourism Product Handbook")}>
+          <View class="gap-1">
+            <Each of={ROUTES} key={(r: TripRoute) => r.id}>
+              {(r) => <Row
+                label={lang() === "zh" ? r().name : r().en}
+                value={"P." + r().page}
+                note={lang() === "zh" ? r().tags.join(" · ") : r().season}
+                onPress={() => summon(lang() === "zh" ? r().name : r().en, r().id)}
+              />}
+            </Each>
+          </View>
+        </Card>
+
+        <Card title={t(lang(), "行程生成器", "Trip builder")} subtitle={t(lang(), `${filters().days} 天 · ${filters().season} · 预算${filters().budget} · ${filters().interest}`, `${filters().days} days · ${filters().season}`)}>
+          <View class="flex-row flex-wrap gap-2">
+            <Each of={[1, 2, 3, 4]} key={(d) => d}>
+              {(d) => <Pill label={`${d()}${t(lang(), "天", "d")}`} active={filters().days === d()} onPress={() => filters.update((x) => ({ ...x, days: d() }))} />}
+            </Each>
+            <Each of={["四季", "春", "夏", "秋", "冬"]} key={(s) => s}>
+              {(s) => <Pill label={s()} active={filters().season === s()} onPress={() => filters.update((x) => ({ ...x, season: s() }))} />}
+            </Each>
+          </View>
+          <View class="gap-1">
+            <Text class="text-base font-semibold text-foreground">{lang() === "zh" ? chosen().name : chosen().en}</Text>
+            <Each of={chosen().stops} key={(s) => s.name}>
+              {(s, i) => <Text class="text-sm leading-6 text-foreground">{i() + 1}. {s().name} · {s().time} · {s().cost}</Text>}
+            </Each>
+          </View>
+          <View class="flex-row flex-wrap gap-2">
+            <Pill label={t(lang(), "换一换", "Shuffle")} onPress={() => routeSeed.update((v) => v + 1)} />
+            <MoreButton routeId={chosen().id} />
+          </View>
+          <EvidenceTag facts={[FACTS.find((x) => x.id === "wh.5a")!]} />
+        </Card>
+      </View>
+    </Scroll>
+  );
+}
+
+export function GuangguScreen() {
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
+        <Card title={t(lang(), "光谷 · 创新天地", "Optics Valley · Innovation World")} subtitle={t(lang(), "产业与智能体托管总部，不与智民里重复", "Industry and agent hosting HQ")}>
+          <FactBlock facts={factsOf("guanggu.")} />
+          <MoreButton />
+        </Card>
+        <Card title={t(lang(), "科技研学线路", "Tech study route")} subtitle={t(lang(), "手册线路攻略 08 · P.192", "Handbook route 08 · P.192")}>
+          <FactBlock facts={[ROUTES[7] && FACTS.find((x) => x.id === "wh.research")].filter(Boolean) as Fact[]} />
+          <View class="gap-1">
+            <Each of={ROUTES[7].stops} key={(s) => s.name}>
+              {(s) => <Text class="text-sm leading-6 text-foreground">{s().name} · {s().time}</Text>}
+            </Each>
+          </View>
+          <MoreButton routeId="r8" />
+        </Card>
+      </View>
+    </Scroll>
+  );
+}
+
+export function ZhiminliScreen() {
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
+        <Card title={t(lang(), "智民里 · 空间与服务", "Zhiminli · space & services")} subtitle={t(lang(), "这里怎么用：逛什么、在哪吃、怎么走", "How to use this place")}>
+          <FactBlock facts={factsOf("zhiminli.")} />
+          <FactBlock facts={factsOf("community.mode")} />
+          <View class="gap-1">
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "地铁：江汉路站（2、6 号线）／大智路站（1、6 号线）", "Metro: Jianghan Road / Dazhi Road")}</Text>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "周边过早：山海关路、兰陵路；宵夜：万松园", "Breakfast: Shanhaiguan Rd, Lanling Rd. Late night: Wansongyuan")}</Text>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "无障碍：共享展厅与工坊在同层，可询问接待员", "Accessibility: shared showroom and workshop on the same level")}</Text>
+          </View>
+          <MoreButton />
+        </Card>
+        <Card title={t(lang(), "机制在另一格", "The mechanism lives elsewhere")} subtitle={t(lang(), "会员、订单、工坊属于 C4 社区机制", "Membership and orders are in C4")}>
+          <LinkButton label={t(lang(), "去「SPU 社区」机制", "Go to SPU Community")} onPress={() => goPod("community")} />
+        </Card>
+      </View>
+    </Scroll>
+  );
+}
+
+export function SaigScreen() {
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
+        <Card title="SAIG 2026" subtitle={t(lang(), "办在百年老街里的国际 AI 大赛", "An international AI hackathon in a century-old street")}>
+          <FactBlock facts={factsOf("saig.")} />
+          <MoreButton />
+        </Card>
+        <Card title={t(lang(), "按身份看动线", "Pick your path")}>
+          <View class="flex-row flex-wrap gap-2">
+            <Each of={[t(lang(), "选手", "Participant"), t(lang(), "观众", "Visitor"), t(lang(), "出单方", "Buyer"), t(lang(), "摆摊", "Vendor")]} key={(x) => x}>
+              {(x) => <Pill label={x()} onPress={() => summon(x())} />}
+            </Each>
+          </View>
+        </Card>
+        <Card title={t(lang(), "日程", "Schedule")}>
+          <Text class="text-sm leading-6 text-foreground">12.17 {t(lang(), "预备日·签到与彩排", "Preparation")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.18 {t(lang(), "开城·主论坛·点亮老街", "Opening + forum")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.19 {t(lang(), "人间·创业决赛与两岸对话", "Finals + dialogue")}</Text>
+          <Text class="text-sm leading-6 text-foreground">12.20 {t(lang(), "知音·长者照护课与开放日", "Care class + open day")}</Text>
+          <EvidenceTag facts={factsOf("saig.")} />
+        </Card>
+      </View>
+    </Scroll>
+  );
+}
+
+// ---------- B 域 ----------
+export function SpuScreen() {
+  const ans = () => answered();
+  const level = () => opxLevel();
+  const passed = () => ans().filter(Boolean).length;
+  const current = () => (passed() === 0 ? LAYERS[0] : LAYERS[Math.min(passed(), 3)]);
+
+  const questions = [
+    t(lang(), "我能说出今天就能交给 AI 的三件事，和三件必须自己做的事", "I can name three tasks to hand to AI and three to keep"),
+    t(lang(), "五项能力中我至少能独立做到四项", "I can independently do at least four of the five abilities"),
+    t(lang(), "我的组织半径已经超过一人经营体", "My responsibility radius is beyond a one-person shop"),
+    t(lang(), "我同时满足 FDE 四条件（雇佣／现场／写码／担责）", "I meet all four FDE conditions"),
+  ];
+
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
+        <Card title={t(lang(), "四层进化坐标", "Four-layer evolution")} subtitle={t(lang(), "BDS → SPU → OPX → FDE · 由下往上", "Bottom-up, not four parallel cards")}>
+          <View class="gap-2">
+            <Each of={LAYERS.slice().reverse()} key={(layer) => layer.id}>
+              {(layer) => <View class="gap-1 rounded-(--radius) border border-border bg-background p-4">
+                <Text class="text-xs text-muted-foreground">{layer().code} · {t(lang(), "深度", "depth")} {layer().depth}</Text>
+                <Text class="text-base font-semibold text-foreground">{lang() === "zh" ? layer().name : layer().en}</Text>
+                <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? layer().criteria : layer().criteriaEn}</Text>
+                <Text class="text-xs text-muted-foreground">{layer().scale}</Text>
+              </View>}
+            </Each>
+          </View>
+        </Card>
+
+        <Card title={t(lang(), "四问定层", "Four questions")} subtitle={t(lang(), "答不上来就退回上一层；这不是测评，是一面镜子", "Answer honestly; this is a mirror, not a ranking")}>
+          <View class="gap-2">
+            <Each of={questions} key={(q) => q}>
+              {(q, index) => <Button
+                selected={ans()[index()] ?? false}
+                onPress={() => { answered.update((list) => list.map((v, j) => (j === index() ? !v : v))); saveCard(); }}
+                class="w-full flex-row items-start gap-3 rounded-md border border-border px-3 py-3 text-left active:opacity-80 selected:border-primary"
+              >
+                <Text class="text-sm text-foreground">{ans()[index()] ? "✓" : "○"}</Text>
+                <Text class="flex-1 text-sm leading-6 text-foreground">{q()}</Text>
+              </Button>}
+            </Each>
+          </View>
+          <View class="gap-1">
+            <Text class="text-xs text-muted-foreground">{t(lang(), "OPX 层内级别（按序问，第一个「是」即停）", "OPX sub-level")}</Text>
+            <View class="flex-row flex-wrap gap-2">
+              <Each of={OPX_LEVELS} key={(lv) => lv.code}>
+                {(lv, index) => <Pill label={lv().code} active={level() === index()} onPress={() => { opxLevel.set(index()); saveCard(); }} />}
+              </Each>
+            </View>
+            <Text class="text-sm text-foreground">{OPX_LEVELS[level()].q}</Text>
+          </View>
+        </Card>
+
+        <Card title={t(lang(), "你的坐标卡", "Your coordinate card")} subtitle={`${current().code} · ${OPX_LEVELS[level()].code} · ${t(lang(), "通过", "passed")} ${passed()}/4`}>
+          <View class="gap-1.5">
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "位置：", "Position: ") + (lang() === "zh" ? current().name : current().en)}</Text>
+            <If when={passed() < 4}>
+              <Text class="text-sm leading-6 text-foreground">{t(lang(), "识别信号：每单从零做，第 N 单工时不降；先补可复用组件。", "Signal: every deal starts from zero; build reusable components first.")}</Text>
+            </If>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "动作 ①：下一单写三段验收，按结果分段收款。", "Action 1: write three-part acceptance and bill by results.")}</Text>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "动作 ②：第二单限定同行业，不是更大。", "Action 2: make the second deal same-industry, not bigger.")}</Text>
+            <Text class="text-sm leading-6 text-foreground">{t(lang(), "动作 ③：只记录，不评判；答案只存本机。", "Action 3: record, do not judge; answers stay on this device.")}</Text>
+          </View>
+          <EvidenceTag facts={factsOf("bds.").concat(factsOf("opx.")).concat(factsOf("fde."))} />
+        </Card>
+      </View>
+    </Scroll>
+  );
+}
+
+export function LayerScreen(props: { id: string }) {
+  const layer = LAYERS.find((x) => x.id === props.id) ?? LAYERS[0];
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-3xl gap-4 px-4 py-6">
+        <If when={props.id === "bds"}>
+          <Card title={t(lang(), "四层进化坐标", "Four-layer evolution")} subtitle={t(lang(), "由下往上：BDS → SPU → OPX → FDE", "Bottom-up: BDS to FDE")}>
+            <Each of={LAYERS.slice().reverse()} key={(x) => x.id}>
+              {(x) => <View class="gap-0.5 rounded-md border border-border bg-background p-3">
+                <Text class="text-xs text-muted-foreground">{x().code}</Text>
+                <Text class="text-sm font-medium text-foreground">{lang() === "zh" ? x().name : x().en}</Text>
+                <Text class="text-xs text-muted-foreground">{x().scale}</Text>
+              </View>}
+            </Each>
+          </Card>
+        </If>
+        <Card title={layer.code + " · " + (lang() === "zh" ? layer.name : layer.en)} subtitle={lang() === "zh" ? layer.criteria : layer.criteriaEn}>
+          <Text class="text-base leading-7 text-foreground">{lang() === "zh" ? layer.detail : layer.detail}</Text>
+          <Text class="text-xs text-muted-foreground">{layer.source}</Text>
+          <MoreButton />
+        </Card>
+        {props.id === "opx" && (
+          <Card title={t(lang(), "五级刻度", "Five levels")}>
+            <Each of={OPX_LEVELS} key={(lv) => lv.code}>
+              {(lv) => <Text class="text-sm leading-6 text-foreground">{lv().code} · {lang() === "zh" ? lv().name : lv().code} · {lv().q}</Text>}
+            </Each>
+          </Card>
+        )}
+        {props.id === "fde" && (
+          <Card title={t(lang(), "四条件", "Four conditions")}>
+            <Text class="text-sm leading-6 text-foreground">① {t(lang(), "由模型厂商／交付公司派出", "Supplier-employed")}</Text>
+            <Text class="text-sm leading-6 text-foreground">② {t(lang(), "嵌入客户现场", "Embedded on site")}</Text>
+            <Text class="text-sm leading-6 text-foreground">③ {t(lang(), "亲手写生产代码", "Writing production code")}</Text>
+            <Text class="text-sm leading-6 text-foreground">④ {t(lang(), "对业务指标负责并回流产品", "Accountable and feeding back")}</Text>
+          </Card>
+        )}
+        <EvidenceTag facts={factsOf(props.id)} />
+      </View>
+    </Scroll>
+  );
+}
+
+// ---------- C 域 ----------
+export function TechScreen() {
+  const steps = signal<string[]>([]);
+  const runDemo = () => {
+    steps.set([
+      t(lang(), "① 把「做个活动报名系统」拆成：需求梳理 / 表单 / 通知 / 数据看板 / 验收", "1. Split request into: discovery / form / notice / dashboard / acceptance"),
+      t(lang(), "② 标注量级区间：需求帖中小企业改造 20–60 万元（低置信，来自需求帖）", "2. Budget band: 200k–600k CNY (low confidence, from a demand post)"),
+      t(lang(), "③ 三段验收：技术交付 / 流程变化 / 业务指标", "3. Three-part acceptance: technical / process / metric"),
+      t(lang(), "演示逻辑，非线上引擎。", "Demo logic, not the live engine."),
+    ]);
+  };
+  return (
+    <Scroll class="flex-1">
+      <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
+        <Card title={t(lang(), "数命科技", "Digital Life")} subtitle={t(lang(), "BIWEN · Mark 印 · 超脑引擎 · SPU 社区", "Products and community")}>
+          <FactBlock facts={factsOf("dl.co")} />
+        </Card>
+        <View class="gap-3">
+          <Each of={PRODUCTS} key={(p) => p.id}>
+            {(p) => <Card title={p().name} subtitle={p().role}>
+              <Text class="text-sm leading-6 text-foreground">{p().desc}</Text>
+              <Text class="text-xs text-muted-foreground">{p().source}</Text>
+              <If when={p().id === "biwen"}>
+                <LinkButton label={t(lang(), "运行需求拆解演示器", "Run the demo")} onPress={runDemo} />
+              </If>
+              <If when={p().id === "community"}>
+                <LinkButton label={t(lang(), "空间见智民里", "Space is in Zhiminli")} onPress={() => goPod("zhiminli")} />
+              </If>
+            </Card>}
+          </Each>
+        </View>
+        <If when={steps().length > 0}>
+          <Card title={t(lang(), "演示输出", "Demo output")}>
+            <Each of={steps()} key={(s) => s}>
+              {(s) => <Text class="text-sm leading-6 text-foreground">{s()}</Text>}
+            </Each>
+          </Card>
+        </If>
+        <Card title={t(lang(), "更多能力", "More capabilities")} subtitle={t(lang(), "以下为舷窗卡：本地摘要 + 状态，不直接跳出", "Portal cards: local summary + status")}>
+          <Row label="BIWEN 平台" value={t(lang(), "已接通", "Connected")} note="dlife.love" onPress={() => summon("BIWEN")} />
+          <Row label={t(lang(), "社区报名", "Community signup")} value={t(lang(), "规划中", "Planned")} note={t(lang(), "开放后接入", "To be connected")} onPress={() => summon(t(lang(), "社区报名", "Community signup"))} />
+          <EvidenceTag facts={factsOf("dl.")} />
+        </Card>
+      </View>
+    </Scroll>
+  );
+}
+
+export function screenFor(id: string): JSX.Element {
+  switch (id) {
+    case "wuhan": return <WuhanScreen />;
+    case "guanggu": return <GuangguScreen />;
+    case "zhiminli": return <ZhiminliScreen />;
+    case "saig": return <SaigScreen />;
+    case "spu": return <SpuScreen />;
+    case "bds": case "opx": case "fde": return <LayerScreen id={id} />;
+    case "biwen": case "mark": case "engine": case "community": return <TechScreen />;
+    default: return <WuhanScreen />;
+  }
+}
