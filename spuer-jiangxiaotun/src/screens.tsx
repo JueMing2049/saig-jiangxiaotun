@@ -1,6 +1,6 @@
 import { Scroll, Text, View, signal, type JSX } from "nsh";
 import { Button, Carousel, CarouselContent, CarouselItem, CarouselPagination, CarouselPaginationItem } from "nsh/base";
-import { Image } from "nsh";
+import { Image, LayoutAnimation, createAnimatedValue } from "nsh";
 import mascot from "../assets/mascot-front.png";
 import towerIcon from "../assets/icons/tower.svg";
 import communityIcon from "../assets/icons/community.svg";
@@ -44,7 +44,10 @@ function MoreButton(props: { routeId?: string; label?: string }) {
 }
 
 // ---------- A 域 ----------
+const heroScroll = createAnimatedValue(0);
+
 export function WuhanScreen() {
+  const fold = heroScroll.interpolate({ inputRange: [0, 180], outputRange: [0, 1] });
   const activeDay = signal(0);
   const routeIndex = signal(0);
   const chosen = (): TripRoute => {
@@ -55,9 +58,9 @@ export function WuhanScreen() {
   };
 
   return (
-    <Scroll class="flex-1">
+    <Scroll scrollValue={heroScroll} class="flex-1">
       <View class="mx-auto w-full max-w-4xl gap-4 px-4 pb-28 pt-6">
-        <Card class="bg-card/90">
+        <Card class="bg-card/90" style={{ opacity: fold.interpolate({ inputRange: [0, 1], outputRange: [1, 0.2] }), transform: [{ translateY: fold.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }] }}>
           <View class="flex-row items-center gap-4">
             <Image src={mascot} class="h-16 w-16 rounded-full" />
             <View class="flex-1 gap-1">
@@ -113,7 +116,7 @@ export function WuhanScreen() {
           </View>
           <View class="flex-row flex-wrap gap-2">
             <Each of={[1, 2, 3]} key={(d) => d}>
-              {(d) => <Button selected={activeDay() === d() - 1} onPress={() => activeDay.set(d() - 1)} class="rounded-full border border-border px-3 py-1.5 text-xs text-foreground selected:border-primary selected:bg-primary selected:text-primary-foreground">
+              {(d) => <Button selected={activeDay() === d() - 1} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.create(200, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity)); activeDay.set(d() - 1); }} class="rounded-full border border-border px-3 py-1.5 text-xs text-foreground selected:border-primary selected:bg-primary selected:text-primary-foreground">
                 <Text class="text-xs">Day {d()}</Text>
               </Button>}
             </Each>

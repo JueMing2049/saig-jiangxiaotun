@@ -1,12 +1,12 @@
-import { Image, Scroll, Text, View, type ImageAsset, type JSX } from "nsh";
+import { Image, Scroll, Text, View, type ImageAsset, type JSX, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
 import { signal } from "nsh";
 import { t, type Fact } from "./data";
 import { lang } from "./store";
 
-export function Card(props: { title?: string; subtitle?: string; children: JSX.Element; class?: string }) {
+export function Card(props: { title?: string; subtitle?: string; children: JSX.Element; class?: string; style?: ViewStyle }) {
   return (
-    <View class={`gap-4 rounded-(--radius) border border-border/70 bg-card/85 p-6 shadow-lg backdrop-blur-md transition-colors ${props.class ?? ""}`}>
+    <View style={props.style} class={`gap-4 rounded-(--radius) border border-border/70 bg-card/85 p-6 shadow-lg backdrop-blur-md transition-colors ${props.class ?? ""}`}>
       <If when={props.title}>
         <View class="gap-1">
           <Text role="header" class="text-xl font-semibold text-foreground">{props.title ?? ""}</Text>

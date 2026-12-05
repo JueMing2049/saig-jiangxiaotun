@@ -63,3 +63,10 @@
 - `createMotion` + `fadeInUp`：唤豚面板 240ms 入场。
 - 对话：思考态用 `animate-pulse` 文案；答复后按意图给 3 个追问 chip，形成多轮路径；答案为本地证据驱动（默认不接 LLM，依用户裁决）。
 - 注意：NSX 中 `Carousel` 等容器组件会吞掉同一父级后续兄弟节点，轮播卡必须作为父级的最后一个子节点，或把后续卡片放到轮播之前。
+
+## 三次迭代：Gallery 高阶交互落地与底图对齐
+
+- 底图重绘：`assets/stage-day.png`（1536×954），黄鹤楼在左、长江大桥横贯、游船在左下、天际线在右，裁掉生成水印；中部留白供玻璃卡覆盖。
+- 滚动联动：`Scroll.scrollValue` 绑定 `createAnimatedValue`，欢迎卡按滚动进度做 `opacity 1→0.2` 与 `translateY 0→-16` 的原生插值；浏览器实测滚动后 opacity 从 1 变 0.2。
+- 布局动画：`LayoutAnimation.configureNext` 用在泊位/域切换与 Day 页签切换，220/200ms easeInEaseOut。
+- 已用 Gallery 能力：Carousel、Animated.loop/sequence、createMotion、scrollValue 插值、LayoutAnimation；未用：Shaders、CollapsingHeader 的 sticky 折叠、BlockEditor 等。

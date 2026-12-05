@@ -1,4 +1,4 @@
-import { signal, Storage, UrlScheme } from "nsh";
+import { LayoutAnimation, signal, Storage, UrlScheme } from "nsh";
 import { FACTS, ROUTES, QUICK, t, type Fact, type Lang } from "./data";
 
 export type Domain = "wuhan" | "spu" | "tech";
@@ -85,6 +85,7 @@ export function podName(id: string, l: Lang = lang()): string {
 }
 
 export function goPod(id: string, push = true): void {
+  LayoutAnimation.configureNext(LayoutAnimation.create(220, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity));
   const d = (Object.keys(DOMAIN_PODS) as Domain[]).find((k) => DOMAIN_PODS[k].indexOf(id) >= 0) ?? "wuhan";
   domain.set(d);
   pod.set(id);
