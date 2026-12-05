@@ -42,5 +42,14 @@
         "radius": "16px"
       }
     }
+  },
+  "capabilities": {
+    "network": {
+      "hosts": [
+        "api.deepseek.com",
+        "127.0.0.1",
+        "localhost"
+      ]
+    }
   }
 }

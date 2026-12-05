@@ -84,3 +84,11 @@
 - 删除旧 `src/screens.tsx` 页面层，避免两套范式并存。
 
 **动效**：小豚呼吸浮动、消息 `fadeInUp`、思考态 `animate-pulse`、卡片内 Carousel、布局动画保留。
+
+## 三大板块侧边栏 · 设置/语音 · 模型 API（20:40）
+
+- 侧边栏恢复为「光聚武汉 / 超体 SPU / 数命科技」三组，组内为子菜单（介绍武汉、旅游规划、智民里、SAIG；四层坐标、BDS、OPX、FDE；产品总览、BIWEN、Mark 印、社区机制）。组标题带图标与分隔线，子项缩进；导航可滚动，江小豚固定在底部。
+- 右上角新增「语音」「设置」；窄屏放在顶部能力栏右侧。
+- 设置面板：BYOK 开关、Base URL、Model、API Key（masked）、测试连接（GET /v1/models，不消耗生成额度）、语音朗读开关（系统 TTS 待接入）。
+- 模型链路：`src/model.ts` 的 `modelReply()` 只在 BYOK 启用且 Key 存在时调用 `/chat/completions`，system prompt 强制只用检索片段；失败或未启用时回落到本地规则答案。设置与 Key 只存本机 Storage。
+- 能力声明：`nsh.json` 的 `capabilities.network.hosts` 加入 `api.deepseek.com`、`127.0.0.1`、`localhost`。

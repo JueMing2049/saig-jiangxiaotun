@@ -1,5 +1,6 @@
 import { LayoutAnimation, signal, Storage, UrlScheme } from "nsh";
 import { FACTS, ROUTES, QUICK, t, type Fact, type Lang } from "./data";
+import { loadSettings, modelReply } from "./model";
 
 export type Domain = "wuhan" | "spu" | "tech";
 export type DockState = "docked" | "peek" | "full";
@@ -12,6 +13,8 @@ export const lang = signal<Lang>("zh");
 export const theme = signal<"day" | "night">("day");
 export const dockSide = signal<"left" | "right">("right");
 export const sourcesOpen = signal(false);
+export const settingsOpen = signal(false);
+loadSettings();
 export const thinking = signal(false);
 export const followups = signal<string[]>(["3天行程", "SPU是什么", "怎么报名"]);
 export const dockState = signal<DockState>("docked");
@@ -132,10 +135,11 @@ export function send(text: string): void {
   messages.update((list) => [...list, { id: nextId++, role: "user", text: q }]);
   thinking.set(true);
   followups.set([]);
-  setTimeout(() => {
+  setTimeout(async () => {
     const res = answer(q);
     const kind: MsgKind | undefined = /(行程|路线|几天|trip|route|itinerary)/i.test(q) ? "itinerary" : undefined;
-    pushBot(res.text, res.facts, kind);
+    const remote = await modelReply(q);
+    pushBot(remote ? remote.text : res.text, res.facts, kind);
     followups.set(res.followups ?? defaultFollowups());
     thinking.set(false);
     void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));

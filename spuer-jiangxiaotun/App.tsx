@@ -8,23 +8,61 @@ import communityIcon from "./assets/icons/community.svg";
 import mapIcon from "./assets/icons/map.svg";
 import aiIcon from "./assets/icons/ai.svg";
 import labIcon from "./assets/icons/lab.svg";
+import settingsIcon from "./assets/icons/settings.svg";
+import voiceIcon from "./assets/icons/voice.svg";
 import {
-  ask, chatOpen, clearLocal, dockState, followups, lang, messages, quickQuestions,
+  ask, chatOpen, clearLocal, dockState, followups, lang, messages, quickQuestions, settingsOpen,
   send, sourcesOpen, summon, theme, thinking, type MsgKind,
 } from "./src/store";
 import { CardFor } from "./src/cards";
+import { defaultSettings, getSettings, setSettings, testConnection } from "./src/model";
 import { EvidenceTag } from "./src/ui";
 import { FACTS, t, type Lang } from "./src/data";
 
-const RAIL: { kind: MsgKind; icon: ImageAsset | string; zh: string; en: string; introZh: string; introEn: string }[] = [
-  { kind: "wuhan", icon: towerIcon, zh: "介绍武汉", en: "Wuhan", introZh: "武汉在长江与汉水交汇处，三镇鼎立、百湖环绕。先看四个数字。", introEn: "Wuhan sits where the Yangtze meets the Han: three towns, a hundred lakes. Four numbers first." },
-  { kind: "itinerary", icon: mapIcon, zh: "旅游规划", en: "Trip planner", introZh: "按你的天数和季节，我从手册线路里配了一套。", introEn: "Here is a route from the handbook for your days and season." },
-  { kind: "community", icon: communityIcon, zh: "数命 SPU 社区", en: "SPU Community", introZh: "社区不在格子间里，在智民里的老街里；订单就是教材。", introEn: "The community lives in Zhiminli's old lanes, and real orders are the curriculum." },
-  { kind: "saig", icon: aiIcon, zh: "SAIG 比赛", en: "SAIG", introZh: "SAIG 2026 在 12 月 18–20 日，武汉江岸，108 位选手。", introEn: "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan, with 108 makers." },
-  { kind: "coordinate", icon: aiIcon, zh: "我的 SPU 坐标", en: "My SPU coordinate", introZh: "四层坐标不是四张卡，是一条从认知到交付的路。先答四个问题。", introEn: "The four layers are a path from awareness to delivery. Answer four questions." },
-  { kind: "tech", icon: labIcon, zh: "数命科技", en: "Digital Life", introZh: "数命科技做三件事：BIWEN、Mark 印、超脑引擎，还有社区。", introEn: "Digital Life builds BIWEN, Mark Print, the super-brain engine and the community." },
-  { kind: "routes", icon: towerIcon, zh: "Top10 线路", en: "Top 10 routes", introZh: "十条线路，左右滑动看，点一张继续问。", introEn: "Ten routes. Swipe through, tap one to keep asking." },
+interface RailItem { zh: string; en: string; kind?: MsgKind; q?: string }
+const INTRO: Record<string, { zh: string; en: string }> = {
+  wuhan: { zh: "武汉在长江与汉水交汇处，三镇鼎立、百湖环绕。先看四个数字。", en: "Wuhan sits where the Yangtze meets the Han. Four numbers first." },
+  itinerary: { zh: "按你的天数和季节，我从手册线路里配了一套。", en: "Here is a route from the handbook for your days and season." },
+  community: { zh: "社区不在格子间里，在智民里的老街里；订单就是教材。", en: "The community lives in Zhiminli, and real orders are the curriculum." },
+  saig: { zh: "SAIG 2026 在 12 月 18–20 日，武汉江岸，108 位选手。", en: "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan, with 108 makers." },
+  coordinate: { zh: "四层坐标不是四张卡，是一条从认知到交付的路。先答四个问题。", en: "The four layers are a path from awareness to delivery. Answer four questions." },
+  tech: { zh: "数命科技做三件事：BIWEN、Mark 印、超脑引擎，还有社区。", en: "Digital Life builds BIWEN, Mark Print, the engine and the community." },
+  routes: { zh: "十条线路，左右滑动看，点一张继续问。", en: "Ten routes. Swipe through, tap one to keep asking." },
+  sources: { zh: "我只用这些资料回答你。", en: "Every answer comes from these." },
+};
+
+const GROUPS: { zh: string; en: string; icon: ImageAsset | string; items: RailItem[] }[] = [
+  { zh: "光聚武汉", en: "Wuhan", icon: towerIcon, items: [
+    { zh: "介绍武汉", en: "Wuhan", kind: "wuhan" },
+    { zh: "旅游规划", en: "Trip planner", kind: "itinerary" },
+    { zh: "智民里 SPU 社区", en: "Zhiminli community", kind: "community" },
+    { zh: "SAIG 比赛", en: "SAIG", kind: "saig" },
+  ] },
+  { zh: "超体 SPU", en: "Super SPU", icon: aiIcon, items: [
+    { zh: "四层坐标", en: "Four layers", kind: "coordinate" },
+    { zh: "BDS 基础认知", en: "BDS awareness", q: "BDS 是什么" },
+    { zh: "OPX 五级", en: "OPX levels", q: "OPX 五级" },
+    { zh: "FDE 四条件", en: "FDE conditions", q: "FDE 四条件" },
+  ] },
+  { zh: "数命科技", en: "Digital Life", icon: labIcon, items: [
+    { zh: "产品总览", en: "Products", kind: "tech" },
+    { zh: "BIWEN", en: "BIWEN", q: "BIWEN 是什么" },
+    { zh: "Mark 印", en: "Mark Print", q: "Mark 印怎么用" },
+    { zh: "社区机制", en: "Community", q: "社区怎么加入" },
+  ] },
 ];
+
+const MOBILE_ITEMS = GROUPS.flatMap((g) => g.items);
+
+function runItem(it: RailItem): void {
+  const l = lang();
+  if (it.kind) {
+    const intro = INTRO[it.kind];
+    ask(it.kind, l === "zh" ? it.zh : it.en, intro ? (l === "zh" ? intro.zh : intro.en) : "");
+  } else {
+    send(it.q ?? (l === "zh" ? it.zh : it.en));
+  }
+}
 
 function useFloat() {
   const float = createAnimatedValue(0);
@@ -42,19 +80,25 @@ function useFloat() {
 function LeftRail() {
   const float = useFloat();
   return (
-    <View class="hidden w-[300px] shrink-0 flex-col gap-4 border-r border-border/60 bg-card/70 p-5 backdrop-blur-xl lg:flex">
-      <View class="gap-2">
-        <Text class="text-xs font-medium text-muted-foreground">{t(lang(), "我可以带你", "I can take you")}</Text>
-        <Each of={RAIL} key={(x) => x.kind}>
-          {(x) => <Button onPress={() => ask(x().kind, lang() === "zh" ? x().zh : x().en, lang() === "zh" ? x().introZh : x().introEn)} class="w-full flex-row items-center gap-3 rounded-xl border border-border/60 bg-card/80 px-3 py-2.5 text-left shadow-sm transition-colors hover:bg-muted active:opacity-80">
-            <Image src={x().icon} class="h-6 w-6" />
-            <Text class="flex-1 text-sm text-foreground">{lang() === "zh" ? x().zh : x().en}</Text>
-            <Text class="text-xs text-muted-foreground">›</Text>
-          </Button>}
+    <View class="hidden w-[300px] shrink-0 flex-col gap-3 border-r border-border/60 bg-card/70 p-4 backdrop-blur-xl lg:flex">
+      <Scroll style={{ flex: 1, minHeight: 0 }} class="gap-3">
+        <Each of={GROUPS} key={(g) => g.zh}>
+          {(g) => <View class="gap-1.5">
+            <View class="mt-2 flex-row items-center gap-2 border-b border-border/50 pb-1">
+              <Image src={g().icon} class="h-4 w-4" />
+              <Text class="text-sm font-semibold text-foreground">{lang() === "zh" ? g().zh : g().en}</Text>
+            </View>
+            <Each of={g().items} key={(it) => it.zh}>
+              {(it) => <Button onPress={() => runItem(it())} class="ml-2 w-full flex-row items-center gap-2 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-muted active:opacity-80">
+                <View class="h-1 w-1 rounded-full bg-primary/70" />
+                <Text class="flex-1 text-sm text-foreground">{lang() === "zh" ? it().zh : it().en}</Text>
+              </Button>}
+            </Each>
+          </View>}
         </Each>
-      </View>
-      <View class="mt-auto items-center gap-1.5">
-        <Image src={mascot} style={{ width: 160, height: 160, transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }} />
+      </Scroll>
+      <View class="items-center gap-1">
+        <Image src={mascot} style={{ width: 120, height: 120, transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }} />
         <Text class="text-lg font-semibold text-foreground">{t(lang(), "江小豚", "Jiang Xiaotun")}</Text>
         <Text class="text-xs text-muted-foreground">{t(lang(), "武汉数命 SPU 城市 AI 接待员", "Wuhan SPU city AI receptionist")}</Text>
         <View class="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
@@ -75,6 +119,69 @@ function LeftRail() {
         <Button onPress={clearLocal} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
           <Text class="text-xs">{t(lang(), "清除", "Clear")}</Text>
         </Button>
+      </View>
+    </View>
+  );
+}
+
+function TopActions() {
+  return (
+    <View class="flex-row items-center gap-2">
+      <Button onPress={() => settingsOpen.set(true)} class="flex-row items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
+        <Image src={voiceIcon} class="h-4 w-4" />
+        <Text class="text-xs">{t(lang(), "语音", "Voice")}</Text>
+      </Button>
+      <Button onPress={() => settingsOpen.set(true)} class="flex-row items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
+        <Image src={settingsIcon} class="h-4 w-4" />
+        <Text class="text-xs">{t(lang(), "设置", "Settings")}</Text>
+      </Button>
+    </View>
+  );
+}
+
+function SettingsPanel() {
+  const init = getSettings();
+  const base = signal(init.baseUrl);
+  const model = signal(init.model);
+  const key = signal(init.apiKey);
+  const enabled = signal(init.enabled);
+  const read = signal(init.readAloud);
+  const status = signal("");
+  const save = () => setSettings({ baseUrl: base(), model: model(), apiKey: key(), enabled: enabled(), readAloud: read() });
+  const test = async () => {
+    save();
+    status.set(t(lang(), "测试中…", "Testing…"));
+    status.set(await testConnection());
+  };
+  return (
+    <View class="absolute right-4 top-4 z-30 w-[380px] max-w-[92vw] gap-3 rounded-(--radius) border border-border bg-card p-4 shadow-xl">
+      <View class="flex-row items-center justify-between">
+        <Text class="text-base font-semibold text-foreground">{t(lang(), "设置", "Settings")}</Text>
+        <Button onPress={() => { save(); settingsOpen.set(false); }} class="rounded-md px-2 py-1">
+          <Text class="text-xs text-muted-foreground">{t(lang(), "关闭", "Close")}</Text>
+        </Button>
+      </View>
+      <View class="gap-1.5">
+        <Text class="text-xs font-medium text-muted-foreground">{t(lang(), "模型 API（BYOK）", "Model API (BYOK)")}</Text>
+        <Button selected={enabled()} onPress={() => enabled.update((v) => !v)} class="rounded-lg border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
+          <Text class="text-sm text-foreground">{enabled() ? t(lang(), "已启用 · 点击关闭", "Enabled · tap to disable") : t(lang(), "未启用 · 点击启用", "Disabled · tap to enable")}</Text>
+        </Button>
+        <Input value={base()} onChange={(e) => base.set(e.value)} placeholder="Base URL，如 https://api.deepseek.com/v1" class="rounded-lg border border-border bg-background px-3 py-2 text-foreground" />
+        <Input value={model()} onChange={(e) => model.set(e.value)} placeholder="Model，如 deepseek-chat" class="rounded-lg border border-border bg-background px-3 py-2 text-foreground" />
+        <Input value={key()} onChange={(e) => key.set(e.value)} placeholder={t(lang(), "API Key（只存本机，不上传）", "API Key (kept on device)")} masked class="rounded-lg border border-border bg-background px-3 py-2 text-foreground" />
+        <View class="flex-row items-center gap-2">
+          <Button onPress={test} class="rounded-lg bg-primary px-3 py-2 active:opacity-80">
+            <Text class="text-sm text-primary-foreground">{t(lang(), "测试连接", "Test")}</Text>
+          </Button>
+          <Text class="flex-1 text-xs text-muted-foreground">{status()}</Text>
+        </View>
+      </View>
+      <View class="gap-1.5 border-t border-border pt-2">
+        <Text class="text-xs font-medium text-muted-foreground">{t(lang(), "语音", "Voice")}</Text>
+        <Button selected={read()} onPress={() => read.update((v) => !v)} class="rounded-lg border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
+          <Text class="text-sm text-foreground">{read() ? t(lang(), "朗读已开启（系统 TTS 待接入）", "Read-aloud on (system TTS pending)") : t(lang(), "朗读未开启", "Read-aloud off")}</Text>
+        </Button>
+        <Text class="text-xs text-muted-foreground">{t(lang(), "语音输入需要系统语音能力，本轮先保留入口。", "Voice input needs the system's speech capability; the entry is reserved.")}</Text>
       </View>
     </View>
   );
@@ -182,14 +289,17 @@ function MobileHeader() {
           <Text class="text-sm font-semibold text-foreground">{t(lang(), "江小豚", "Jiang Xiaotun")}</Text>
           <Text class="text-xs text-muted-foreground">{t(lang(), "武汉城市 AI 接待员", "Wuhan AI receptionist")}</Text>
         </View>
-        <Button onPress={() => ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these."))} class="rounded-full border border-border px-3 py-1">
-          <Text class="text-xs text-foreground">{t(lang(), "资料室", "Sources")}</Text>
-        </Button>
+        <View class="flex-row items-center gap-2">
+          <TopActions />
+          <Button onPress={() => ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these."))} class="rounded-full border border-border px-3 py-1">
+            <Text class="text-xs text-foreground">{t(lang(), "资料室", "Sources")}</Text>
+          </Button>
+        </View>
       </View>
       <Scroll horizontal class="w-full">
         <View class="flex-row gap-2">
-          <Each of={RAIL} key={(x) => x.kind}>
-            {(x) => <Button onPress={() => ask(x().kind, lang() === "zh" ? x().zh : x().en, lang() === "zh" ? x().introZh : x().introEn)} class="rounded-full border border-border/70 bg-card/80 px-3 py-1.5 active:opacity-80">
+          <Each of={MOBILE_ITEMS} key={(x) => x.zh}>
+            {(x) => <Button onPress={() => runItem(x())} class="rounded-full border border-border/70 bg-card/80 px-3 py-1.5 active:opacity-80">
               <Text class="text-xs text-foreground">{lang() === "zh" ? x().zh : x().en}</Text>
             </Button>}
           </Each>
@@ -210,9 +320,16 @@ function App() {
       <If when={theme() === "night"}>
         <View class="absolute inset-0 bg-background/70" />
       </If>
+      <If when={settingsOpen()}>
+        <SettingsPanel />
+      </If>
       <View class="relative w-full flex-1 flex-row overflow-hidden">
         <LeftRail />
         <View style={{ flex: 1, minWidth: 0 }} class="flex-col">
+          <View class="hidden w-full flex-row items-center justify-between border-b border-border/60 bg-background/60 px-6 py-2 backdrop-blur-xl lg:flex">
+            <Text class="text-xs text-muted-foreground">{t(lang(), "接待中 · 武汉在地", "Receiving · in Wuhan")}</Text>
+            <TopActions />
+          </View>
           <MobileHeader />
           <Conversation />
           <Composer />
