@@ -79,18 +79,18 @@
 - **K9** 仓库名建议 `saig-jiangxiaotun`（`spuer-jiangxiaotun` 已被 2026-11-19 的既有项目占用）；工程目录名不受影响。
 - **K10** 复用 `D:/DSH-Spuer/light-wuhan/src/common/screen-data.js` 的 `SPU_LAYERS` / `SHUMING` / `RECEPTIONIST_BY_SCREEN` 作为 `src/data/` 初稿，只读取不修改原工程。
 
-# Open questions
+# 裁决记录（Q1–Q8 已确认，2026-12-05）
 
-以下为审阅时必须逐项裁决的默认项（已给出推荐，未裁决前不进入 Build）：
+用户明确表示「Q1–Q8 按默认来，确认进入 Build」。以下默认全部转为已确认决定；原始选项保留以便追溯。
 
-- Q1：仓库名 `saig-jiangxiaotun` 还是 `spuer-jiangxiaotun-app`？（推荐前者；后者仅作备选）
-- Q2：默认主题日光江城还是夜江灯影？（推荐日光江城对外默认，夜江可切）
-- Q3：LLM 默认关闭＋BYOK 可选，还是服务端代理？（推荐前者；后者需处理额度与幻觉）
-- Q4：双语范围首屏＋四功能还是全站？（推荐前者，保住 D8–D10 打磨时间）
-- Q5：外链走舷窗卡还是新窗口直跳？（推荐舷窗卡）
-- Q6：小程序本次排除还是并行？（推荐排除，NSH 不产小程序）
-- Q7：江小豚与豚豚关系——分身还是完全独立？（推荐分身，借势不越位）
-- Q8：是否复用 DSH-Spuer 的 screen-data 作为数据初稿？（推荐复用，可省约一天）
+- Q1：**已定** `saig-jiangxiaotun`（备选 `spuer-jiangxiaotun-app` 作废）
+- Q2：**已定** 日光江城对外默认，夜江灯影可切
+- Q3：**已定** LLM 默认关闭＋BYOK 可选，不做服务端代理
+- Q4：**已定** 首屏＋四功能＋SAIG 双语；其余显示 EN coming
+- Q5：**已定** 舷窗卡
+- Q6：**已定** 小程序本次排除
+- Q7：**已定** 江小豚为城市接待员视角分身，与豚豚分工
+- Q8：**已定** 只读复用 DSH-Spuer 的 screen-data 作为数据初稿
 
 # 验收示例
 

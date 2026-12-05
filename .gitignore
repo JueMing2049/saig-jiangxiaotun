@@ -51,3 +51,6 @@ desktop.ini
 .comet-state.lock
 .comet-state-transaction.json
 # <<< Comet managed project state <<<
+
+# ---- 本地工具链（NSH CLI 与运行时，不入库） ----
+.tools/
