@@ -6,12 +6,12 @@ import { lang } from "./store";
 
 export function Card(props: { title?: string; subtitle?: string; children: JSX.Element; class?: string }) {
   return (
-    <View class={`gap-3 rounded-(--radius) border border-border bg-card p-5 ${props.class ?? ""}`}>
+    <View class={`gap-4 rounded-(--radius) border border-border/70 bg-card/85 p-6 shadow-lg backdrop-blur-md transition-colors ${props.class ?? ""}`}>
       <If when={props.title}>
         <View class="gap-1">
-          <Text role="header" class="text-lg font-semibold text-foreground">{props.title ?? ""}</Text>
+          <Text role="header" class="text-xl font-semibold text-foreground">{props.title ?? ""}</Text>
           <If when={props.subtitle}>
-            <Text class="text-sm text-muted-foreground">{props.subtitle ?? ""}</Text>
+            <Text class="text-sm leading-6 text-muted-foreground">{props.subtitle ?? ""}</Text>
           </If>
         </View>
       </If>
@@ -25,7 +25,7 @@ export function Pill(props: { label: string; active?: boolean; onPress?: () => v
     <Button
       onPress={props.onPress}
       selected={props.active ?? false}
-      class="rounded-full border border-border px-3 py-1.5 text-sm text-foreground active:opacity-80 selected:border-primary selected:bg-primary selected:text-primary-foreground focus-visible:outline focus-visible:outline-2"
+      class="rounded-full border border-border/80 bg-card/70 px-4 py-1.5 text-sm text-foreground shadow-sm transition-colors hover:bg-muted active:opacity-80 selected:border-primary selected:bg-primary selected:text-primary-foreground focus-visible:outline focus-visible:outline-2"
     >
       <Text class="text-sm text-foreground">{props.label}</Text>
     </Button>
@@ -36,7 +36,7 @@ export function LinkButton(props: { label: string; onPress?: () => void; primary
   return (
     <Button
       onPress={props.onPress}
-      class={`rounded-(--radius) px-4 py-2 ${props.primary ? "bg-primary text-primary-foreground" : "border border-border bg-background text-foreground"} active:opacity-80 focus-visible:outline focus-visible:outline-2`}
+      class={`self-start rounded-(--radius) px-4 py-2 ${props.primary ? "bg-primary text-primary-foreground" : "border border-border bg-background text-foreground"} active:opacity-80 focus-visible:outline focus-visible:outline-2`}
     >
       <Text class="text-sm font-medium">{props.label}</Text>
     </Button>

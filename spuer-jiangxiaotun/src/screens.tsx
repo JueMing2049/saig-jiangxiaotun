@@ -1,5 +1,7 @@
 import { Scroll, Text, View, signal, type JSX } from "nsh";
 import { Button } from "nsh/base";
+import { Image } from "nsh";
+import mascot from "../assets/mascot.png";
 import { Card, EvidenceTag, LinkButton, Pill, Row } from "./ui";
 import {
   FACTS, LAYERS, OPX_LEVELS, PRODUCTS, ROUTES, STOP_EN, TIPS_EN, PRODUCT_EN, LAYER_DETAIL_EN, enLabel, t,
@@ -48,13 +50,23 @@ export function WuhanScreen() {
   return (
     <Scroll class="flex-1">
       <View class="mx-auto w-full max-w-4xl gap-4 px-4 py-6">
-        <Card title={t(lang(), "武汉 · 一眼看清", "Wuhan at a glance")} subtitle={t(lang(), "地理 · 三镇 · 湖泊 · 文脉", "Geography · three towns · lakes · heritage")}>
-          <FactBlock facts={factsOf("wh.")} />
+        <Card class="bg-card/90">
+          <View class="flex-row items-center gap-4">
+            <Image src={mascot} class="h-16 w-16 rounded-full" />
+            <View class="flex-1 gap-1">
+              <Text role="header" class="text-2xl font-semibold text-foreground">{t(lang(), "你好！我是江小豚", "Hello! I'm Jiang Xiaotun")}</Text>
+              <Text class="text-sm leading-6 text-muted-foreground">{t(lang(), "武汉数命 SPU 城市 AI 接待员 · 问我任何关于武汉、社区、行程与 SAIG 的问题", "Wuhan SPU city AI receptionist · Ask me about Wuhan, the community, trips or SAIG")}</Text>
+            </View>
+          </View>
           <View class="flex-row flex-wrap gap-2">
             <Pill label={t(lang(), "必吃美食", "Must-eat food")} onPress={() => summon(t(lang(), "必吃美食", "Must-eat food"))} />
             <Pill label={t(lang(), "黄鹤楼", "Yellow Crane Tower")} onPress={() => summon(t(lang(), "黄鹤楼", "Yellow Crane Tower"))} />
             <Pill label={t(lang(), "3天行程", "3-day trip")} onPress={() => summon(t(lang(), "3天行程", "3-day trip"))} />
+            <Pill label={t(lang(), "SPU 是什么", "What is SPU")} onPress={() => summon(t(lang(), "SPU 是什么", "What is SPU"))} />
           </View>
+        </Card>
+        <Card title={t(lang(), "武汉 · 一眼看清", "Wuhan at a glance")} subtitle={t(lang(), "地理 · 三镇 · 湖泊 · 文脉", "Geography · three towns · lakes · heritage")}>
+          <FactBlock facts={factsOf("wh.")} />
         </Card>
 
         <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "含分日安排、时长、票价与预约要点", "With daily plan, duration, cost and booking notes")}>

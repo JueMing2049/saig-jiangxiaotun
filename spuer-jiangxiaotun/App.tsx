@@ -1,7 +1,8 @@
-import { Image, List, PanResponder, Scroll, Text, View, keymap, setColorScheme, signal } from "nsh";
+import { Image, List, PanResponder, Scroll, Text, View, createMotion, keymap, setColorScheme, signal } from "nsh";
 import { Button, Input } from "nsh/base";
 import { mount } from "nsh";
 import mascot from "./assets/mascot.png";
+import stage from "./assets/stage-day.png";
 import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, sourcesOpen, summon, theme, type Domain, type DockState } from "./src/store";
 import { screenFor } from "./src/screens";
 import { FACTS, t, type Lang } from "./src/data";
@@ -15,7 +16,7 @@ const domains: { id: Domain; zh: string; en: string }[] = [
 
 function TopBar() {
   return (
-    <View class="gap-2 border-b border-border bg-background px-4 py-3">
+    <View class="gap-2 border-b border-border/60 bg-background/75 px-4 py-3 backdrop-blur-xl">
       <View class="mx-auto w-full max-w-5xl flex-row items-center justify-between gap-3">
         <View class="gap-0.5">
           <Text class="text-base font-semibold text-foreground">江小豚 · 城市 AI 接待员</Text>
@@ -88,6 +89,8 @@ function Waterline() {
 
 function ChatPanel() {
   const draft = signal("");
+  const enter = createMotion({ initial: { opacity: 0, translateY: 14, scale: 0.97 } });
+  void enter.play("fadeInUp", { duration: 240 });
   const submit = () => {
     const q = draft();
     if (!q.trim()) return;
@@ -95,7 +98,7 @@ function ChatPanel() {
     send(q);
   };
   return (
-    <View class="w-[360px] max-w-[340px] gap-3 rounded-(--radius) border border-border bg-card p-4">
+    <View style={enter.style} class="w-[340px] gap-3 rounded-(--radius) border border-border bg-card/95 p-4 shadow-xl backdrop-blur-xl">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-semibold text-foreground">{t(lang(), "江小豚 · 引航中", "Jiang Xiaotun · guiding")}</Text>
         <Button onPress={() => { dockState.set("docked"); chatOpen.set(false); }} class="rounded-md px-2 py-1">
@@ -164,7 +167,7 @@ function Dock() {
           chatOpen.set(next === "full");
           if (next === "full") summon(t(lang(), "你好", "Hello"));
         }}
-        class="h-14 w-14 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80"
+        class="h-16 w-16 items-center justify-center rounded-full border-2 border-primary bg-card shadow-xl active:opacity-90"
       >
         <Image src={mascot} class="h-12 w-12 rounded-full" />
       </Button>
@@ -187,9 +190,13 @@ function App() {
   });
   return (
     <View class="relative flex-1 bg-background">
+      <Image src={stage} class="absolute inset-0 h-full w-full" style={{ objectFit: "cover" }} />
+      <If when={theme() === "night"}>
+        <View class="absolute inset-0 bg-background/70" />
+      </If>
       <TopBar />
       <Waterline />
-      {screenFor(pod())}
+      <View class="relative flex-1">{screenFor(pod())}</View>
       <Dock />
       <If when={sourcesOpen()}>
         <SourcePanel facts={FACTS} onClose={() => sourcesOpen.set(false)} />

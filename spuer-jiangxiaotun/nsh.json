@@ -2,5 +2,45 @@
   "name": "江小豚 · 城市AI接待员",
   "id": "com.spuer.jiangxiaotun",
   "version": "1.0.0",
-  "build": 1
+  "build": 1,
+  "theme": {
+    "cssVars": {
+      "light": {
+        "background": "#EAF3FB",
+        "foreground": "#0E2A3D",
+        "card": "#FFFFFFDD",
+        "card-foreground": "#0E2A3D",
+        "popover": "#FFFFFF",
+        "popover-foreground": "#0E2A3D",
+        "primary": "#2E8BC8",
+        "primary-foreground": "#FFFFFF",
+        "muted": "#E4EEF6",
+        "muted-foreground": "#5A7183",
+        "border": "#C7D9E6",
+        "ring": "#48C9C0",
+        "accent": "#48C9C0",
+        "accent-foreground": "#062C2A",
+        "destructive": "#E8615F",
+        "radius": "16px"
+      },
+      "dark": {
+        "background": "#0B0F14",
+        "foreground": "#E7EEF6",
+        "card": "#141C24F2",
+        "card-foreground": "#E7EEF6",
+        "popover": "#141C24",
+        "popover-foreground": "#E7EEF6",
+        "primary": "#4EA8DE",
+        "primary-foreground": "#07131C",
+        "muted": "#1B2732",
+        "muted-foreground": "#8FA3B4",
+        "border": "#2A3A48",
+        "ring": "#48C9C0",
+        "accent": "#48C9C0",
+        "accent-foreground": "#07131C",
+        "destructive": "#E8615F",
+        "radius": "16px"
+      }
+    }
+  }
 }
