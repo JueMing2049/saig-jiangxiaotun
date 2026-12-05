@@ -1,5 +1,6 @@
 import { Storage } from "nsh";
 import { FACTS } from "./data";
+import { A2UI_INSTRUCTION, parseA2UI, type A2UISpec } from "./a2ui";
 
 export interface ModelSettings {
   enabled: boolean;
@@ -80,7 +81,7 @@ function snippets(q: string): string {
 }
 
 /** BYOK 对话：只做“基于片段的改写”，不放开自由发挥。失败返回 null，由本地规则兜底。 */
-export async function modelReply(q: string): Promise<{ text: string; note: string } | null> {
+export async function modelReply(q: string): Promise<{ text: string; spec?: A2UISpec; note: string } | null> {
   const s = current;
   if (!s.enabled || !s.apiKey || !s.baseUrl) return null;
   try {
@@ -95,7 +96,7 @@ export async function modelReply(q: string): Promise<{ text: string; note: strin
         temperature: 0.2,
         max_tokens: 320,
         messages: [
-          { role: "system", content: SYSTEM + "\n" + snippets(q) },
+          { role: "system", content: SYSTEM + "\n" + A2UI_INSTRUCTION + "\n资料片段：\n" + snippets(q) },
           { role: "user", content: q },
         ],
       }),
@@ -105,9 +106,11 @@ export async function modelReply(q: string): Promise<{ text: string; note: strin
       choices?: { message?: { content?: string } }[];
       model?: string;
     };
-    const text = body.choices && body.choices[0] && body.choices[0].message && body.choices[0].message.content;
-    if (!text) return null;
-    return { text: text.trim(), note: "模型：" + (body.model ?? s.model) };
+    const raw = body.choices && body.choices[0] && body.choices[0].message && body.choices[0].message.content;
+    if (!raw) return null;
+    const spec = parseA2UI(raw);
+    if (spec) return { text: "", spec, note: "A2UI：" + (body.model ?? s.model) };
+    return { text: raw.trim(), note: "模型：" + (body.model ?? s.model) };
   } catch {
     return null;
   }

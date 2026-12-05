@@ -9,17 +9,22 @@ import mapIcon from "./assets/icons/map.svg";
 import aiIcon from "./assets/icons/ai.svg";
 import labIcon from "./assets/icons/lab.svg";
 import settingsIcon from "./assets/icons/settings.svg";
+import bdsIcon from "./assets/icons/bds.svg";
+import ringsIcon from "./assets/icons/rings.svg";
+import targetIcon from "./assets/icons/target.svg";
+import cardIcon from "./assets/icons/card.svg";
 import voiceIcon from "./assets/icons/voice.svg";
 import {
-  ask, chatOpen, clearLocal, dockState, followups, lang, messages, quickQuestions, settingsOpen,
+  activeRail, ask, chatOpen, clearLocal, dockState, followups, lang, messages, quickQuestions, settingsOpen,
   send, sourcesOpen, summon, theme, thinking, type MsgKind,
 } from "./src/store";
 import { CardFor } from "./src/cards";
+import { A2UISurface } from "./src/a2ui";
 import { defaultSettings, getSettings, setSettings, testConnection } from "./src/model";
 import { EvidenceTag } from "./src/ui";
 import { FACTS, t, type Lang } from "./src/data";
 
-interface RailItem { zh: string; en: string; kind?: MsgKind; q?: string }
+interface RailItem { zh: string; en: string; kind?: MsgKind; q?: string; icon: ImageAsset | string }
 const INTRO: Record<string, { zh: string; en: string }> = {
   wuhan: { zh: "武汉在长江与汉水交汇处，三镇鼎立、百湖环绕。先看四个数字。", en: "Wuhan sits where the Yangtze meets the Han. Four numbers first." },
   itinerary: { zh: "按你的天数和季节，我从手册线路里配了一套。", en: "Here is a route from the handbook for your days and season." },
@@ -33,22 +38,22 @@ const INTRO: Record<string, { zh: string; en: string }> = {
 
 const GROUPS: { zh: string; en: string; icon: ImageAsset | string; items: RailItem[] }[] = [
   { zh: "光聚武汉", en: "Wuhan", icon: towerIcon, items: [
-    { zh: "介绍武汉", en: "Wuhan", kind: "wuhan" },
-    { zh: "旅游规划", en: "Trip planner", kind: "itinerary" },
-    { zh: "智民里 SPU 社区", en: "Zhiminli community", kind: "community" },
-    { zh: "SAIG 比赛", en: "SAIG", kind: "saig" },
+    { zh: "介绍武汉", en: "Wuhan", kind: "wuhan", icon: towerIcon },
+    { zh: "旅游规划", en: "Trip planner", kind: "itinerary", icon: mapIcon },
+    { zh: "智民里 SPU 社区", en: "Zhiminli community", kind: "community", icon: communityIcon },
+    { zh: "SAIG 比赛", en: "SAIG", kind: "saig", icon: aiIcon },
   ] },
   { zh: "超体 SPU", en: "Super SPU", icon: aiIcon, items: [
-    { zh: "四层坐标", en: "Four layers", kind: "coordinate" },
-    { zh: "BDS 基础认知", en: "BDS awareness", q: "BDS 是什么" },
-    { zh: "OPX 五级", en: "OPX levels", q: "OPX 五级" },
-    { zh: "FDE 四条件", en: "FDE conditions", q: "FDE 四条件" },
+    { zh: "SPU 个体单元", en: "SPU unit", kind: "coordinate", icon: aiIcon },
+    { zh: "BDS 基础认知", en: "BDS awareness", q: "BDS 是什么", icon: bdsIcon },
+    { zh: "OPX 五级", en: "OPX levels", q: "OPX 五级", icon: ringsIcon },
+    { zh: "FDE 四条件", en: "FDE conditions", q: "FDE 四条件", icon: targetIcon },
   ] },
   { zh: "数命科技", en: "Digital Life", icon: labIcon, items: [
-    { zh: "产品总览", en: "Products", kind: "tech" },
-    { zh: "BIWEN", en: "BIWEN", q: "BIWEN 是什么" },
-    { zh: "Mark 印", en: "Mark Print", q: "Mark 印怎么用" },
-    { zh: "社区机制", en: "Community", q: "社区怎么加入" },
+    { zh: "产品总览", en: "Products", kind: "tech", icon: labIcon },
+    { zh: "BIWEN", en: "BIWEN", q: "BIWEN 是什么", icon: aiIcon },
+    { zh: "Mark 印", en: "Mark Print", q: "Mark 印怎么用", icon: cardIcon },
+    { zh: "社区机制", en: "Community", q: "社区怎么加入", icon: communityIcon },
   ] },
 ];
 
@@ -56,6 +61,7 @@ const MOBILE_ITEMS = GROUPS.flatMap((g) => g.items);
 
 function runItem(it: RailItem): void {
   const l = lang();
+  activeRail.set(it.zh);
   if (it.kind) {
     const intro = INTRO[it.kind];
     ask(it.kind, l === "zh" ? it.zh : it.en, intro ? (l === "zh" ? intro.zh : intro.en) : "");
@@ -83,42 +89,36 @@ function LeftRail() {
     <View class="hidden w-[300px] shrink-0 flex-col gap-3 border-r border-border/60 bg-card/70 p-4 backdrop-blur-xl lg:flex">
       <Scroll style={{ flex: 1, minHeight: 0 }} class="gap-3">
         <Each of={GROUPS} key={(g) => g.zh}>
-          {(g) => <View class="gap-1.5">
-            <View class="mt-2 flex-row items-center gap-2 border-b border-border/50 pb-1">
-              <Image src={g().icon} class="h-4 w-4" />
-              <Text class="text-sm font-semibold text-foreground">{lang() === "zh" ? g().zh : g().en}</Text>
+          {(g) => <View class="gap-0.5 rounded-2xl border border-border/50 bg-card/55 p-2 shadow-sm">
+            <View class="flex-row items-center gap-2 px-1 pb-1">
+              <View class="h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+                <Image src={g().icon} class="h-4 w-4" />
+              </View>
+              <Text class="flex-1 text-sm font-semibold text-foreground">{lang() === "zh" ? g().zh : g().en}</Text>
+              <Text class="text-xs text-muted-foreground">{g().items.length}</Text>
             </View>
-            <Each of={g().items} key={(it) => it.zh}>
-              {(it) => <Button onPress={() => runItem(it())} class="ml-2 w-full flex-row items-center gap-2 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-muted active:opacity-80">
-                <View class="h-1 w-1 rounded-full bg-primary/70" />
-                <Text class="flex-1 text-sm text-foreground">{lang() === "zh" ? it().zh : it().en}</Text>
-              </Button>}
-            </Each>
+            <View class="flex-row flex-wrap gap-1">
+              <Each of={g().items} key={(it) => it.zh}>
+                {(it) => <Button
+                  selected={activeRail() === it().zh}
+                  onPress={() => runItem(it())}
+                  class="h-[54px] w-[48%] flex-col items-center justify-center gap-1 rounded-xl border border-transparent px-1 py-1.5 transition-all duration-150 hover:border-border/60 hover:bg-muted active:scale-[0.97] active:opacity-80 selected:border-primary/40 selected:bg-primary/10"
+                >
+                  <Image src={it().icon} class="h-4 w-4" />
+                  <Text class="text-center text-xs leading-4 text-foreground">{lang() === "zh" ? it().zh : it().en}</Text>
+                </Button>}
+              </Each>
+            </View>
           </View>}
         </Each>
       </Scroll>
-      <View class="items-center gap-1">
-        <Image src={mascot} style={{ width: 120, height: 120, transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }} />
-        <Text class="text-lg font-semibold text-foreground">{t(lang(), "江小豚", "Jiang Xiaotun")}</Text>
-        <Text class="text-xs text-muted-foreground">{t(lang(), "武汉数命 SPU 城市 AI 接待员", "Wuhan SPU city AI receptionist")}</Text>
-        <View class="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
+      <View class="items-center gap-0.5">
+        <Image src={mascot} style={{ width: 96, height: 96, transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) }] }} />
+        <Text class="text-base font-semibold text-foreground">{t(lang(), "江小豚", "Jiang Xiaotun")}</Text>
+        <View class="flex-row items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5">
           <View class="h-1.5 w-1.5 rounded-full bg-primary" />
-          <Text class="text-xs text-foreground">{t(lang(), "在线 · 在武汉", "Online · in Wuhan")}</Text>
+          <Text class="text-xs text-foreground">{t(lang(), "在线 · 武汉在地", "Online · in Wuhan")}</Text>
         </View>
-      </View>
-      <View class="flex-row flex-wrap gap-2">
-        <Button onPress={() => ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these."))} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
-          <Text class="text-xs">{t(lang(), "资料室", "Sources")}</Text>
-        </Button>
-        <Button onPress={() => { const n = theme() === "day" ? "night" : "day"; theme.set(n); setColorScheme(n === "night" ? "dark" : "light"); }} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
-          <Text class="text-xs">{theme() === "day" ? t(lang(), "日光", "Day") : t(lang(), "夜江", "Night")}</Text>
-        </Button>
-        <Button onPress={() => lang.update((x: Lang) => (x === "zh" ? "en" : "zh"))} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
-          <Text class="text-xs">{lang() === "zh" ? "中 / EN" : "EN / 中"}</Text>
-        </Button>
-        <Button onPress={clearLocal} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
-          <Text class="text-xs">{t(lang(), "清除", "Clear")}</Text>
-        </Button>
       </View>
     </View>
   );
@@ -154,7 +154,7 @@ function SettingsPanel() {
     status.set(await testConnection());
   };
   return (
-    <View class="absolute right-4 top-4 z-30 w-[380px] max-w-[92vw] gap-3 rounded-(--radius) border border-border bg-card p-4 shadow-xl">
+    <View class="absolute right-4 top-4 z-30 w-[380px] max-w-[360px] gap-3 rounded-(--radius) border border-border bg-card p-4 shadow-xl">
       <View class="flex-row items-center justify-between">
         <Text class="text-base font-semibold text-foreground">{t(lang(), "设置", "Settings")}</Text>
         <Button onPress={() => { save(); settingsOpen.set(false); }} class="rounded-md px-2 py-1">
@@ -174,6 +174,23 @@ function SettingsPanel() {
             <Text class="text-sm text-primary-foreground">{t(lang(), "测试连接", "Test")}</Text>
           </Button>
           <Text class="flex-1 text-xs text-muted-foreground">{status()}</Text>
+        </View>
+      </View>
+      <View class="gap-1.5 border-t border-border pt-2">
+        <Text class="text-xs font-medium text-muted-foreground">{t(lang(), "通用", "General")}</Text>
+        <View class="flex-row flex-wrap gap-2">
+          <Button onPress={() => { settingsOpen.set(false); ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these.")); }} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
+            <Text class="text-xs">{t(lang(), "资料室", "Sources")}</Text>
+          </Button>
+          <Button onPress={() => { const n = theme() === "day" ? "night" : "day"; theme.set(n); setColorScheme(n === "night" ? "dark" : "light"); }} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
+            <Text class="text-xs">{theme() === "day" ? t(lang(), "日光", "Day") : t(lang(), "夜江", "Night")}</Text>
+          </Button>
+          <Button onPress={() => lang.update((x: Lang) => (x === "zh" ? "en" : "zh"))} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
+            <Text class="text-xs">{lang() === "zh" ? "中 / EN" : "EN / 中"}</Text>
+          </Button>
+          <Button onPress={clearLocal} class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80">
+            <Text class="text-xs">{t(lang(), "清除", "Clear")}</Text>
+          </Button>
         </View>
       </View>
       <View class="gap-1.5 border-t border-border pt-2">
@@ -212,10 +229,81 @@ function MessageRow(props: { msg: any }) {
         <If when={m.kind}>
           <CardFor kind={m.kind ?? ""} />
         </If>
+        <If when={m.spec}>
+          <A2UISurface spec={m.spec} />
+        </If>
         <If when={m.facts}>
           <EvidenceTag facts={m.facts ?? []} />
         </If>
       </View>
+    </View>
+  );
+}
+
+function toTurns(list: any[]): { id: string; items: any[] }[] {
+  const turns: { id: string; items: any[] }[] = [];
+  for (const m of list) {
+    const last = turns[turns.length - 1];
+    if (m.role === "user" || !last || last.items[0].role === "user") {
+      turns.push({ id: "t" + m.id, items: [m] });
+    } else {
+      last.items.push(m);
+    }
+  }
+  return turns;
+}
+
+function toPairs(turns: any[]): any[][] {
+  const pairs: any[][] = [];
+  for (let i = 0; i < turns.length; i += 2) pairs.push([turns[i], turns[i + 1]]);
+  return pairs;
+}
+
+function ContextCard() {
+  const lastUser = (): string => {
+    const list = messages();
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].role === "user") return list[i].text;
+    return "";
+  };
+  return (
+    <View class="gap-3 rounded-2xl border border-border/60 bg-card/75 p-4 shadow-sm backdrop-blur-md">
+      <View class="flex-row items-center gap-2">
+        <Image src={mascot} class="h-8 w-8" />
+        <View class="gap-0">
+          <Text class="text-sm font-semibold text-foreground">{t(lang(), "本轮上下文", "This session")}</Text>
+          <Text class="text-xs text-muted-foreground">{t(lang(), "小豚记住的内容", "What Xiaotun keeps in mind")}</Text>
+        </View>
+      </View>
+      <View class="gap-1 rounded-xl bg-background/60 p-3">
+        <Text class="text-xs text-muted-foreground">{t(lang(), "当前板块", "Current section")}</Text>
+        <Text class="text-sm text-foreground">{activeRail() || t(lang(), "尚未选择", "Not chosen yet")}</Text>
+        <Text class="text-xs text-muted-foreground">{t(lang(), "最近一问", "Last question")}</Text>
+        <Text class="text-sm text-foreground">{lastUser() || t(lang(), "还没有提问", "No question yet")}</Text>
+      </View>
+      <View class="flex-row flex-wrap gap-1.5">
+        <Each of={quickQuestions().slice(0, 4)} key={(q) => q}>
+          {(q) => <Button onPress={() => send(q())} class="rounded-full border border-border/70 bg-card px-2.5 py-1 active:opacity-80">
+            <Text class="text-xs text-muted-foreground">{q()}</Text>
+          </Button>}
+        </Each>
+      </View>
+      <View class="flex-row items-center justify-between rounded-xl bg-primary/8 px-3 py-2">
+        <Text class="text-xs text-foreground">{t(lang(), "资料 " + FACTS.length + " 条 · 证据可追溯", FACTS.length + " facts · traceable")}</Text>
+        <Button onPress={() => ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these."))} class="rounded-full px-2 py-0.5">
+          <Text class="text-xs text-primary">{t(lang(), "查看", "View")}</Text>
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+function TurnView(props: { turn: any }) {
+  const items = props.turn.items as any[];
+  return (
+    <View class="gap-3">
+      <Each of={items} key={(m: any) => String(m.id)}>
+        {(m) => <MessageRow msg={m()} />}
+      </Each>
     </View>
   );
 }
@@ -230,9 +318,12 @@ function Conversation() {
   });
   return (
     <Scroll ref={end as any} style={{ flex: 1, width: "100%" }}>
-      <View style={{ width: "100%", maxWidth: 768, alignSelf: "stretch" }} class="mx-auto gap-5 px-3 py-5 lg:px-6 lg:py-6">
-        <Each of={messages()} key={(m: any) => String(m.id)}>
-          {(m) => <MessageRow msg={m()} />}
+      <View style={{ width: "100%" }} class="mx-auto max-w-[768px] gap-5 px-3 py-5 lg:px-6 lg:py-6 xl:max-w-[1120px]">
+        <Each of={toPairs(toTurns(messages()))} key={(p: any) => p.filter((t: any) => t).map((t: any) => t.id).join("-")}>
+          {(p) => <View class="flex-col gap-5 lg:flex-row lg:items-start">
+            <View class="w-full lg:flex-1"><TurnView turn={p()[0]} /></View>
+            <View class="w-full lg:flex-1">{p()[1] ? <TurnView turn={p()[1]} /> : <ContextCard />}</View>
+          </View>}
         </Each>
         <If when={thinking()}>
           <View class="flex-row items-center gap-3">

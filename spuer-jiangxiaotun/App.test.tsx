@@ -20,9 +20,9 @@ test("点「旅游规划」，回复一张行程卡而不是跳页", async () =>
   await app.waitFor("Day 1");
 });
 
-test("点「四层坐标」，回复四层坐标卡", async () => {
+test("点「SPU 个体单元」，回复SPU 个体单元卡", async () => {
   const app = await open("./App.tsx");
-  await app.press("四层坐标");
+  await app.press("SPU 个体单元");
   await app.waitFor("○");
 });
 

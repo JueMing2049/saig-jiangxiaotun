@@ -92,3 +92,10 @@
 - 设置面板：BYOK 开关、Base URL、Model、API Key（masked）、测试连接（GET /v1/models，不消耗生成额度）、语音朗读开关（系统 TTS 待接入）。
 - 模型链路：`src/model.ts` 的 `modelReply()` 只在 BYOK 启用且 Key 存在时调用 `/chat/completions`，system prompt 强制只用检索片段；失败或未启用时回落到本地规则答案。设置与 Key 只存本机 Storage。
 - 能力声明：`nsh.json` 的 `capabilities.network.hosts` 加入 `api.deepseek.com`、`127.0.0.1`、`localhost`。
+
+## 田字侧边栏 · 双列对话 · A2UI（20:52）
+
+- 侧边栏：三大板块各 4 个子项，**2×2 田字布局**；超体 SPU 组补入 SPU 个体单元（BDS/OPX/FDE 同组）。组头带图标、计数，子项带图标、选中态与按压缩放。
+- 宽屏：对话按「一问一答」成对分两列；不满一对时右列显示**本轮上下文卡**（当前板块、最近一问、快捷问题、资料条数），避免大片空白。
+- A2UI：新增 `src/a2ui.tsx`，定义 `A2UISpec`（title/subtitle + text/stats/list/chips/source blocks）与统一 `A2UISurface` 渲染；`src/model.ts` 的模型回复会解析 JSON spec，成功则渲染 UI，否则回落纯文本。
+- 模型输出协议写进 system prompt（只输出 JSON、最多 4 个 block、事实必须来自片段）。本地 mock 上游返回 A2UI JSON 时，界面已实测渲染出标题、统计块、文本、chips 与来源。

@@ -1,11 +1,12 @@
 import { LayoutAnimation, signal, Storage, UrlScheme } from "nsh";
 import { FACTS, ROUTES, QUICK, t, type Fact, type Lang } from "./data";
 import { loadSettings, modelReply } from "./model";
+import { type A2UISpec } from "./a2ui";
 
 export type Domain = "wuhan" | "spu" | "tech";
 export type DockState = "docked" | "peek" | "full";
 export type MsgKind = "wuhan" | "routes" | "itinerary" | "saig" | "coordinate" | "tech" | "community" | "sources";
-export interface Msg { id: number; role: "user" | "bot"; text: string; facts?: Fact[]; kind?: MsgKind }
+export interface Msg { id: number; role: "user" | "bot"; text: string; facts?: Fact[]; kind?: MsgKind; spec?: A2UISpec }
 
 export const domain = signal<Domain>("wuhan");
 export const pod = signal("wuhan");
@@ -14,6 +15,7 @@ export const theme = signal<"day" | "night">("day");
 export const dockSide = signal<"left" | "right">("right");
 export const sourcesOpen = signal(false);
 export const settingsOpen = signal(false);
+export const activeRail = signal("");
 loadSettings();
 export const thinking = signal(false);
 export const followups = signal<string[]>(["3天行程", "SPU是什么", "怎么报名"]);
@@ -112,8 +114,8 @@ export function summon(text: string, routeId?: string): void {
   pushBot(t(lang(), "正在看「" + podName(pod()) + "」——你想先从哪里问起？", "Looking at " + podName(pod(), "en") + ". What would you like to ask?"));
 }
 
-export function pushBot(text: string, facts?: Fact[], kind?: MsgKind): void {
-  messages.update((list) => [...list, { id: nextId++, role: "bot", text, facts, kind }]);
+export function pushBot(text: string, facts?: Fact[], kind?: MsgKind, spec?: A2UISpec): void {
+  messages.update((list) => [...list, { id: nextId++, role: "bot", text, facts, kind, spec }]);
 }
 
 /** 左侧能力/泊位点击：小豚先“想一下”，再把卡片作为它的回复说出来。 */
@@ -139,7 +141,7 @@ export function send(text: string): void {
     const res = answer(q);
     const kind: MsgKind | undefined = /(行程|路线|几天|trip|route|itinerary)/i.test(q) ? "itinerary" : undefined;
     const remote = await modelReply(q);
-    pushBot(remote ? remote.text : res.text, res.facts, kind);
+    pushBot(remote ? remote.text : res.text, res.facts, kind, remote ? remote.spec : undefined);
     followups.set(res.followups ?? defaultFollowups());
     thinking.set(false);
     void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));
