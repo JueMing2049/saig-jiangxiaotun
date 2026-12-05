@@ -1,4 +1,4 @@
-import { Scroll, Text, View, type JSX } from "nsh";
+import { Image, Scroll, Text, View, type ImageAsset, type JSX } from "nsh";
 import { Button } from "nsh/base";
 import { signal } from "nsh";
 import { t, type Fact } from "./data";
@@ -109,5 +109,18 @@ export function SourcePanel(props: { facts: Fact[]; onClose: () => void }) {
         </Each>
       </Scroll>
     </View>
+  );
+}
+
+
+export function FeatureTile(props: { icon: ImageAsset | string; label: string; onPress?: () => void }) {
+  return (
+    <Button
+      onPress={props.onPress}
+      class="min-w-[104px] flex-1 flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card/90 px-3 py-4 shadow-sm transition-colors hover:bg-muted active:opacity-80"
+    >
+      <Image src={props.icon} class="h-12 w-12" />
+      <Text class="text-sm font-medium text-foreground">{props.label}</Text>
+    </Button>
   );
 }

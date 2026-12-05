@@ -1,8 +1,11 @@
 import { Image, List, PanResponder, Scroll, Text, View, createMotion, keymap, setColorScheme, signal } from "nsh";
 import { Button, Input } from "nsh/base";
 import { mount } from "nsh";
-import mascot from "./assets/mascot.png";
+import mascot from "./assets/mascot-front.png";
 import stage from "./assets/stage-day.png";
+import towerIcon from "./assets/icons/tower.svg";
+import aiIcon from "./assets/icons/ai.svg";
+import labIcon from "./assets/icons/lab.svg";
 import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, sourcesOpen, summon, theme, type Domain, type DockState } from "./src/store";
 import { screenFor } from "./src/screens";
 import { FACTS, t, type Lang } from "./src/data";
@@ -29,7 +32,10 @@ function TopBar() {
               onPress={() => goDomain(d().id)}
               class="rounded-full border border-border px-3 py-1.5 text-foreground active:opacity-80 selected:border-primary selected:bg-primary selected:text-primary-foreground"
             >
-              <Text class="text-sm">{lang() === "zh" ? d().zh : d().en}</Text>
+              <View class="flex-row items-center gap-1.5">
+                <Image src={d().id === "wuhan" ? towerIcon : d().id === "spu" ? aiIcon : labIcon} class="h-5 w-5" />
+                <Text class="text-sm">{lang() === "zh" ? d().zh : d().en}</Text>
+              </View>
             </Button>}
           </Each>
           <Button
@@ -160,6 +166,11 @@ function Dock() {
           <Text class="text-xs text-muted-foreground">{t(lang(), "点我继续 →", "Tap to continue →")}</Text>
         </Button>
       </If>
+      <If when={dockState() === "docked"}>
+        <View class="rounded-2xl border border-border/70 bg-card/90 px-4 py-2 shadow-lg backdrop-blur-md">
+          <Text class="text-sm font-medium text-foreground">{t(lang(), "点我聊聊吧", "Tap to chat")}</Text>
+        </View>
+      </If>
       <Button
         onPress={() => {
           const next: DockState = dockState() === "docked" ? "peek" : dockState() === "peek" ? "full" : "docked";
@@ -167,9 +178,9 @@ function Dock() {
           chatOpen.set(next === "full");
           if (next === "full") summon(t(lang(), "你好", "Hello"));
         }}
-        class="h-16 w-16 items-center justify-center rounded-full border-2 border-primary bg-card shadow-xl active:opacity-90"
+        class="items-center justify-center rounded-full border-0 bg-transparent active:opacity-90"
       >
-        <Image src={mascot} class="h-12 w-12 rounded-full" />
+        <Image src={mascot} class="h-32 w-32" />
       </Button>
     </View>
   );
@@ -197,6 +208,13 @@ function App() {
       <TopBar />
       <Waterline />
       <View class="relative flex-1">{screenFor(pod())}</View>
+      <View class="absolute bottom-6 left-6 z-10 max-w-[70%] flex-row flex-wrap gap-2">
+        <Each of={quickQuestions()} key={(q) => q}>
+          {(q) => <Button onPress={() => { summon(q()); send(q()); }} class="rounded-full border border-border/70 bg-card/85 px-3 py-2 shadow-sm backdrop-blur-md active:opacity-80">
+            <Text class="text-xs text-foreground">{q()}</Text>
+          </Button>}
+        </Each>
+      </View>
       <Dock />
       <If when={sourcesOpen()}>
         <SourcePanel facts={FACTS} onClose={() => sourcesOpen.set(false)} />
