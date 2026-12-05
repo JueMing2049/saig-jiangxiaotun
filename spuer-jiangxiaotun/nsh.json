@@ -46,6 +46,7 @@
   "capabilities": {
     "network": {
       "hosts": [
+        "x.uumit.com",
         "api.deepseek.com",
         "127.0.0.1",
         "localhost"

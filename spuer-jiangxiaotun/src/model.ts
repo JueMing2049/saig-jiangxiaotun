@@ -14,8 +14,8 @@ const KEY = "jxt.model";
 
 export const defaultSettings: ModelSettings = {
   enabled: false,
-  baseUrl: "https://api.deepseek.com/v1",
-  model: "deepseek-chat",
+  baseUrl: "https://x.uumit.com/v1",
+  model: "deepseek-v4.1-flash",
   apiKey: "",
   readAloud: false,
 };
@@ -94,7 +94,7 @@ export async function modelReply(q: string): Promise<{ text: string; spec?: A2UI
       body: JSON.stringify({
         model: s.model,
         temperature: 0.2,
-        max_tokens: 320,
+        max_tokens: 1200,
         messages: [
           { role: "system", content: SYSTEM + "\n" + A2UI_INSTRUCTION + "\n资料片段：\n" + snippets(q) },
           { role: "user", content: q },
