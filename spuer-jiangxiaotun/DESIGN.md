@@ -70,3 +70,17 @@
 - 滚动联动：`Scroll.scrollValue` 绑定 `createAnimatedValue`，欢迎卡按滚动进度做 `opacity 1→0.2` 与 `translateY 0→-16` 的原生插值；浏览器实测滚动后 opacity 从 1 变 0.2。
 - 布局动画：`LayoutAnimation.configureNext` 用在泊位/域切换与 Day 页签切换，220/200ms easeInEaseOut。
 - 已用 Gallery 能力：Carousel、Animated.loop/sequence、createMotion、scrollValue 插值、LayoutAnimation；未用：Shaders、CollapsingHeader 的 sticky 折叠、BlockEditor 等。
+
+## 范式重构：从网页范式到接待台范式（2026-12-05 夜）
+
+**问题**：此前信息卡片摊在页面上，江小豚只是右下角客服——是「带客服的网站」，不是「以小豚为主体的接待台」。
+
+**重构**：
+- 布局改为左侧主体栏＋右侧对话流。左侧放能力入口，**江小豚沉到底部**（160px 呼吸浮动），输入区左侧再放一只 40–48px 小豚，形成「它在下面陪你说话」的关系。
+- 所有内容（武汉概览、Top10、行程、SAIG、四层坐标、数命产品、社区、资料室）不再作为页面区块，而是 `Msg.kind` 驱动的**小豚回复卡**，出现在对话流里；用户点击能力 → 小豚「想一下」→ 说出卡片。
+- 空状态只有问候＋三个快捷问题；没有铺满的页面内容。
+- 消息行：用户右侧主色气泡；小豚左侧头像＋气泡＋卡片；追问 chips 跟在回复后；输入区固定在底部。
+- 响应式：≥1024px 显示左栏；窄屏改为顶部能力 chips 横向滚动＋对话流＋底部小豚与输入。
+- 删除旧 `src/screens.tsx` 页面层，避免两套范式并存。
+
+**动效**：小豚呼吸浮动、消息 `fadeInUp`、思考态 `animate-pulse`、卡片内 Carousel、布局动画保留。

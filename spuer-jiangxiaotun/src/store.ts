@@ -3,7 +3,8 @@ import { FACTS, ROUTES, QUICK, t, type Fact, type Lang } from "./data";
 
 export type Domain = "wuhan" | "spu" | "tech";
 export type DockState = "docked" | "peek" | "full";
-export interface Msg { id: number; role: "user" | "bot"; text: string; facts?: Fact[] }
+export type MsgKind = "wuhan" | "routes" | "itinerary" | "saig" | "coordinate" | "tech" | "community" | "sources";
+export interface Msg { id: number; role: "user" | "bot"; text: string; facts?: Fact[]; kind?: MsgKind }
 
 export const domain = signal<Domain>("wuhan");
 export const pod = signal("wuhan");
@@ -108,8 +109,21 @@ export function summon(text: string, routeId?: string): void {
   pushBot(t(lang(), "正在看「" + podName(pod()) + "」——你想先从哪里问起？", "Looking at " + podName(pod(), "en") + ". What would you like to ask?"));
 }
 
-export function pushBot(text: string, facts?: Fact[]): void {
-  messages.update((list) => [...list, { id: nextId++, role: "bot", text, facts }]);
+export function pushBot(text: string, facts?: Fact[], kind?: MsgKind): void {
+  messages.update((list) => [...list, { id: nextId++, role: "bot", text, facts, kind }]);
+}
+
+/** 左侧能力/泊位点击：小豚先“想一下”，再把卡片作为它的回复说出来。 */
+export function ask(kind: MsgKind, label: string, intro: string): void {
+  messages.update((list) => [...list, { id: nextId++, role: "user", text: label }]);
+  thinking.set(true);
+  followups.set([]);
+  setTimeout(() => {
+    pushBot(intro, undefined, kind);
+    thinking.set(false);
+    followups.set(defaultFollowups());
+    void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));
+  }, 360);
 }
 
 export function send(text: string): void {
@@ -120,7 +134,8 @@ export function send(text: string): void {
   followups.set([]);
   setTimeout(() => {
     const res = answer(q);
-    pushBot(res.text, res.facts);
+    const kind: MsgKind | undefined = /(行程|路线|几天|trip|route|itinerary)/i.test(q) ? "itinerary" : undefined;
+    pushBot(res.text, res.facts, kind);
     followups.set(res.followups ?? defaultFollowups());
     thinking.set(false);
     void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));

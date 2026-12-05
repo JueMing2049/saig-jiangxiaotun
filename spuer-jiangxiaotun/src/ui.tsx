@@ -7,14 +7,11 @@ import { lang } from "./store";
 export function Card(props: { title?: string; subtitle?: string; children: JSX.Element; class?: string; style?: ViewStyle }) {
   return (
     <View style={props.style} class={`gap-4 rounded-(--radius) border border-border/70 bg-card/85 p-6 shadow-lg backdrop-blur-md transition-colors ${props.class ?? ""}`}>
-      <If when={props.title}>
-        <View class="gap-1">
-          <Text role="header" class="text-xl font-semibold text-foreground">{props.title ?? ""}</Text>
-          <If when={props.subtitle}>
-            <Text class="text-sm leading-6 text-muted-foreground">{props.subtitle ?? ""}</Text>
-          </If>
-        </View>
-      </If>
+      <View class="hidden" />
+      <View class="gap-1">
+        <Text role="header" class="text-xl font-semibold text-foreground">{props.title ?? ""}</Text>
+        <Text class="text-sm leading-6 text-muted-foreground">{props.subtitle ?? ""}</Text>
+      </View>
       {props.children}
     </View>
   );
