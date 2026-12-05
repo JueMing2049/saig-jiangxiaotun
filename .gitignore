@@ -1,0 +1,29 @@
+# ---- 赛事与第三方素材：版权与体积考量，不入库 ----
+/中文资料/
+/英文资料/
+/对标案例/
+*.pdf
+*.docx
+/设计稿参考/*.png
+/设计稿参考/*.jpg
+/智民里01.png
+/智民里02.jpg
+/武汉SPU城市AI接待员虚拟形象.png
+
+# ---- WorkBuddy 本地项目数据（含记忆与运行态） ----
+.workbuddy/
+
+# ---- 构建与依赖产物 ----
+.nsh/out/
+.nsh/cache/
+node_modules/
+target/
+ext/target/
+*.log
+
+# ---- 系统与编辑器 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

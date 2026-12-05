@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSH 应用指南 × Skill 启用实战</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --card2:#1c2129; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --dim:#6e7681;
+    --blue:#58a6ff; --green:#3fb950; --purple:#bc8cff;
+    --orange:#d29922; --red:#f85149; --cyan:#39c5cf;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 90px}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* hero */
+  .hero{border:1px solid var(--border);border-radius:14px;padding:34px 36px;background:linear-gradient(145deg,#161b22 0%,#11161d 60%,#0d1117 100%);position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan))}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin-bottom:12px}
+  h1{margin:0 0 12px;font-size:32px;line-height:1.3;font-weight:750;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:9px}
+  .pill{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:#0d1117;color:var(--muted)}
+  .pill.on{color:var(--green);border-color:#2ea04355;background:#2ea04312}
+  .pill.info{color:var(--blue);border-color:#58a6ff55;background:#58a6ff12}
+  .pill.warn{color:var(--orange);border-color:#d2992255;background:#d2992212}
+
+  /* sections */
+  section{margin-top:42px}
+  h2{font-size:21px;margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--border);font-weight:700;letter-spacing:-.01em}
+  h2 .num{font-family:var(--mono);color:var(--dim);font-size:14px;margin-right:10px;font-weight:400}
+  h3{font-size:16px;margin:24px 0 10px;color:var(--text)}
+  p{margin:10px 0}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 20px}
+
+  /* callouts */
+  .tldr{border:1px solid #58a6ff44;background:linear-gradient(135deg,#58a6ff0f,#bc8cff0a);border-radius:10px;padding:18px 22px;margin-top:24px}
+  .tldr .tag{font-family:var(--mono);color:var(--blue);font-size:11px;letter-spacing:.1em;margin-bottom:7px}
+  .tldr p{margin:0;font-size:15.5px}
+  .note{border-left:3px solid var(--blue);background:#58a6ff0c;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#c9d5e3}
+  .note.g{border-color:var(--green);background:#3fb9500c}
+  .note.o{border-color:var(--orange);background:#d299220c}
+  .note.r{border-color:var(--red);background:#f851490c}
+  .note b{color:var(--text)}
+
+  /* grid cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:13px;margin:18px 0}
+  .card{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:16px 17px}
+  .card .ic{font-size:19px;margin-bottom:7px;display:block}
+  .card h4{margin:0 0 6px;font-size:14.5px;font-weight:650}
+  .card p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+  /* table */
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:16px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
+  th{background:#1c2129;text-align:left;padding:11px 14px;color:#c9d1d9;font-weight:600;font-size:12.5px;letter-spacing:.02em;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:11px 14px;border-bottom:1px solid #21262d;vertical-align:top;color:#c9d1d9}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#161b2288}
+  code{font-family:var(--mono);font-size:12.5px;background:#1f2630;border:1px solid #2d3743;border-radius:5px;padding:1px 6px;color:#a5d6ff;white-space:nowrap}
+  .yes{color:var(--green);font-weight:600}
+  .no{color:var(--dim)}
+  .mid{color:var(--orange)}
+
+  /* code block */
+  pre{background:#010409;border:1px solid var(--border);border-radius:9px;padding:16px 18px;overflow-x:auto;margin:12px 0;font-size:12.8px;line-height:1.65;color:#c9d1d9}
+  pre code{background:none;border:none;padding:0;color:inherit;white-space:pre}
+  .cm{color:#6e7681}
+  .kw{color:#ff7b72}
+  .st{color:#a5d6ff}
+  .fn{color:#d2a8ff}
+
+  /* steps */
+  .steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+  .steps li{position:relative;padding:0 0 18px 44px;counter-increment:s}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#1f2630;border:1px solid #3d4753;color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center}
+  .steps li:after{content:"";position:absolute;left:13.5px;top:30px;bottom:2px;width:1px;background:#2d333b}
+  .steps li:last-child:after{display:none}
+  .steps h4{margin:3px 0 5px;font-size:14.5px}
+  .steps p{margin:0;font-size:13.5px;color:var(--muted)}
+
+  /* svg figure */
+  figure{margin:18px 0;border:1px solid var(--border);border-radius:10px;background:#0b0f14;padding:18px}
+  figure svg{width:100%;height:auto;display:block}
+  figcaption{text-align:center;color:var(--dim);font-size:12px;margin-top:10px;font-family:var(--mono)}
+
+  /* status */
+  .status{display:flex;align-items:center;gap:9px;font-size:13.5px;margin:8px 0}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 4px #3fb95018}
+  .dot.g{background:var(--green)} .dot.o{background:var(--orange)} .dot.b{background:var(--blue)}
+
+  .filetree{font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#c9d1d9;background:#010409;border:1px solid var(--border);border-radius:9px;padding:14px 18px;margin:12px 0}
+  .filetree .d{color:var(--blue)} .filetree .f{color:#c9d1d9} .filetree .n{color:var(--dim)}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--border);color:var(--dim);font-size:12px;font-family:var(--mono);text-align:center}
+  @media(max-width:640px){.wrap{padding:28px 16px 60px}h1{font-size:25px}.hero{padding:24px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="kicker">Research Note · 2026-12-05</div>
+  <h1>NSH 应用指南 <span style="color:var(--dim);font-weight:300">×</span> Skill 启用实战</h1>
+  <p class="sub">Native Shell —— 长桥出品的 Rust-first 全平台原生 UI 框架。本文回答三件事：NSH 能做什么、怎么用，以及如何把它装成 WorkBuddy 里随时可调用的 Skill（已完成实操）。</p>
+  <div class="meta">
+    <span class="pill info">官方版本 v0.8.0</span>
+    <span class="pill on">✓ Skill nsh 已启用</span>
+    <span class="pill on">✓ nsh-design-guides 已启用</span>
+    <span class="pill on">✓ MCP 配置已写入</span>
+    <span class="pill warn">MCP 待手动信任</span>
+    <span class="pill">nsh CLI 未安装</span>
+  </div>
+  <div class="tldr">
+    <div class="tag">TL;DR</div>
+    <p><b style="color:var(--text)">一句话结论：</b>NSH 是"一次写 TSX、六个平台都是真原生"的框架，最独特的是<b style="color:var(--purple)">支持把 AI 生成的界面打包成签名模块，在 App 运行时热下发</b>——这与你的「多维万象」生态路线高度契合。Skill 不需要自己造轮子：官方已开源两套，我已在本次会话中<b style="color:var(--green)">移植、适配并启用</b>；MCP 也已配好，只差你在界面点一次信任。</p>
+  </div>
+</div>
+
+<section>
+  <h2><span class="num">01</span>NSH 是什么</h2>
+  <p class="lead">一句话定位：用一套 TSX 应用模型，在 iOS / Android / macOS / Windows / Linux / Web 上编译出各自平台的原生应用；需要性能或系统能力时用 Rust 扩展，也可以全 Rust 编写。</p>
+
+  <div class="grid">
+    <div class="card"><span class="ic">🧱</span><h4>真·原生视图</h4><p>iOS 用 UIView、Android 用 ViewGroup、macOS 用 NSView、Windows 用 Direct2D、Linux 用 GTK、Web 用 HTML。文本选择、输入法、无障碍、滚动全来自平台。</p></div>
+    <div class="card"><span class="ic">⚙️</span><h4>Rust First</h4><p>引擎、布局、渲染、平台层全是 Rust。TSX 跑在 QuickJS 上，但响应式、布局、Tailwind 解析、文本测量全在 Rust；Rust 模块即使被 TSX 调用也是原生速度。</p></div>
+    <div class="card"><span class="ic">⚡</span><h4>Retained Mode</h4><p>组件只运行一次，Signal 细粒度更新——只有读到变化值的表达式重跑。一次更新只提交变化的视图，空闲时几乎不占 CPU。</p></div>
+    <div class="card"><span class="ic">📦</span><h4>一条命令链</h4><p>单个 <code>nsh</code> 可执行文件包办 init / check / build / test / dev / run / package / keygen / certify / publish / verify。</p></div>
+    <div class="card"><span class="ic">🤖</span><h4>AI-Friendly 原生</h4><p>从 Rust 源码生成 TS 类型声明（<code>.nsh/types</code>），文档以纯文本提供（<code>llms.txt</code>），官方直接发布编程智能体 Skill 与 MCP。</p></div>
+    <div class="card"><span class="ic">🔐</span><h4>运行时热下发</h4><p>发布后用签名包 <code>.nshpkg</code> 下发新界面；每个模块独立 VM，内存/时长/节点数受限，只能用宿主授予的能力。</p></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1"><stop stop-color="#58a6ff"/><stop offset="1" stop-color="#bc8cff"/></linearGradient>
+        <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#6e7681"/></marker>
+      </defs>
+      <!-- top layer -->
+      <text x="20" y="26" fill="#8b949e" font-size="12">应用层</text>
+      <rect x="20" y="36" width="250" height="52" rx="8" fill="#161b22" stroke="#58a6ff55"/>
+      <text x="36" y="60" fill="#58a6ff" font-size="14" font-weight="bold">TSX 应用</text>
+      <text x="36" y="78" fill="#8b949e" font-size="11">组件 · Signal · Tailwind</text>
+      <rect x="325" y="36" width="250" height="52" rx="8" fill="#161b22" stroke="#d2992255"/>
+      <text x="341" y="60" fill="#d29922" font-size="14" font-weight="bold">TSX + Rust (mixed)</text>
+      <text x="341" y="78" fill="#8b949e" font-size="11">ext/ 里的 nshm 扩展</text>
+      <rect x="630" y="36" width="250" height="52" rx="8" fill="#161b22" stroke="#bc8cff55"/>
+      <text x="646" y="60" fill="#bc8cff" font-size="14" font-weight="bold">纯 Rust 应用</text>
+      <text x="646" y="78" fill="#8b949e" font-size="11">无 JavaScript VM</text>
+      <!-- arrows -->
+      <path d="M145,88 L145,124" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M450,88 L450,124" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M755,88 L755,124" stroke="#6e7681" marker-end="url(#ar)"/>
+      <!-- engine -->
+      <rect x="20" y="128" width="860" height="74" rx="10" fill="url(#g1)" fill-opacity="0.09" stroke="#58a6ff" stroke-opacity="0.45"/>
+      <text x="40" y="154" fill="#e6edf3" font-size="14" font-weight="bold">统一 Rust 引擎  ·  nsh CLI</text>
+      <text x="40" y="178" fill="#8b949e" font-size="11.5">QuickJS(TSX) → rolldown/Oxc 打包 → Signal 响应式 → Taffy 布局 → 批量视图操作 → 平台主线程</text>
+      <text x="40" y="194" fill="#6e7681" font-size="10.5">.nsh/types 类型契约 · nsh check / build / test / run / package</text>
+      <!-- arrows down -->
+      <path d="M90,202 L90,238" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M230,202 L230,238" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M370,202 L370,238" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M510,202 L510,238" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M650,202 L650,238" stroke="#6e7681" marker-end="url(#ar)"/>
+      <path d="M790,202 L790,238" stroke="#6e7681" marker-end="url(#ar)"/>
+      <!-- platforms -->
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="42" y="242" width="96" height="42" rx="7" fill="#0d1117" stroke="#30363d"/><text x="90" y="262" fill="#3fb950">iOS</text><text x="90" y="277" fill="#6e7681" font-size="9.5">UIKit</text>
+        <rect x="182" y="242" width="96" height="42" rx="7" fill="#0d1117" stroke="#30363d"/><text x="230" y="262" fill="#3fb950">Android</text><text x="230" y="277" fill="#6e7681" font-size="9.5">View</text>
+        <rect x="322" y="242" width="96" height="42" rx="7" fill="#0d1117" stroke="#30363d"/><text x="370" y="262" fill="#3fb950">macOS</text><text x="370" y="277" fill="#6e7681" font-size="9.5">AppKit</text>
+        <rect x="462" y="242" width="96" height="42" rx="7" fill="#0d1117" stroke="#30363d"/><text x="510" y="262" fill="#3fb950">Windows</text><text x="510" y="277" fill="#6e7681" font-size="9.5">Direct2D</text>
+        <rect x="602" y="242" width="96" height="42" rx="7" fill="#0d1117" stroke="#30363d"/><text x="650" y="262" fill="#3fb950">Linux</text><text x="650" y="277" fill="#6e7681" font-size="9.5">GTK4</text>
+        <rect x="742" y="242" width="96" height="42" rx="7" fill="#0d1117" stroke="#30363d"/><text x="790" y="262" fill="#3fb950">Web</text><text x="790" y="277" fill="#6e7681" font-size="9.5">WASM</text>
+      </g>
+      <rect x="42" y="298" width="796" height="30" rx="7" fill="#161b22" stroke="#30363d" stroke-dasharray="4 3"/>
+      <text x="440" y="318" fill="#8b949e" font-size="11" text-anchor="middle">另有 TUI(ratatui) 与 GPUI 后端 · 桌面/手机自动适配菜单、返回键、安全区、断点布局</text>
+    </svg>
+    <figcaption>NSH 架构：一个应用模型 → 统一 Rust 引擎 → 各平台原生视图</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="num">02</span>三种开发模式怎么选</h2>
+  <p class="lead">你不必一上手就碰 Rust。默认 TSX 起步，只在需要性能/系统能力的地方插入 Rust 扩展。</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>模式</th><th>什么时候选</th><th>初始化命令</th><th>运行</th><th>改代码后</th></tr></thead>
+      <tbody>
+        <tr><td><b style="color:var(--blue)">TSX</b></td><td>界面+业务逻辑用 TypeScript 就够；运行时下发的 UI 必须是这种</td><td><code>nsh init app --template ts</code></td><td>QuickJS</td><td class="yes">热更新，保留状态</td></tr>
+        <tr><td><b style="color:var(--orange)">TSX + Rust</b></td><td>需要解析器、加密、存储引擎、大规模计算、原生视图</td><td><code>nsh init app --template mixed</code></td><td>QuickJS + 你的 crate</td><td>TSX 热更 / Rust 重启</td></tr>
+        <tr><td><b style="color:var(--purple)">纯 Rust</b></td><td>核心就是重计算或系统工作，且不想带 JS 引擎</td><td><code>nsh init app --template rust</code></td><td>无 JavaScript VM</td><td class="mid">重新构建并重启</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>识别已有项目：</b>看 <code>nsh.json</code>——没有 <code>"rust"</code> 字段是 TSX；有 <code>"rust"</code> + <code>"root"</code> 是纯 Rust；有 <code>ext/</code> 下 nshm crate 是 mixed。</div>
+
+  <h3>平台支持矩阵</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th>平台</th><th>系统要求</th><th>Windows 上能否开发打包</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>Windows</td><td>Win10 1809+</td><td class="yes">✓ 默认目标</td><td>Web 视图需 WebView2（Win11 自带）</td></tr>
+        <tr><td>Web</td><td>现代浏览器</td><td class="yes">✓</td><td><code>nsh package --target web</code> 输出静态站</td></tr>
+        <tr><td>Android</td><td>Android 8+</td><td class="mid">需 Android SDK + JDK + NDK</td><td>Windows 上需 Android 运行时组件</td></tr>
+        <tr><td>iOS / macOS</td><td>iOS 15+ / macOS 14+</td><td class="no">✗ 需 macOS + Xcode</td><td>远程 Mac 或 CI 处理</td></tr>
+        <tr><td>Linux / TUI / GPUI</td><td>GTK 4.14+ 等</td><td class="mid">TUI/GPUI 可；Linux 需组件</td><td>TUI 适合终端形态</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">03</span>最小上手路径（Windows）</h2>
+  <div class="note o"><b>环境现状：</b>本机 Node v22.23.4 / npx 10.9.9 已就绪，但 <code>nsh</code> CLI 尚未安装。Skill 和 MCP 不装 CLI 也能读文档、出代码；要本地 <code>nsh run</code> 验证才需要装。</div>
+
+  <ol class="steps">
+    <li><h4>安装 nsh CLI（PowerShell）</h4><p>官方一行脚本，装到 <code>%LOCALAPPDATA%\nsh</code> 并加用户 PATH，之后重开终端。备选：Scoop 或 mise。</p></li>
+    <li><h4>初始化项目</h4><p><code>nsh init my-app --template ts</code> 生成 App.tsx / App.test.tsx / nsh.json / tsconfig.json / .nsh/types。TSX 应用不需要 npm。</p></li>
+    <li><h4>运行与热更新</h4><p><code>nsh run</code> 开桌面窗口；<code>nsh run --target web</code> 在浏览器看；改 App.tsx 保存即热更新。</p></li>
+    <li><h4>类型检查与无界面测试</h4><p><code>nsh check</code> + <code>nsh build</code> 两者都要过（前者看不到 View 里的文本），<code>nsh test</code> 跑无界面行为测试。</p></li>
+    <li><h4>打包交付</h4><p><code>nsh package --target windows</code> / <code>--target web</code> / <code>--target android</code>，产出可安装应用或静态站。</p></li>
+  </ol>
+
+<pre><code><span class="cm"># ① 安装（PowerShell）</span>
+irm https://nsh.dev/install.ps1 | iex
+
+<span class="cm"># ②③④ 创建 → 运行 → 验证</span>
+nsh init my-app --template ts
+cd my-app
+nsh run
+nsh check &amp;&amp; nsh build &amp;&amp; nsh test
+
+<span class="cm"># ⑤ 打包</span>
+nsh package --target web</code></pre>
+
+  <h3>第一个界面长什么样</h3>
+<pre><code><span class="kw">import</span> { mount, signal, Text, View } <span class="kw">from</span> <span class="st">"nsh"</span>;
+<span class="kw">import</span> { Button } <span class="kw">from</span> <span class="st">"nsh/base"</span>;
+<span class="kw">import</span> { Window } <span class="kw">from</span> <span class="st">"nsh/desktop"</span>;
+
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">const</span> count = <span class="fn">signal</span>(0);
+  <span class="kw">return</span> (
+    &lt;View class=<span class="st">"flex-1 items-center justify-center gap-4 bg-background"</span>&gt;
+      &lt;Text class=<span class="st">"text-foreground"</span>&gt;Count: {count()}&lt;/Text&gt;
+      &lt;Button onPress={() =&gt; count.update(c =&gt; c + 1)} class=<span class="st">"rounded-(--radius) bg-primary px-5 py-3"</span>&gt;
+        &lt;Text class=<span class="st">"text-primary-foreground"</span>&gt;Tap&lt;/Text&gt;
+      &lt;/Button&gt;
+    &lt;/View&gt;
+  );
+}
+<span class="fn">mount</span>(() =&gt; &lt;Window id=<span class="st">"main"</span>&gt;{App}&lt;/Window&gt;);</code></pre>
+  <div class="note"><b>铁律：</b>组件只运行一次；文字必须放进 <code>&lt;Text&gt;</code>（裸写在 View 里会编译报错）；不要凭类比猜 API，先查 <code>.nsh/types</code> 或元素文档。</div>
+</section>
+
+<section>
+  <h2><span class="num">04</span>与你生态最契合的一块：AI 生成界面</h2>
+  <p class="lead">这一段值得单独看——NSH 不是"顺便支持 AI"，而是从设计之初就为"模型生成 UI"铺了路。</p>
+
+  <div class="grid">
+    <div class="card"><span class="ic">🧩</span><h4>模型写 TSX 模块</h4><p>一个表单、一张图表、一张预订卡片——模型只需学一种写法，就能跑在手机/桌面/Web；NSH 按平台适配交互，不用生成六遍。</p></div>
+    <div class="card"><span class="ic">✍️</span><h4>服务端签名</h4><p><code>nsh keygen / certify / publish</code> 一套命令完成签名；模块作为 <code>.nshpkg</code> 下发，宿主用信任密钥与吊销列表校验。</p></div>
+    <div class="card"><span class="ic">🔒</span><h4>沙箱运行</h4><p>每模块独立 QuickJS VM，内存/调用时长/节点数有上限，只能用宿主授予的网络主机、网页、状态栏等能力。不可信代码也能安全跑。</p></div>
+    <div class="card"><span class="ic">🎨</span><h4>共用设计系统</h4><p>模块可复用宿主的组件样式，宿主还能注册原生视图（地图、播放器、设计系统组件）给模块用——主题一致性有保障。</p></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace">
+      <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#6e7681"/></marker></defs>
+      <g text-anchor="middle">
+        <rect x="20" y="40" width="145" height="56" rx="8" fill="#161b22" stroke="#bc8cff66"/><text x="92" y="64" fill="#bc8cff" font-size="12">AI 模型</text><text x="92" y="82" fill="#8b949e" font-size="10">生成 TSX 模块</text>
+        <path d="M167,68 L207,68" stroke="#6e7681" marker-end="url(#a2)"/>
+        <rect x="210" y="40" width="145" height="56" rx="8" fill="#161b22" stroke="#58a6ff66"/><text x="282" y="64" fill="#58a6ff" font-size="12">服务端</text><text x="282" y="82" fill="#8b949e" font-size="10">校验 · 构建 · 签名</text>
+        <path d="M357,68 L397,68" stroke="#6e7681" marker-end="url(#a2)"/>
+        <rect x="400" y="40" width="145" height="56" rx="8" fill="#161b22" stroke="#d2992266"/><text x="472" y="64" fill="#d29922" font-size="12">.nshpkg</text><text x="472" y="82" fill="#8b949e" font-size="10">签名包下发</text>
+        <path d="M547,68 L587,68" stroke="#6e7681" marker-end="url(#a2)"/>
+        <rect x="590" y="40" width="145" height="56" rx="8" fill="#161b22" stroke="#3fb95066"/><text x="662" y="64" fill="#3fb950" font-size="12">宿主 App</text><text x="662" y="82" fill="#8b949e" font-size="10">验签 · 沙箱运行</text>
+        <path d="M737,68 L777,68" stroke="#6e7681" marker-end="url(#a2)"/>
+        <rect x="780" y="40" width="100" height="56" rx="8" fill="#161b22" stroke="#39c5cf66"/><text x="830" y="64" fill="#39c5cf" font-size="12">六端原生</text><text x="830" y="82" fill="#8b949e" font-size="10">即时呈现</text>
+      </g>
+      <text x="450" y="130" fill="#6e7681" font-size="10.5" text-anchor="middle">宿主始终掌控：能力授予 · 内存/时长/节点上限 · 吊销列表 · 多模块并排</text>
+    </svg>
+    <figcaption>动态界面链路：模型生成 → 签名 → 下发 → 沙箱运行 → 原生呈现</figcaption>
+  </figure>
+
+  <div class="note g"><b>对「多维万象」的启发：</b>你的"九维三阶 × 肖象/动象/成象"若要做成"用户描述即生成界面+形象"的体验，NSH 的签名模块机制恰好解决了三件事——<b>跨平台一致</b>（不用同时维护小程序/APP/Web）、<b>AI 代码安全隔离</b>（沙箱+能力白名单）、<b>设计系统不跑偏</b>（模块复用宿主 ui 层）。可作为"Web + 小程序 + APP"路线之外的一条原生端补充路径评估，不必现在就切。</div>
+</section>
+
+<section>
+  <h2><span class="num">05</span>Skill 启用：本次已完成</h2>
+  <p class="lead">官方提供两套 Skill，通过 <code>npx skills add longbridge/nsh</code> 安装。本次我没有走 npx（它会装到 Claude Code 等客户端的目录），而是直接把官方源移植到 WorkBuddy 用户级技能目录，并加了中文触发词与 <code>agent_created: true</code> 标记。</p>
+
+  <div class="status"><span class="dot g"></span><b>已启用 · nsh</b><span style="color:var(--muted)">— 建/跑/测/打包 NSH 应用，覆盖响应式、组件、样式、工具链，内置 Coding Guides 与可运行配方</span></div>
+  <div class="status"><span class="dot g"></span><b>已启用 · nsh-design-guides</b><span style="color:var(--muted)">— 权威设计规范：主题令牌、布局、交互状态、动效、无障碍、走查清单（114KB）</span></div>
+
+  <div class="filetree">
+<span class="d">~/.workbuddy/skills/nsh/</span>
+├── SKILL.md                        <span class="n"># 主指令，已加中文触发词 + agent_created</span>
+└── <span class="d">references/</span>
+    ├── coding-guides.md            <span class="n">67KB 编码规范</span>
+    ├── tsx.md / tsx-recipe.md      <span class="n">TSX 模式与完整配方</span>
+    ├── mixed.md                    <span class="n">TSX + Rust 混合</span>
+    ├── rust.md / rust-ui.md        <span class="n">Rust 模式与 UI</span>
+    ├── rust-recipe.md / rust-testing.md
+    └── tooling.md                  <span class="n">命令/调试/平台/打包</span>
+<span class="d">~/.workbuddy/skills/nsh-design-guides/</span>
+├── SKILL.md
+└── <span class="d">references/</span>
+    └── design-guides.md            <span class="n">114KB 设计规范</span>
+  </div>
+
+  <h3>怎么触发</h3>
+  <p>装好后不需要特殊命令，直接用自然语言说需求即可自动激活：</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>你说的话</th><th>激活的技能</th><th>会发生什么</th></tr></thead>
+      <tbody>
+        <tr><td>"用 NSH 做个计算器"</td><td>nsh + nsh-design-guides</td><td>先读设计与编码规范 → 建项目 → 写代码 → check/build/test</td></tr>
+        <tr><td>"这个 NSH 界面配色和动效优化下"</td><td>nsh-design-guides</td><td>按规范走查令牌、状态、动效清单并给出修复</td></tr>
+        <tr><td>"nsh.json 项目加个 Rust 扩展"</td><td>nsh</td><td>读 mixed.md，在 ext/ 建 nshm crate</td></tr>
+        <tr><td>"NSH 的设计规范是什么"</td><td>nsh-design-guides</td><td>直接读原文回答，不靠记忆猜</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>验证方式：</b>本次已通过技能管理接口确认列表中出现 <code>nsh</code> 与 <code>nsh-design-guides</code> 两项，状态为启用。下次新会话说一句"用 NSH 做个 XX"即可实测。</div>
+</section>
+
+<section>
+  <h2><span class="num">06</span>MCP 配置：已写入，待你信任</h2>
+  <p class="lead">NSH 官方 MCP（NSH Preview）提供两个工具：<code>docs</code> 读与服务器版本一致的文档，<code>preview</code> 在对话里渲染可交互的原生界面预览。服务器无需账号密钥。</p>
+
+  <p>已追加到 <code>~/.workbuddy/mcp.json</code>（保留了原有的 uTools 与 bb-browser 配置）：</p>
+<pre><code>{
+  <span class="st">"mcpServers"</span>: {
+    <span class="cm">// ... 原有服务器保持不变</span>
+    <span class="st">"nsh-preview"</span>: { <span class="st">"type"</span>: <span class="st">"http"</span>, <span class="st">"url"</span>: <span class="st">"https://mcp.nsh.dev"</span> }
+  }
+}</code></pre>
+
+  <div class="status"><span class="dot g"></span>服务器连通性已实测：<code>health</code> 返回 <code>{"ok":true,"runtimeVersion":"0.8.0"}</code>，<code>tools/list</code> 返回 docs / preview 两个工具</div>
+  <div class="status"><span class="dot g"></span>配置文件 JSON 校验通过，三个服务器键完整</div>
+  <div class="status"><span class="dot o"></span><b>待你操作：</b>新 MCP 不会自动激活——请在连接器管理页右上角的自定义连接器入口，对 <code>nsh-preview</code> 点"信任"启用</div>
+
+  <div class="note o"><b>能力边界：</b>WorkBuddy 是否能显示 MCP Apps 的实时预览，取决于客户端支持情况。即便不支持预览，<code>docs</code> 工具仍可用，配合已装的 Skill 与本地 CLI 足够完成完整开发闭环。实时预览最稳的环境是 ChatGPT（开发者模式）。</div>
+</section>
+
+<section>
+  <h2><span class="num">07</span>落地建议与下一步</h2>
+  <div class="tw">
+    <table>
+      <thead><tr><th>优先级</th><th>动作</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td><b style="color:var(--red)">P0</b></td><td>在连接器管理页信任 <code>nsh-preview</code></td><td>让 MCP 生效，文档随版本自动对齐</td></tr>
+        <tr><td><b style="color:var(--orange)">P1</b></td><td>决定是否安装 nsh CLI</td><td>要本地 <code>nsh run</code> 验证才需要；只做方案评估可暂缓</td></tr>
+        <tr><td><b style="color:var(--blue)">P2</b></td><td>用一句话实测 Skill："用 NSH 做一个 XX 界面"</td><td>验证触发词与生成质量，建立手感</td></tr>
+        <tr><td><b style="color:var(--purple)">P3</b></td><td>评估签名模块机制用于"多维万象"动态形象界面</td><td>与你的生态化、开源共创路线同构，但先小步试点</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note g"><b>决策提示：</b>你的主战场是微信小程序与 Web。NSH 目前<b>不能</b>直接产出微信小程序，但能一份代码覆盖 Web + 桌面 + 手机原生。建议把它定位为"原生端/桌面端补充能力"而非替代，先用 Web 目标做一个最小验证，看类型契约与热更新 workflows 是否顺手，再决定是否深入。</div>
+</section>
+
+<footer>
+  Generated by 灵息子 · 资料来源 nsh.dev 官方文档 / longbridge/nsh 仓库（skills 与 AGENTS.md）· 实测时间 2026-12-05
+</footer>
+
+</div>
+</body>
+</html>

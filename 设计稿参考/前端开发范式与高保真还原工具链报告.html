@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前端开发范式与高保真还原工具链研究报告</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#0f141a;--border:#30363d;
+  --text:#c9d1d9;--muted:#8b949e;--blue:#58a6ff;--teal:#39c5cf;
+  --purple:#bc8cff;--amber:#d29922;--red:#f85149;--green:#3fb950;--pink:#f778ba;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+.hero{padding:56px 0 32px;border-bottom:1px solid var(--border)}
+.eyebrow{font:600 12px/1.4 var(--mono);letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+h1{font-size:38px;line-height:1.2;margin:12px 0 8px;color:#f0f6fc}
+.sub{font-size:18px;color:var(--muted);margin:0 0 18px}
+.meta{font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:28px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .value{font:600 24px/1.3 var(--mono);color:var(--blue);margin-top:4px}
+.kpi .note{font-size:11px;color:var(--muted);margin-top:4px}
+.toc{position:sticky;top:0;z-index:10;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 0;margin-bottom:32px;display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+.toc a{color:var(--muted)}
+section{margin:48px 0}
+h2{font-size:24px;color:#f0f6fc;border-left:4px solid var(--blue);padding-left:12px;margin:0 0 20px}
+h3{font-size:17px;color:#f0f6fc;margin:28px 0 10px}
+p{margin:10px 0}
+.callout{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:8px;padding:16px 18px;margin:18px 0}
+.callout strong{color:var(--amber)}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--blue))}
+.card h3{margin-top:0;font-size:18px}
+.tag{display:inline-block;font:500 11px/1.6 var(--mono);padding:2px 8px;border:1px solid var(--border);border-radius:999px;color:var(--muted);margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--panel2);color:#f0f6fc;font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:none}
+td code, p code, li code{font-family:var(--mono);font-size:12px;color:var(--pink);background:rgba(247,120,186,.08);padding:1px 5px;border-radius:4px}
+.bar-wrap{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.bar{height:9px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--border)}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--c,var(--blue))}
+.tabs{display:flex;gap:8px;margin:16px 0 0}
+.tabs input{display:none}
+.tabs label{cursor:pointer;padding:8px 14px;border:1px solid var(--border);border-radius:8px;color:var(--muted);background:var(--panel);font-size:13px}
+.tabs input:checked + label{color:#f0f6fc;border-color:var(--blue);background:rgba(88,166,255,.1)}
+.panels{background:var(--panel);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px}
+.panel{display:none}
+#tab-a:checked ~ .panels #panel-a,
+#tab-b:checked ~ .panels #panel-b,
+#tab-c:checked ~ .panels #panel-c{display:block}
+svg{width:100%;height:auto;display:block;margin:10px 0 18px}
+.flow-title{font:600 14px sans-serif;fill:#f0f6fc}
+.flow-sub{font:12px sans-serif;fill:var(--muted)}
+.flow-risk{font:600 13px sans-serif;fill:#f0f6fc}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.model{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.model h4{margin:0 0 6px;font-size:15px;color:#f0f6fc}
+.model .kind{font-size:11px;color:var(--teal);font-family:var(--mono)}
+.model p{font-size:13px;color:var(--muted);margin:6px 0}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.note{background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.35);border-radius:8px;padding:14px 16px;font-size:13px;margin:16px 0}
+.timeline{border-left:2px solid var(--border);margin:18px 0 18px 8px;padding-left:20px}
+.timeline li{margin:10px 0;font-size:14px}
+.timeline li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;margin-left:-25px;margin-right:16px}
+.steps{counter-reset:step;list-style:none;padding:0}
+.steps li{counter-increment:step;position:relative;padding:14px 16px 14px 54px;background:var(--panel);border:1px solid var(--border);border-radius:10px;margin:10px 0;font-size:14px}
+.steps li::before{content:counter(step);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:rgba(88,166,255,.12);color:var(--blue);font:600 12px/24px var(--mono);text-align:center}
+.pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0;font-size:13px}
+.pipeline span{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+.pipeline b{color:var(--muted);font-weight:400}
+blockquote{margin:20px 0;padding:16px 20px;border-left:4px solid var(--green);background:rgba(63,185,80,.07);color:#f0f6fc}
+footer{border-top:1px solid var(--border);margin-top:60px;padding-top:24px;font-size:12px;color:var(--muted)}
+.badge{display:inline-block;font:600 11px/1.4 var(--mono);padding:2px 8px;border-radius:999px;background:rgba(88,166,255,.12);color:var(--blue);margin-left:8px}
+@media(max-width:700px){h1{font-size:28px}.wrap{padding:0 16px 60px}.toc{position:static}.bar-wrap{grid-template-columns:110px 1fr 36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Research report · 2026-12-05</div>
+  <h1>从设计稿到可交互成品</h1>
+  <p class="sub">三种前端开发范式 × 专用 UI 模型 × 高保真还原工具链</p>
+  <div class="meta">数据范围：nsh.dev 中文文档 · VCPToolBox 官网 · 公开模型评测与社区资料 · 本地 5 屏设计稿</div>
+  <div class="kpis">
+    <div class="kpi"><div class="label">研究范式</div><div class="value">3</div><div class="note">设计稿驱动 / 规范代码驱动 / AI 直接驱动</div></div>
+    <div class="kpi"><div class="label">专用模型/工具</div><div class="value">10+</div><div class="note">Ming-Image / GLM-5V / Kimi / Stitch 等</div></div>
+    <div class="kpi"><div class="label">站点深读</div><div class="value">2</div><div class="note">Native Shell 与 VCPToolBox</div></div>
+    <div class="kpi"><div class="label">设计稿样本</div><div class="value">5</div><div class="note">桌面 4 屏 + 手机 1 屏</div></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#summary">核心结论</a><a href="#paradigms">三种范式</a><a href="#flow">流程与失真</a>
+  <a href="#specialized">专用模型</a><a href="#sites">站点解析</a><a href="#roadmap">落地路线</a><a href="#recommendation">选型建议</a>
+</nav>
+
+<section id="summary">
+  <h2>核心结论</h2>
+  <div class="callout"><strong>一句话：</strong>图生模型负责“好看”，专用 UI 模型负责“像”，工程框架负责“能长期维护”。三种范式不是替代关系，而是“视觉上限—工程确定性—启动速度”的三角取舍；当前最畅通的链路，是用<strong>设计契约 + 即时视觉预览</strong>把三者串起来。</div>
+  <p>从静态设计稿到成熟可交互成品，中间会经历四类失真：风格漂移、文字不可编辑、交互状态缺失、响应式结构错位。解决这些失真不能只靠更强的生图模型，而要在“图”和“代码”之间插入机器可读的设计系统契约，并用截图对比 / 无头浏览器形成闭环校验。</p>
+</section>
+
+<section id="paradigms">
+  <h2>01 三种前端开发范式总览</h2>
+  <div class="cards3">
+    <div class="card" style="--accent:var(--blue)">
+      <h3>A · 设计稿驱动</h3>
+      <span class="tag">审美优先</span><span class="tag">视觉上限高</span>
+      <p>图生模型生成视觉富集设计稿，再由 Agent 或 Dev Mode 还原为代码，最后补状态与动效。</p>
+      <p style="color:var(--red)"><b>主要失真：</b>风格漂移、文字不可编辑、状态缺失。</p>
+    </div>
+    <div class="card" style="--accent:var(--teal)">
+      <h3>B · 规范代码驱动</h3>
+      <span class="tag">工程优先</span><span class="tag">一致性高</span>
+      <p>先有 DESIGN.md / 组件契约，再让 Agent 按文档生成代码，编译后预览、测试、多端运行。</p>
+      <p style="color:var(--amber)"><b>主要代价：</b>开发完成前看不到预期效果，即“盲盒期”。</p>
+    </div>
+    <div class="card" style="--accent:var(--purple)">
+      <h3>C · AI 直接驱动</h3>
+      <span class="tag">需求优先</span><span class="tag">启动最快</span>
+      <p>只给“玻璃拟态 / 拟物风格”等模糊 Brief，让 AI 自由发挥，边预览边迭代。</p>
+      <p style="color:var(--red)"><b>主要风险：</b>审美、规范、结构持续漂移。</p>
+    </div>
+  </div>
+
+  <h3>定性能力对比</h3>
+  <div class="callout" style="border-left-color:var(--muted);font-size:13px">以下为基于公开资料与本次分析的定性示意，非实测跑分。</div>
+  <div class="bar-wrap"><span>A 视觉上限</span><div class="bar"><i style="width:95%;background:var(--blue)"></i></div><span>95</span></div>
+  <div class="bar-wrap"><span>A 一致性</span><div class="bar"><i style="width:55%;background:var(--blue)"></i></div><span>55</span></div>
+  <div class="bar-wrap"><span>A 启动速度</span><div class="bar"><i style="width:70%;background:var(--blue)"></i></div><span>70</span></div>
+  <div class="bar-wrap"><span>A 交互完整度</span><div class="bar"><i style="width:40%;background:var(--blue)"></i></div><span>40</span></div>
+  <div class="bar-wrap"><span>B 视觉上限</span><div class="bar"><i style="width:60%;background:var(--teal)"></i></div><span>60</span></div>
+  <div class="bar-wrap"><span>B 一致性</span><div class="bar"><i style="width:95%;background:var(--teal)"></i></div><span>95</span></div>
+  <div class="bar-wrap"><span>B 启动速度</span><div class="bar"><i style="width:45%;background:var(--teal)"></i></div><span>45</span></div>
+  <div class="bar-wrap"><span>B 交互完整度</span><div class="bar"><i style="width:90%;background:var(--teal)"></i></div><span>90</span></div>
+  <div class="bar-wrap"><span>C 视觉上限</span><div class="bar"><i style="width:65%;background:var(--purple)"></i></div><span>65</span></div>
+  <div class="bar-wrap"><span>C 一致性</span><div class="bar"><i style="width:35%;background:var(--purple)"></i></div><span>35</span></div>
+  <div class="bar-wrap"><span>C 启动速度</span><div class="bar"><i style="width:95%;background:var(--purple)"></i></div><span>95</span></div>
+  <div class="bar-wrap"><span>C 交互完整度</span><div class="bar"><i style="width:55%;background:var(--purple)"></i></div><span>55</span></div>
+
+  <table>
+    <tr><th>维度</th><th>A 设计稿驱动</th><th>B 规范代码驱动</th><th>C AI 直接驱动</th></tr>
+    <tr><td>前置可见性</td><td>高：先看图</td><td>低：盲盒期</td><td>中：边做边看</td></tr>
+    <tr><td>视觉上限</td><td>最高</td><td>取决于规范质量</td><td>不稳定</td></tr>
+    <tr><td>跨页一致性</td><td>低 → 中，需补契约</td><td>最高</td><td>低</td></tr>
+    <tr><td>交互与状态</td><td>必须重建</td><td>原生具备</td><td>靠迭代</td></tr>
+    <tr><td>适合场景</td><td>品牌页、视觉营销</td><td>多端产品、长期维护</td><td>POC、冷启动探索</td></tr>
+  </table>
+</section>
+
+<section id="flow">
+  <h2>02 流程、失真节点与畅通方式</h2>
+  <div class="tabs">
+    <input type="radio" name="tab" id="tab-a" checked><label for="tab-a">范式 A · 设计稿驱动</label>
+    <input type="radio" name="tab" id="tab-b"><label for="tab-b">范式 B · 规范代码驱动</label>
+    <input type="radio" name="tab" id="tab-c"><label for="tab-c">范式 C · AI 直接驱动</label>
+  </div>
+  <div class="panels">
+    <div class="panel" id="panel-a">
+      <svg viewBox="0 0 900 220" role="img" aria-label="设计稿驱动流程：图生模型到可交互成品">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8b949e" stroke-width="1.5"/></marker></defs>
+        <g fill="#161b22" stroke="#58a6ff" stroke-width="1.2">
+          <rect x="30" y="50" width="180" height="60" rx="10"/><rect x="250" y="50" width="180" height="60" rx="10"/>
+          <rect x="470" y="50" width="180" height="60" rx="10"/><rect x="690" y="50" width="180" height="60" rx="10"/>
+        </g>
+        <g class="flow-title" text-anchor="middle"><text x="120" y="76">图生模型</text><text x="340" y="76">视觉富集稿</text><text x="560" y="76">还原为代码</text><text x="780" y="76">可交互成品</text></g>
+        <g class="flow-sub" text-anchor="middle"><text x="120" y="96">Seedream / GPT</text><text x="340" y="96">Figma / PNG</text><text x="560" y="96">Dev Mode / Agent</text><text x="780" y="96">状态 / 动效</text></g>
+        <g stroke="#8b949e" stroke-width="1.5" marker-end="url(#ar)"><line x1="210" y1="80" x2="248" y2="80"/><line x1="430" y1="80" x2="468" y2="80"/><line x1="650" y1="80" x2="688" y2="80"/></g>
+        <line x1="459" y1="110" x2="459" y2="158" stroke="#8b949e" stroke-dasharray="4 4"/>
+        <rect x="360" y="158" width="198" height="44" rx="8" fill="rgba(248,81,73,.08)" stroke="#f85149" stroke-width="1.2"/>
+        <text class="flow-risk" x="459" y="177" text-anchor="middle">失真高发区</text>
+        <text class="flow-sub" x="459" y="193" text-anchor="middle">风格 · 文字 · 状态</text>
+      </svg>
+      <p><b>畅通方式：</b>在“设计稿”和“代码”之间插入<strong>设计系统契约</strong>。Seedream/GPT 修出干净素材；Ming-Image Layer / Reveal-Layer 拆成可编辑 RGBA；Figma Dev Mode 或 OpenDesign 的 <code>DESIGN.md</code> 把颜色、字体、间距、组件变体变成机器可读规范；Agent 按规范生成代码，不再从零猜风格。</p>
+    </div>
+    <div class="panel" id="panel-b">
+      <svg viewBox="0 0 900 220" role="img" aria-label="规范代码驱动流程：规范契约到多端预览">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8b949e" stroke-width="1.5"/></marker></defs>
+        <g fill="#161b22" stroke="#39c5cf" stroke-width="1.2">
+          <rect x="30" y="50" width="180" height="60" rx="10"/><rect x="250" y="50" width="180" height="60" rx="10"/>
+          <rect x="470" y="50" width="180" height="60" rx="10"/><rect x="690" y="50" width="180" height="60" rx="10"/>
+        </g>
+        <g class="flow-title" text-anchor="middle"><text x="120" y="76">规范契约</text><text x="340" y="76">代码生成</text><text x="560" y="76">编译热更新</text><text x="780" y="76">预览与多端</text></g>
+        <g class="flow-sub" text-anchor="middle"><text x="120" y="96">DESIGN.md / 文档</text><text x="340" y="96">Agent / TSX</text><text x="560" y="96">nsh run / test</text><text x="780" y="96">Web / iOS / 桌面</text></g>
+        <g stroke="#8b949e" stroke-width="1.5" marker-end="url(#ar2)"><line x1="210" y1="80" x2="248" y2="80"/><line x1="430" y1="80" x2="468" y2="80"/><line x1="650" y1="80" x2="688" y2="80"/></g>
+        <line x1="459" y1="110" x2="459" y2="158" stroke="#8b949e" stroke-dasharray="4 4"/>
+        <rect x="360" y="158" width="198" height="44" rx="8" fill="rgba(210,153,34,.08)" stroke="#d29922" stroke-width="1.2"/>
+        <text class="flow-risk" x="459" y="177" text-anchor="middle">盲盒期</text>
+        <text class="flow-sub" x="459" y="193" text-anchor="middle">开发前不可见</text>
+      </svg>
+      <p><b>畅通方式：</b>NSH 用 <code>llms.txt</code>、由 Rust 源码生成的 <code>.nsh/types</code>、MCP 的 <code>docs</code> 与 <code>preview</code> 工具，把“盲盒期”压缩为对话内实时预览；支持桌面/手机/深色切换、报错回传、下载为 <code>nsh init</code> 项目。VCPToolBox 用 VChat 渲染器的“子块闭合即刷”和 Scriptorium 的“渲染态即编辑态”（编辑 3D 成品时 100ms 内原子回写源码）保证所见即所改。</p>
+    </div>
+    <div class="panel" id="panel-c">
+      <svg viewBox="0 0 900 220" role="img" aria-label="AI直接驱动流程：模糊Brief到预览迭代">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8b949e" stroke-width="1.5"/></marker></defs>
+        <g fill="#161b22" stroke="#bc8cff" stroke-width="1.2">
+          <rect x="30" y="50" width="180" height="60" rx="10"/><rect x="250" y="50" width="180" height="60" rx="10"/>
+          <rect x="470" y="50" width="180" height="60" rx="10"/><rect x="690" y="50" width="180" height="60" rx="10"/>
+        </g>
+        <g class="flow-title" text-anchor="middle"><text x="120" y="76">模糊 Brief</text><text x="340" y="76">AI 自由发挥</text><text x="560" y="76">生成代码</text><text x="780" y="76">预览迭代</text></g>
+        <g class="flow-sub" text-anchor="middle"><text x="120" y="96">玻璃拟态 / 拟物</text><text x="340" y="96">Agent 决策</text><text x="560" y="96">自由实现</text><text x="780" y="96">反馈修正</text></g>
+        <g stroke="#8b949e" stroke-width="1.5" marker-end="url(#ar3)"><line x1="210" y1="80" x2="248" y2="80"/><line x1="430" y1="80" x2="468" y2="80"/><line x1="650" y1="80" x2="688" y2="80"/></g>
+        <line x1="459" y1="110" x2="459" y2="158" stroke="#8b949e" stroke-dasharray="4 4"/>
+        <rect x="360" y="158" width="198" height="44" rx="8" fill="rgba(248,81,73,.08)" stroke="#f85149" stroke-width="1.2"/>
+        <text class="flow-risk" x="459" y="177" text-anchor="middle">漂移风险</text>
+        <text class="flow-sub" x="459" y="193" text-anchor="middle">风格 · 规范 · 结构</text>
+      </svg>
+      <p><b>纠偏方式：</b>把模糊 Brief 升级为“Brief + 设计系统 + 验收截图”。当前会话就属于范式 C：优势是零启动成本，劣势是每次重新掷骰子。适合 POC 和冷启动验证，不适合直接当长期产品底座。</p>
+    </div>
+  </div>
+</section>
+
+<section id="specialized">
+  <h2>03 专用 UI 模型矩阵 <span class="badge">前沿补充</span></h2>
+  <p>除了 Seedream 与 GPT 这类通用图生/多模态模型，已经出现专门针对 UI 设计稿生成、拆解和调试的模型与产品。</p>
+  <div class="model-grid">
+    <div class="model"><div class="kind">GENERATION + LAYER</div><h4>Ming-Image-0.1/0.2-Design</h4><p>蚂蚁 inclusionAI 开源，MIT。Design 生成文字密集 UI/海报/信息图；Layer 拆成 2–9 层 RGBA 并补全遮挡背景。AA UI/UX Design 开源榜第一，Elo 1082；版式胜率 67.4%。0.2 版本据公开报道支持 2D 角色拆 35 层。</p><p>门槛：BF16 单卡约 80GB 显存，模型包 50–65GB。</p></div>
+    <div class="model"><div class="kind">VISUAL CODING</div><h4>GLM-5V-Turbo</h4><p>智谱原生多模态 Coding 基座，CogViT 视觉编码器保留空间层级。截图→HTML/CSS/React；支持“当前截图 + 期望截图”对比调试。厂商公布 Design2Code 94.8；第三方 LLMBoard 0.95（2026-11）。200K 上下文。</p><p>注意：纯文本/后端代码并非其强项。</p></div>
+    <div class="model"><div class="kind">VISUAL CODING</div><h4>Kimi K2.5 / K2.6</h4><p>月之暗面开源模型，大量视觉-文本对训练。截图→Tailwind，自带 Visual Debugging 自检迭代，富动画表现好。SWE-bench Verified 76.8%。</p></div>
+    <div class="model"><div class="kind">DESIGN2CODE</div><h4>Qwen3-VL 235B A22B Thinking</h4><p>通用 VLM 但在 Design2Code 榜位列第二，LLMBoard 0.93；适合作为开源视觉转代码候选。</p></div>
+    <div class="model"><div class="kind">PRODUCT · DESIGN FIRST</div><h4>Google Stitch</h4><p>原 Galileo AI，Gemini 2.5 驱动。提示词/草图/图片→UI + HTML/CSS + Figma 导出；支持 DESIGN.md 开放设计系统格式、无限画布、设计 Agent、MCP/SDK。弱点是只生成静态帧，交互状态需自行补齐。</p></div>
+    <div class="model"><div class="kind">OPEN PIPELINE</div><h4>abi/screenshot-to-code</h4><p>开源截图转代码流水线。用 Gemini 抽取原图真实 logo/图片复用，而非重画；生成后用无头浏览器渲染自检，形成“生成→预览→对照→迭代”闭环。支持截图 / Figma / 录屏输入。</p></div>
+    <div class="model"><div class="kind">PRODUCTION CODE</div><h4>v0 / Lovable / Bolt / Builder.io</h4><p>v0 偏 React/Next.js 组件，Lovable/Bolt 偏全栈应用，Builder.io 能复用项目已有组件库与样式规则。Figma Make 适合留在 Figma 内做原型。</p></div>
+    <div class="model"><div class="kind">DEBUGGING SKILL</div><h4>vision-expert · Z.AI Vision MCP</h4><p>专门做 UI→React/React Native/Flutter/SwiftUI 代码映射，并提供 <code>diagnose_error_screenshot</code>：把终端或浏览器报错截图丢给它，定位根因并给补丁与回归测试。</p></div>
+  </div>
+
+  <h3>模型能力对照</h3>
+  <table>
+    <tr><th>模型 / 工具</th><th>生成设计稿</th><th>拆图层</th><th>截图转代码</th><th>视觉调试</th><th>关键限制</th></tr>
+    <tr><td>Ming-Image-Design</td><td>强</td><td>配对 Layer 强</td><td>需配套技能</td><td>弱</td><td>显存门槛高</td></tr>
+    <tr><td>GLM-5V-Turbo</td><td>中</td><td>弱</td><td>强</td><td>强（双图对比）</td><td>纯文本代码不是强项</td></tr>
+    <tr><td>Kimi K2.5 / K2.6</td><td>中</td><td>弱</td><td>强</td><td>强（自检）</td><td>生态仍在演进</td></tr>
+    <tr><td>Google Stitch</td><td>强</td><td>Figma 导出偏平</td><td>HTML/CSS</td><td>弱</td><td>交互状态缺失</td></tr>
+    <tr><td>screenshot-to-code</td><td>不生成</td><td>资产抽取</td><td>强（多模型路由）</td><td>强（无头浏览器）</td><td>依赖外部 API</td></tr>
+    <tr><td>v0 / Lovable / Builder.io</td><td>中</td><td>弱</td><td>强（生产代码）</td><td>中</td><td>风格可能平均化</td></tr>
+  </table>
+</section>
+
+<section id="sites">
+  <h2>04 两个站点的关键答案</h2>
+  <div class="split">
+    <article class="card" style="--accent:var(--teal)">
+      <h3>Native Shell（nsh.dev）</h3>
+      <p>全平台 Native UI 框架：一套 TSX/Rust 应用模型映射到 iOS、Android、macOS、Windows、Linux 与 Web，使用各平台自己的视图、文本系统与交互习惯。</p>
+      <ul>
+        <li><b>AI-Friendly：</b><code>llms.txt</code> / <code>llms-full.txt</code> 提供纯文本文档；<code>.nsh/types</code> 由 Rust 源码生成，代码由编译器检查。</li>
+        <li><b>MCP：</b><code>https://mcp.nsh.dev</code> 提供 <code>docs</code> 与 <code>preview</code> 工具，可在 ChatGPT 内桌面/手机/深色切换、报错回传、下载项目。</li>
+        <li><b>工具链：</b><code>nsh run</code> 热更新，<code>nsh test</code> 无界面测试，<code>nsh package</code> 打包。</li>
+        <li><b>运行时 UI：</b>签名 <code>.nshpkg</code> 模块在沙箱中运行，可由模型生成界面并下发。</li>
+      </ul>
+      <p style="font-size:13px;color:var(--muted)">定位：缩短“规范代码驱动”的盲盒期，并让 AI 生成代码有确定契约。</p>
+    </article>
+    <article class="card" style="--accent:var(--amber)">
+      <h3>VCPToolBox</h3>
+      <p>全栈 AI Agent 运行时，重点解决“渲染态、编辑态、源码态”的一致性与可追溯性。</p>
+      <ul>
+        <li><b>VChat Renderer V5：</b>增量词法 + 嵌套岛 + 双轨调度，最小子块闭合即刷，结构帧与动画帧解耦。</li>
+        <li><b>Scriptorium V3：</b>渲染态即编辑态，在 3D 书块表面逐键组字，100ms 内原子回写唯一源码。</li>
+        <li><b>V工程 Kerr：</b>ProjectForge + MoonAST，宣称 1:6.8 token 能效比，全库扫描 0.228s / 48MB RAM。</li>
+        <li><b>ToolRecord：</b>每次工具调用的 caller/callee/reviewer/日志/硬件/产出统一留痕。</li>
+      </ul>
+      <p style="font-size:13px;color:var(--muted)">定位：让人眼所见与源码真源同步，并让 Agent 编辑可追溯。</p>
+    </article>
+  </div>
+  <div class="note"><b>OpenDesign 需区分两个项目：</b>① openEuler 的 <b>OpenDesign Skills</b>：基于 Pixso 设计规范，23 组件 / 536 变体 / 187 图标，提供 <code>clean:svg</code> 与 <code>gen:icon</code> 转 Vue 组件；② nexu-io 的 <b>Open Design</b>：本地优先开源 AI 设计工作台，九段 <code>DESIGN.md</code>、71 套品牌设计系统、19 个 Skills，复用你已有的 Claude Code / Codex / Cursor Agent，并在沙箱 iframe 中实时预览。</div>
+
+  <h3>2026 关键演进时间线</h3>
+  <ul class="timeline">
+    <li><b>2026-04</b> 智谱发布 GLM-5V-Turbo，原生多模态 Coding，Design2Code 成为视觉转代码强基准。</li>
+    <li><b>2026-09</b> 蚂蚁开源 Ming-Image-0.1-Design 与 Layer，UI/UX Design 开放权重榜第一。</li>
+    <li><b>2026-09</b> VCP 确立 ProjectForge / Jev 双轨，Token 能效比 1:6.8。</li>
+    <li><b>2026-11</b> VCP RiverMemo V5 与 VChat Renderer V5 上线，强化流式渲染与记忆拓扑。</li>
+    <li><b>2026-12</b> Ming-Image-0.2-Design-Layer 据公开报道支持 2D 角色拆 35 层与画框定向提取。</li>
+  </ul>
+</section>
+
+<section id="roadmap">
+  <h2>05 针对本地 5 屏设计稿的落地路线</h2>
+  <p>样本包括 <code>01_桌面欢迎态.png</code>、<code>02_桌面旅游规划态.png</code>、<code>03_桌面数命科技专题态.png</code>、<code>04_桌面英文态.png</code>、<code>05_手机端.png</code>，以及对应的 5 份英文设计说明。</p>
+  <ol class="steps">
+    <li><b>素材修复：</b>用 Seedream/GPT 的多图参考与局部编辑，修复出统一的江景底图（天空、长江、黄鹤楼、大桥、游船），并生成江小豚挥手、戴安全帽拿地图、手机端悬浮等多姿态。</li>
+    <li><b>透明分层：</b>用 Ming-Image Layer / Reveal-Layer 把扁平 PNG 拆成背景、吉祥物、导航、玻璃卡片、文字等 RGBA 图层，补全被遮挡区域并回拼校验。</li>
+    <li><b>契约固化：</b>用 OpenDesign <code>DESIGN.md</code> 或 Figma Dev Mode 固化颜色 Token、字体阶梯、圆角、阴影、组件变体。中文文案一律用真实文本重打，不使用 AI 烘焙文字。</li>
+    <li><b>首轮还原：</b>把设计稿交给 GLM-5V-Turbo 或 Kimi K2.5 生成首轮 HTML/CSS/React，再用 abi/screenshot-to-code 的无头浏览器渲染自检作为对照。</li>
+    <li><b>视觉纠偏：</b>把“当前渲染截图 + 期望设计稿”成对输入视觉调试模型，循环修正间距、错位、色差、字号；以像素对比和人工验收双轨为准。</li>
+    <li><b>工程固化：</b>最后用 NSH 或 VCP 类工程链固化组件、状态、多端适配与交互逻辑；动效评审用 GIF/MP4，生产落 Lottie / Rive / CSS。</li>
+  </ol>
+  <div class="pipeline">
+    <span>图生素材</span><b>→</b><span>透明分层</span><b>→</b><span>DESIGN.md 契约</span><b>→</b><span>视觉转代码</span><b>→</b><span>截图差异闭环</span><b>→</b><span>工程固化</span><b>→</b><span>可交互成品</span>
+  </div>
+</section>
+
+<section id="recommendation">
+  <h2>06 选型建议</h2>
+  <table>
+    <tr><th>你的目标</th><th>推荐范式</th><th>核心工具</th></tr>
+    <tr><td>品牌视觉页、发布会、营销落地页</td><td>A 设计稿驱动</td><td>Seedream/GPT + Ming-Image Layer + Figma Dev Mode + 视觉转代码</td></tr>
+    <tr><td>多端产品、长期维护、跨页一致</td><td>B 规范代码驱动</td><td>OpenDesign DESIGN.md + NSH MCP + <code>nsh run/test</code> + VCP 可追溯编辑</td></tr>
+    <tr><td>冷启动 POC、快速验证想法</td><td>C AI 直接驱动</td><td>当前 Agent + 专用 UI 模型 + 截图验收闭环</td></tr>
+    <tr><td>高保真还原现有截图</td><td>A + B 混合</td><td>专用 UI 模型首轮还原 + 无头浏览器差异闭环 + 设计契约固化</td></tr>
+  </table>
+  <blockquote><b>最终建议：</b>对“多维万象”这类高审美、多形态、长期演进的项目，采用 <b>A + B 混合</b>：图生模型做视觉探索与素材，透明分层 + <code>DESIGN.md</code> 把审美固化成机器可读契约，再用 NSH/VCP 类工程链生成代码并即时预览。纯 C 只用于冷启动验证，不适合作为长期底座。</blockquote>
+</section>
+
+<footer>
+  <p>报告生成时间：2026-12-05 · 数据依据：nsh.dev 中文文档、VCPToolBox 官网、公开模型评测与社区资料、本地设计稿目录 <code>D:\SAIG-江小豚\设计稿\</code>。</p>
+  <p>说明：部分模型跑分为厂商或第三方榜单数据，已在文中标明；定性评分为分析示意，非实测。外部链接：<a href="https://nsh.dev/zh-CN/docs/">Native Shell 文档</a> · <a href="https://www.vcptoolbox.com/">VCPToolBox</a> · <a href="https://research.doubao.com/zh/seedream4_0">Seedream 4.0</a> · <a href="https://developers.openai.com/api/reference/resources/images/methods/edit/">OpenAI Images API</a></p>
+</footer>
+
+</div>
+</body>
+</html>

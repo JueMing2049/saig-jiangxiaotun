@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPUer·江小豚 智能体应用开发方案 · 前期讨论稿 v0.1</title>
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#10161d; --panel:#141c24; --panel2:#18222c;
+  --line:#26323d; --line2:#33414e;
+  --fg:#e7eef6; --fg2:#b6c4d2; --muted:#7f92a3;
+  --blue:#4ea8de; --cyan:#48c9c0; --gold:#d8a44a; --red:#e8615f; --green:#5fbf7f; --violet:#9b8cf0;
+  --r:14px; --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:
+    radial-gradient(900px 500px at 12% -8%, rgba(78,168,222,.10), transparent 60%),
+    radial-gradient(800px 460px at 88% 4%, rgba(72,201,192,.07), transparent 60%),
+    var(--bg);
+  color:var(--fg);
+  font:16px/1.78 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  letter-spacing:.01em;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+/* ---------- hero ---------- */
+.hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.22em;color:var(--cyan);text-transform:uppercase}
+.hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.24;margin:18px 0 14px;font-weight:750;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.lede{font-size:17.5px;color:var(--fg2);max-width:74ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.meta span{font:500 12px/1 var(--mono);color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:8px 11px;border-radius:999px}
+.meta span b{color:var(--fg2);font-weight:600}
+.thesis{margin-top:32px;border:1px solid var(--line2);border-left:3px solid var(--gold);background:linear-gradient(180deg,rgba(216,164,74,.08),rgba(216,164,74,.02));padding:22px 24px;border-radius:0 var(--r) var(--r) 0}
+.thesis h3{margin:0 0 8px;font-size:13px;font-family:var(--mono);letter-spacing:.16em;color:var(--gold);font-weight:600}
+.thesis p{margin:0;font-size:16.5px;color:var(--fg)}
+/* ---------- toc ---------- */
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px;padding:28px 0 0}
+.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--fg2);background:var(--panel);border:1px solid var(--line);padding:12px 14px;border-radius:11px;font-size:14px;transition:.18s}
+.toc a:hover{color:var(--fg);border-color:var(--line2);background:var(--panel2);transform:translateY(-1px)}
+.toc a i{font:600 11px/1 var(--mono);color:var(--cyan);font-style:normal}
+/* ---------- sections ---------- */
+.sec{padding-top:64px}
+.sec-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:8px}
+.sec-num{font:700 13px/1.5 var(--mono);color:var(--cyan);border:1px solid rgba(72,201,192,.35);background:rgba(72,201,192,.07);padding:6px 9px;border-radius:8px;flex:none;margin-top:4px}
+.sec h2{font-size:clamp(21px,2.6vw,27px);margin:0;font-weight:720;line-height:1.3}
+.sec h2 small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:6px;letter-spacing:.02em}
+.sec>.lede{margin:14px 0 26px;font-size:15.5px;color:var(--fg2)}
+h3.sub{font-size:16px;margin:34px 0 12px;padding-left:12px;border-left:2px solid var(--blue);font-weight:650}
+h4.sub2{font-size:14.5px;margin:22px 0 8px;color:var(--fg);font-weight:650;letter-spacing:.02em}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:5px 0;color:var(--fg2)}
+li b,li strong{color:var(--fg)}
+a{color:var(--blue)}
+code{font:13px/1.5 var(--mono);background:#0d141b;border:1px solid var(--line);border-radius:5px;padding:1.5px 5px;color:#a9d6f2;font-size:13px}
+.mono{font-family:var(--mono);font-size:13px}
+/* ---------- cards ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card h4{margin:0 0 8px;font-size:14.5px;font-weight:650}
+.card p{margin:0;font-size:14px;color:var(--fg2)}
+.card .n{font:700 11px/1 var(--mono);color:var(--cyan);letter-spacing:.14em;display:block;margin-bottom:9px}
+/* ---------- dialectic ---------- */
+.dia{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 0 18px;background:var(--panel)}
+.dia-h{display:flex;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(90deg,rgba(78,168,222,.10),transparent);border-bottom:1px solid var(--line)}
+.dia-h b{font-size:15px;font-weight:680}
+.dia-h span{font:700 11px/1 var(--mono);color:var(--blue);border:1px solid rgba(78,168,222,.4);padding:4px 7px;border-radius:6px}
+.dia-b{display:grid;grid-template-columns:1fr 1fr 1.15fr}
+.dia-b>div{padding:16px 20px;border-right:1px solid var(--line);font-size:14px;color:var(--fg2)}
+.dia-b>div:last-child{border-right:0;background:rgba(95,191,127,.045)}
+.dia-b h5{margin:0 0 7px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dia-b .t h5{color:var(--green)}
+.dia-b .a h5{color:var(--gold)}
+.dia-b .s h5{color:var(--green)}
+.dia-b p{margin:0 0 7px}
+.dia-b p:last-child{margin:0}
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:13.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl th{background:#0f161d;color:var(--fg2);text-align:left;font-weight:600;font-size:12px;letter-spacing:.05em;padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:bottom}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--fg2);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr:nth-child(even) td{background:rgba(255,255,255,.014)}
+.tbl td b,.tbl td strong{color:var(--fg);font-weight:640}
+.tbl td,.tbl th{overflow-wrap:anywhere;word-break:break-word}
+.tbl code{overflow-wrap:anywhere}
+.tbl .c{text-align:center;font-family:var(--mono);font-size:12px}
+.tbl-sm{font-size:12.5px}
+/* ---------- badges ---------- */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);padding:4px 7px;border-radius:5px;letter-spacing:.08em;white-space:nowrap;vertical-align:middle}
+.b-ok{color:var(--green);background:rgba(95,191,127,.12);border:1px solid rgba(95,191,127,.32)}
+.b-warn{color:var(--gold);background:rgba(216,164,74,.12);border:1px solid rgba(216,164,74,.32)}
+.b-no{color:var(--red);background:rgba(232,97,95,.12);border:1px solid rgba(232,97,95,.32)}
+.b-info{color:var(--blue);background:rgba(78,168,222,.12);border:1px solid rgba(78,168,222,.32)}
+.b-gap{color:var(--violet);background:rgba(155,140,240,.12);border:1px solid rgba(155,140,240,.32)}
+/* ---------- misc ---------- */
+.quote{border-left:2px solid var(--line2);padding:4px 0 4px 18px;color:var(--muted);font-size:14px;margin:16px 0}
+.note{border:1px dashed var(--line2);border-radius:11px;padding:14px 18px;font-size:13.5px;color:var(--fg2);background:rgba(255,255,255,.012);margin:16px 0}
+.note b{color:var(--gold)}
+.fig{margin:20px 0 24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 12px 8px;overflow:hidden}
+.fig figcaption{font-size:12.5px;color:var(--muted);padding:10px 8px 4px;line-height:1.6}
+.svg{display:block;width:100%;height:auto}
+.svg text{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+hr.d{border:0;border-top:1px solid var(--line);margin:40px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:13.5px;margin:12px 0}
+.kv dt{color:var(--muted);font-family:var(--mono);font-size:12px}
+.kv dd{margin:0;color:var(--fg2)}
+.dec{border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);padding:0;overflow:hidden;margin-bottom:12px}
+.dec-h{display:flex;gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);background:rgba(155,140,240,.05)}
+.dec-h b{font-size:14.5px}
+.dec-h i{font:700 11px/1 var(--mono);color:var(--violet);font-style:normal;border:1px solid rgba(155,140,240,.35);padding:4px 7px;border-radius:5px}
+.dec-b{padding:14px 18px;font-size:13.5px;color:var(--fg2)}
+.dec-b .opt{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:#0f161d}
+.dec-b .opt:last-child{margin-bottom:0}
+.dec-b .opt b{color:var(--fg)}
+.dec-b .opt span{color:var(--muted);font-size:12.5px}
+.foot{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.9}
+@media (max-width:860px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .dia-b{grid-template-columns:1fr}
+  .dia-b>div{border-right:0;border-bottom:1px solid var(--line)}
+  .dia-b>div:last-child{border-bottom:0}
+  .wrap{padding:0 16px 64px}
+  .hero{padding:44px 0 28px}
+  .tbl{font-size:12.5px}
+  .tbl th,.tbl td{padding:9px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">SPUer · 江小豚 / 前期讨论稿 / 非最终版</div>
+  <h1>一个城市接待员的<em>三副面孔</em><br>以及它为什么可能长成平台</h1>
+  <p class="lede">本稿对「三大板块 × 四子格」的原始设想做了一次结构审查：先证明它 100% 覆盖 SAIG 初赛四项硬指标，再指出其中 8 处会拖累体验或评审认知的冲突，并给出可执行的合题。技术侧以 NSH（TSX）为唯一实现、Web 为唯一发布面，附 12 天赛期路线与 5 道硬关卡。</p>
+  <div class="meta">
+    <span>版本 <b>v0.1 讨论稿</b></span>
+    <span>日期 <b>2026-12-05</b></span>
+    <span>距 12.17 预备日 <b>12 天</b></span>
+    <span>状态 <b>待抉择 · 7 问</b></span>
+    <span>缺口 <b>3 项已标注</b></span>
+  </div>
+  <div class="thesis">
+    <h3>一句话结论</h3>
+    <p>你要的不是「一个更漂亮的对标作品」，而是<strong>把城市接待员拆成三种视角</strong>：在地（Where）、在人（Who）、在事（What）。三域十二泊位是这件事的骨架，江小豚的右下角不能是装饰位，必须做成<strong>三态可泊靠的引航员</strong>；而真正能让它在同质化作品里被记住的那一格，是「超体SPU」里的<strong>认知坐标卡</strong>——它是把你自己那套 12 册研究变成产品的唯一切口。</p>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s1"><i>01</i>需求解构与赛题反推</a>
+  <a href="#s2"><i>02</i>辩证审查 · 八组合题</a>
+  <a href="#s3"><i>03</i>信息架构 · 三域十二泊位</a>
+  <a href="#s4"><i>04</i>体验设计 · 引航员与双主题</a>
+  <a href="#s5"><i>05</i>十二格内容规格</a>
+  <a href="#s6"><i>06</i>超体SPU · 认知坐标卡</a>
+  <a href="#s7"><i>07</i>技术方案 · NSH</a>
+  <a href="#s8"><i>08</i>知识层与可信契约</a>
+  <a href="#s9"><i>09</i>12 天路线与关卡</a>
+  <a href="#s10"><i>10</i>风险登记表</a>
+  <a href="#s11"><i>11</i>待你抉择的 7 问</a>
+  <a href="#s12"><i>12</i>附录 · 事实与来源锚点</a>
+</nav>
+
+<!-- ================= 01 ================= -->
+<section class="sec" id="s1">
+  <div class="sec-head"><div class="sec-num">01</div>
+    <h2>需求解构：先把「评分点」和「野心」放在同一张表上
+      <small>赛题只要四件事，但四件事的完成度决定能不能进前三；平台野心决定作品赛后有没有人接。</small></h2>
+  </div>
+  <p class="lede">赛题原文只有一句：「用任意形式创造一个武汉数命 SPU 城市 AI 接待员，TA 必须具备 1 介绍武汉、2 介绍数命 SPU 社区、3 武汉旅游规划、4 介绍数命 SPU 及 SAIG 比赛」。这一句话里有四个动词是硬指标，其余——板块、子格、坐标、外链——都是我们自己加上去的主张。主张必须先服从指标。</p>
+
+  <h3 class="sub">1.1 赛题四项 → 十二格覆盖表（冗余是有意的）</h3>
+  <table class="tbl">
+    <thead><tr><th style="width:22%">赛题硬指标</th><th style="width:30%">第一入口（评委 3 分钟内必命中）</th><th style="width:30%">第二入口（纵深，进复评后看）</th><th style="width:18%">覆盖判据</th></tr></thead>
+    <tbody>
+      <tr><td><b>① 介绍武汉</b></td><td>A1 武汉 · 概貌卡（地理／三镇／气候／文脉／交通）</td><td>A2 光谷 · A3 智民里（在地延伸）</td><td><span class="b b-ok">双重覆盖</span></td></tr>
+      <tr><td><b>② 介绍数命 SPU 社区</b></td><td>A3 智民里 SPU 社区（空间·服务·周边生活）</td><td>C4 SPU 社区机制（会员·订单·工坊·孵化）＋ B2 SPU 是什么</td><td><span class="b b-ok">三处呼应</span></td></tr>
+      <tr><td><b>③ 武汉旅游规划</b></td><td>A1 内嵌 Top10 经典线路（手册线路攻略 01–10）</td><td>行程生成器：按天数／季节／预算／兴趣配线，可「换一换」</td><td><span class="b b-ok">数据可溯</span></td></tr>
+      <tr><td><b>④ 介绍 SPU 与 SAIG 比赛</b></td><td>A4 SAIG（赛制／日程／奖金／报名／交通）</td><td>B1–B4 超体 SPU 四格（SPU 理念与进化坐标）</td><td><span class="b b-ok">双重覆盖</span></td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>设计意图：</b>四项指标全部「双入口」。第一个入口服务于评审的 3 分钟路径（首屏一次点击直达），第二个入口服务于复评与真实用户。这不是冗余，是<strong>把「评审判定」和「用户使用」两条动线分开设计</strong>——同质化作品最常见的失分点，就是只有一个入口，而且那个入口藏在第三层。</div>
+
+  <h3 class="sub">1.2 与对标案例的功能对齐清单（12 项，逐项不降级）</h3>
+  <p>对标作品（「江江 · 城市 AI 接待员」）已被验证的能力共 12 项。下表是逐项对照：左列必须有，右列是我们额外加的。<strong>凡左列缺一项，视为不及对标，不进开发排期。</strong></p>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:30%">对标已具备</th><th style="width:36%">我们的实现</th><th style="width:34%">增强点</th></tr></thead>
+    <tbody>
+      <tr><td>吉祥物人格 + 首屏自我介绍</td><td>江小豚 · 城市引航员人格，首屏卡片即自我介绍</td><td>人格分「接待／讲解／陪聊」三种语域，按板块切换</td></tr>
+      <tr><td>四功能入口卡片</td><td>三域十二泊位（四功能在 A1／A3／A4 一线命中）</td><td>入口由 4 变 12，但首屏仍只暴露 4 个最高频</td></tr>
+      <tr><td>本地知识库、离线可答</td><td>结构化 knowledge.json ＋ 规则生成器，无网络可完整走完四功能</td><td>每条事实带证据锚点，可展开到资料出处</td></tr>
+      <tr><td>「资料里没有就说没有」</td><td>写进 prompt 契约 ＋ 规则兜底的双保险</td><td>缺据时给「替代入口」而非一句抱歉</td></tr>
+      <tr><td>快捷问题 chips</td><td>按板块上下文的动态 chips（最多 4 个）</td><td>点 chip 前先由小豚「指路」，不是纯文本回复</td></tr>
+      <tr><td>多轮对话</td><td>对话带上下文对象（当前板块／城市／路线 ID）</td><td>「更多介绍／路线」按钮＝唤豚并自动带入上下文</td></tr>
+      <tr><td>可选 API Key 接大模型</td><td>BYOK 设置面板（BaseURL／Model／Key，仅存本机）</td><td>可关；关闭后全功能仍可用</td></tr>
+      <tr><td>语音朗读</td><td>Web Speech 朗读（可选，默认关）</td><td>为长辈模式预留语速档</td></tr>
+      <tr><td>报名截止提醒</td><td>SAIG 状态条：报名／截止／开赛倒计时</td><td>按角色（选手／观众／出单方）给不同提醒</td></tr>
+      <tr><td>知识来源公示</td><td>「资料室」面板：5 份资料 ＋ 官网 ＋ 12 册系列</td><td>标注版本与抓取日期</td></tr>
+      <tr><td>设置面板</td><td>设置：主题／语言／朗读／模型／清除本地记录</td><td>本地优先，一键清除</td></tr>
+      <tr><td>评分点自检提示</td><td>不做「给自己打分」的浮层，改为评审可用的「3 分钟路径」页</td><td>把自证从「贴标签」变成「可被验证」</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">1.3 生态级潜力：先把「可复制的最小单元」定义出来</h3>
+  <p>「平台级」不靠愿景描述证明，靠<strong>可复制的槽位</strong>证明。十二格如果只是十二段武汉内容，它是作品；如果每一格都是<strong>一个带 schema 的内容槽</strong>，它就是模板。本方案按后者设计，形成四类包：</p>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><span class="n">PACK 01</span><h4>City Pack · 城市包</h4><p>十二格的槽位定义 ＋ 证据锚点格式。换一座城＝换一份数据包，不动代码。赛题本就覆盖湖北、湖南、江西、河北、台湾五地需求，这是天然的扩张半径。</p></div>
+    <div class="card"><span class="n">PACK 02</span><h4>Persona Pack · 人格包</h4><p>人格语域、口癖、知识边界声明与拒绝话术。江小豚是可替换的「接待员皮肤」，与主办方既有的豚豚智能体形成分工而非竞争。</p></div>
+    <div class="card"><span class="n">PACK 03</span><h4>Event Pack · 赛事包</h4><p>状态机（报名／截止／入围／开赛／市场验证）＋ 日程 ＋ 展区 ＋ 交通住宿。任何以真实订单为核心的赛事都能复用，这是数命最可能重复的场景。</p></div>
+    <div class="card"><span class="n">PACK 04</span><h4>Coordinate Pack · 坐标包</h4><p>SPU 认知坐标卡的判定问句、映射规则与输出模板。它既是个人工具，也是可匿名聚合的社区分布图——这是唯一能长出网络效应的一格。</p></div>
+  </div>
+  <p style="margin-top:16px">四包之上是一层<strong>可信层（Evidence Layer）</strong>：所有事实带 id、来源、日期、语言。这层是「城市官方 AI 接待员」真正的基础设施——一座城市敢把接待员交给 AI，前提是每句话都能被追问到出处。这也是本方案与对标作品最本质的分野：对标做的是「会说话的导游」，我们做的是<strong>可以被审计的接待员</strong>。</p>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="sec" id="s2">
+  <div class="sec-head"><div class="sec-num">02</div>
+    <h2>辩证审查：八处会出事的地方
+      <small>你说「不一定合理」——确实有八处。逐条给命题、反命题、合题，合题即为本方案采纳的做法。</small></h2>
+  </div>
+  <p class="lede">以下八条不是「建议」，是审查结论。每条的反命题都指向一个具体的失败场景（评审看不懂、手机挡输入框、同一件事讲三遍、跳出回不来、十二天做不完）。若你不接受某条合题，请直接替换该条的结论，其余部分不受影响。</p>
+
+  <div class="dia">
+    <div class="dia-h"><span>D1</span><b>这是参赛作品，还是平台原型？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>赛题只要四功能，越聚焦越容易拿分。做平台会稀释演示密度，评委在三分钟里看不到重点。</p></div>
+      <div class="t"><h5>反命题</h5><p>四功能是<strong>及格线</strong>，不是区分线。108 位选手里至少一半会做出「四个卡片＋对话框」。真正被记住的，是那个「多出来的一层」——但多出来的那一层如果放在首屏，就会把及格线挤下去。</p></div>
+      <div class="s"><h5>合题：三层深度，逐层下潜</h5>
+        <p><b>第 0 层</b>首屏即赛场：四功能一键直达，3 分钟可完整验完，不做任何铺垫。</p>
+        <p><b>第 1 层</b>三域十二泊位：生态骨架，一次点击下潜。</p>
+        <p><b>第 2 层</b>认知坐标卡：差异化钩子，只给愿意深入的人。</p>
+        <p>判据：任何一层的入口不超过 1 次点击；任一层都可独立完成一次完整任务。</p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D2</span><b>三大板块是「三类内容」，还是「三种视角」？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>光聚武汉／超体SPU／数命科技，三大板块平行，各四格，整齐、好讲。</p></div>
+      <div class="t"><h5>反命题</h5><p>三者<strong>不同质</strong>：城市是公共信息、SPU 是个人成长、企业是品牌展示。平行摆放会带来两个后果——「数命科技」自动降格为填充项（它最容易变成四张产品卡）；十二格变成十二个平级入口，认知负荷超过游客的耐心。</p></div>
+      <div class="s"><h5>合题：三域＝接待员的三问答</h5>
+        <p><b>光聚武汉 · Where</b>「这是哪」——在地认知与服务指引。</p>
+        <p><b>超体SPU · Who</b>「我是谁、能长多大」——认知坐标与进化路径。</p>
+        <p><b>数命科技 · What</b>「这里是谁在做、怎么做事」——企业与产品。</p>
+        <p>命名从「板块」改为「域」，格位从「子板块」改为「泊位」。导航只暴露三个域，泊位在域内呈现。</p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D3</span><b>江小豚常驻右下角，是品牌锚点还是遮挡物？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>吉祥物常驻右下角，品牌记忆强，「随时可问」的可见性最高。这也是现有设计稿的做法。</p></div>
+      <div class="t"><h5>反命题</h5><p>现有手机稿已经出现问题：吉祥物压在对话面板与输入区之间，既挡内容又抢点击；桌面端与长文阅读冲突；在中老年用户眼里，一个不会动的卡通形象更接近「广告位」而不是「助手」。</p></div>
+      <div class="s"><h5>合题：三态引航员（泊靠／探头／全展）</h5>
+        <p>默认<b>泊靠</b>态 56px 圆钮；用户接近对话意图时升为<b>探头</b>态（气泡＋1 句主动话＋3 chip）；点击后<b>全展</b>为面板（桌面为浮层，移动为底部 sheet）。</p>
+        <p>三条硬规则：① 滚动时下沉避让，绝不覆盖输入区；② 桌面可拖拽吸附左下／右下；③ <code>⌘/Ctrl + K</code> 随时唤起，键盘完全可达。</p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D4</span><b>智民里 SPU 社区，该放进「光聚武汉」还是「数命科技」？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>赛题把「介绍数命 SPU 社区」列为独立功能，放企业板块更聚焦；而智民里是实地空间，属于城市导览。两处都放，最保险。</p></div>
+      <div class="t"><h5>反命题</h5><p>两处都放的结果，是 A2 光谷、A3 智民里、C4 社区机制<strong>三格在讲同一件事</strong>（两处场地合计近 8000㎡ 的 SPU 社区）。评审连看三格同义内容，会直接判定「内容注水」——这是比缺功能更致命的失分。</p></div>
+      <div class="s"><h5>合题：空间讲「怎么用」，机制讲「怎么运转」</h5>
+        <p><b>A3 智民里 · 空间</b>：6 栋文物建筑、3.7 公里街区、创居模式、共享工坊／展厅、机器人咖啡厅、周边过早与宵夜、地铁口与无障碍动线。回答「我到了这里，怎么走、怎么用」。</p>
+        <p><b>C4 SPU 社区 · 机制</b>：会员、订单即教材、AI 工坊、以订单养才、FDE 培养、OPC 孵化。回答「这套体系怎么转、我怎么加入」。</p>
+        <p><b>A2 光谷 · 差异化</b>：不再讲社区，讲产业与托管——智能体托管总部、光电子信息产业、空轨与科技研学。三格各守一事。</p>
+        <p>命名规范写进文案规范：<strong>空间一律带地名</strong>（智民里、创新天地），<strong>机制一律带限定词</strong>（会员、订单、工坊）。</p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D5</span><b>让大模型自由发挥，还是只答有据？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>接上大模型，对话自然、长尾覆盖好，体验立刻上一个档次。</p></div>
+      <div class="t"><h5>反命题</h5><p>「城市接待员」的职业属性要求可信。编造一个票价、一个赛程日期、一条不存在的地铁线，是评委最容易现场抓到的错，也是赛后市场验证期最难修复的信用损失。自由发挥的收益是「流畅」，代价是「不可信」。</p></div>
+      <div class="s"><h5>合题：证据优先三层，模型只做最后一公里</h5>
+        <p><b>L1 结构化知识</b>：带 id／来源／页码／日期，命中即引用。</p>
+        <p><b>L2 规则生成</b>：行程、路线、政策匹配、坐标判定——用确定性逻辑出结果，不交给模型。</p>
+        <p><b>L3 可选模型（BYOK）</b>：只能改写与串场，system prompt 硬约束「仅用检索片段；无据则答资料里没有，并给替代入口」。</p>
+        <p>每个事实旁挂<b>证据角标</b>，可展开到资料出处。这条既是产品护城河，也是评审可当场感知的差异。</p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D6</span><b>用 NSH 开发，技术上真的能在 12 天里交出去吗？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>NSH 一套代码跑桌面／移动／Web，原生质感，符合指定框架，长期复用价值最高。</p></div>
+      <div class="t"><h5>反命题</h5><p>五条硬约束：① <strong>本机未安装 nsh 与 cargo</strong>（已实测）；② Web 首屏 wasm 约 1.3 MB gzip，弱网与低端安卓有白屏风险；③ 无 DOM，SEO／嵌入受限，文本断行是 UAX #14 子集；④ <strong>不能编译微信小程序</strong>；⑤ 赛期只剩 12 天，工具链学习成本真实存在。</p></div>
+      <div class="s"><h5>合题：NSH(TSX) 唯一实现，Web 唯一发布面，小程序出圈</h5>
+        <p>用 TSX 模式（不引 Rust），只发 <code>--target web</code>；桌面／移动原生目标「白拿」，不投入打磨。首屏严格按 <code>import()</code> 分 chunk，四功能之外的十二格全部 lazy。</p>
+        <p><b>D0 硬关卡</b>：不写出第一行业务代码前，必须先跑通 <code>nsh package App.tsx --target web</code> 并部署到一个真实 URL。跑不通就当天切备用方案（纯静态 HTML＋同一份数据包），<strong>数据层与 prompt 契约为框架无关</strong>，切换不重写内容。</p>
+        <p>小程序明确排除在本次范围：赛后 1 天可用同一份 JSON 数据与纯函数逻辑复用（Taro／原生皆可）。决策依据是「12 天里只能赌一条发布面」。</p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D7</span><b>暗色专业感，还是江城日光？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>你长期偏好暗色（GitHub Dark 一类）的结构感与高级感，浅色水彩容易显得「儿童向」。</p></div>
+      <div class="t"><h5>反命题</h5><p>但这一格的用户是<strong>第一次来武汉的人、外地评委、带孩子的家长、以及手机屏幕在户外强光下的游客</strong>。江城日光水彩是主办方与城市的第一印象锚点；全暗色会把「接待员」变成「控制台」，在 3 分钟判断里丢掉「城市感」这一分。</p></div>
+      <div class="s"><h5>合题：双主题，同一套语义 token</h5>
+        <p><b>日光江城</b>（默认，对外／游客／白天）：浅色水彩底、玻璃卡、暖黄点缀。</p>
+        <p><b>夜江灯影</b>（专业／夜间／长读／评审深读）：暗色、灯带高光、江面反光。</p>
+        <p>切换只换语义色，布局与间距不动；默认跟随系统时段（18:00–06:00 转夜江），也可手动锁定。<strong>审美主张不牺牲场景判断，这是唯一两全的解。</strong></p></div>
+    </div>
+  </div>
+
+  <div class="dia">
+    <div class="dia-h"><span>D8</span><b>未来能力用外链「取巧」，算不算完成？</b></div>
+    <div class="dia-b">
+      <div class="a"><h5>命题</h5><p>超体SPU 的信息聚合、数命科技的更多能力，当前先跳官网外链，省时间且显得「已接通」。</p></div>
+      <div class="t"><h5>反命题</h5><p>裸跳转在评审语境里是<strong>未完成的信号</strong>：点出去回不来，接待员人设当场断裂；而「看起来接通」比「明确说没做」更危险——一旦评委点开发现是官网首页，信任直接扣分。</p></div>
+      <div class="s"><h5>合题：舷窗卡（Portal Card）</h5>
+        <p>任何外链必须是<strong>一张本地卡</strong>：≤80 字本地摘要＋3 个要点＋状态徽标（<span class="b b-ok">已接通</span>／<span class="b b-warn">规划中</span>）＋明确的「新窗口打开」按钮，返回后保持原状态与滚动位置。</p>
+        <p>未完成的能力用「未来位」样式显式标注，并写明接入条件。把「没做」翻译成「路线图」，在这一场比赛里是<strong>加分项</strong>——真实订单赛题最看重的就是「知道自己边界在哪」。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="sec" id="s3">
+  <div class="sec-head"><div class="sec-num">03</div>
+    <h2>信息架构：三域十二泊位
+      <small>把「三大板块」从分类表变成一张可读的空间图——三条水道汇入同一片江面，十二个泊位沿岸排开。</small></h2>
+  </div>
+  <p class="lede">「光聚武汉」这个名字本身就有双关：光谷的光、聚拢的聚。顺着这层意思，整个界面用<strong>三江口</strong>做隐喻：三条水道（三域）各自沿岸有四个泊位（子格），江小豚是引航员。隐喻不只是视觉修辞——它决定了导航规则：<strong>域可横渡，泊位只能沿岸移动</strong>，所以顶栏永远只有三项。</p>
+
+  <figure class="fig">
+    <svg class="svg" viewBox="0 0 700 402" role="img" aria-label="三域十二泊位结构图">
+      <defs>
+        <linearGradient id="riv" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1a6d8f" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#0d3b50" stop-opacity=".12"/>
+        </linearGradient>
+      </defs>
+      <!-- 江面 -->
+      <path d="M0 330 Q120 316 240 328 T470 324 T700 336 L700 396 L0 396 Z" fill="url(#riv)"/>
+      <path d="M0 336 Q120 322 240 334 T470 330 T700 342" fill="none" stroke="#48c9c0" stroke-opacity=".35" stroke-width="1.2"/>
+      <path d="M0 352 Q140 340 260 350 T480 346 T700 356" fill="none" stroke="#48c9c0" stroke-opacity=".16" stroke-width="1"/>
+      <!-- 域标签 -->
+      <g font-size="11" fill="#7f92a3" font-family="monospace">
+        <text x="14" y="42">WHERE</text><text x="14" y="150">WHO</text><text x="14" y="258">WHAT</text>
+      </g>
+      <g font-size="14.5" fill="#e7eef6" font-weight="600">
+        <text x="14" y="63">光聚武汉</text><text x="14" y="171">超体 SPU</text><text x="14" y="279">数命科技</text>
+      </g>
+      <g font-size="10.5" fill="#7f92a3">
+        <text x="14" y="80">在地认知 · 服务指引</text>
+        <text x="14" y="188">认知坐标 · 进化路径</text>
+        <text x="14" y="296">企业与产品</text>
+      </g>
+      <!-- 泊位 --><!-- row1 -->
+      <g>
+        <rect x="150" y="34" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="164" y="60" font-size="13.5" fill="#e7eef6" font-weight="600">武汉</text>
+        <text x="164" y="79" font-size="10.5" fill="#8ba0b2">概貌 · Top10 线路</text>
+        <text x="164" y="93" font-size="10" fill="#5fbf7f" font-family="monospace">赛题 ①③</text>
+
+        <rect x="288" y="34" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="302" y="60" font-size="13.5" fill="#e7eef6" font-weight="600">光谷</text>
+        <text x="302" y="79" font-size="10.5" fill="#8ba0b2">创新天地 · 托管总部</text>
+        <text x="302" y="93" font-size="10" fill="#7f92a3" font-family="monospace">产业 · 研学</text>
+
+        <rect x="426" y="34" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="440" y="60" font-size="13.5" fill="#e7eef6" font-weight="600">智民里</text>
+        <text x="440" y="79" font-size="10.5" fill="#8ba0b2">空间 · 服务 · 周边</text>
+        <text x="440" y="93" font-size="10" fill="#5fbf7f" font-family="monospace">赛题 ②</text>
+
+        <rect x="564" y="34" width="122" height="66" rx="10" fill="#141c24" stroke="#d8a44a"/>
+        <text x="578" y="60" font-size="13.5" fill="#e7eef6" font-weight="600">SAIG</text>
+        <text x="578" y="79" font-size="10.5" fill="#8ba0b2">赛制 · 日程 · 对接</text>
+        <text x="578" y="93" font-size="10" fill="#5fbf7f" font-family="monospace">赛题 ④</text>
+      </g>
+      <!-- row2 -->
+      <g>
+        <rect x="150" y="142" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="164" y="168" font-size="13.5" fill="#e7eef6" font-weight="600">BDS</text>
+        <text x="164" y="187" font-size="10.5" fill="#9b8cf0">需求发现 · 界定</text>
+        <text x="164" y="201" font-size="10" fill="#9b8cf0" font-family="monospace">定义待裁决</text>
+
+        <rect x="288" y="142" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="302" y="168" font-size="13.5" fill="#e7eef6" font-weight="600">SPU</text>
+        <text x="302" y="187" font-size="10.5" fill="#8ba0b2">U=P^S · 五能力</text>
+        <text x="302" y="201" font-size="10" fill="#5fbf7f" font-family="monospace">赛题 ④</text>
+
+        <rect x="426" y="142" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="440" y="168" font-size="13.5" fill="#e7eef6" font-weight="600">OPX</text>
+        <text x="440" y="187" font-size="10.5" fill="#8ba0b2">五级 · 政策 · 通路</text>
+        <text x="440" y="201" font-size="10" fill="#5fbf7f" font-family="monospace">OPE→OPG</text>
+
+        <rect x="564" y="142" width="122" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="578" y="168" font-size="13.5" fill="#e7eef6" font-weight="600">FDE</text>
+        <text x="578" y="187" font-size="10.5" fill="#8ba0b2">四条件 · 回路</text>
+        <text x="578" y="201" font-size="10" fill="#5fbf7f" font-family="monospace">交付线</text>
+      </g>
+      <!-- row3 -->
+      <g>
+        <rect x="150" y="250" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="164" y="276" font-size="13.5" fill="#e7eef6" font-weight="600">BIWEN</text>
+        <text x="164" y="295" font-size="10.5" fill="#8ba0b2">需求→任务→交付</text>
+        <text x="164" y="309" font-size="10" fill="#8ba0b2" font-family="monospace">拆解演示器</text>
+
+        <rect x="288" y="250" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="302" y="276" font-size="13.5" fill="#e7eef6" font-weight="600">Mark 印</text>
+        <text x="302" y="295" font-size="10.5" fill="#8ba0b2">碰一碰 · 记录</text>
+        <text x="302" y="309" font-size="10" fill="#8ba0b2" font-family="monospace">230 万张</text>
+
+        <rect x="426" y="250" width="128" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="440" y="276" font-size="13.5" fill="#e7eef6" font-weight="600">超脑引擎</text>
+        <text x="440" y="295" font-size="10.5" fill="#8ba0b2">多模型算力</text>
+        <text x="440" y="309" font-size="10" fill="#8ba0b2" font-family="monospace">能力矩阵</text>
+
+        <rect x="564" y="250" width="122" height="66" rx="10" fill="#141c24" stroke="#33414e"/>
+        <text x="578" y="276" font-size="13.5" fill="#e7eef6" font-weight="600">SPU 社区</text>
+        <text x="578" y="295" font-size="10.5" fill="#8ba0b2">机制 · 会员 · 订单</text>
+        <text x="578" y="309" font-size="10" fill="#5fbf7f" font-family="monospace">赛题 ②</text>
+      </g>
+      <!-- 引航员 -->
+      <g transform="translate(600,330)">
+        <circle cx="0" cy="0" r="17" fill="#4ea8de" fill-opacity=".18" stroke="#4ea8de"/>
+        <text x="0" y="4" font-size="11" text-anchor="middle" fill="#e7eef6">豚</text>
+        <text x="-30" y="34" font-size="10" fill="#48c9c0">引航员 · 常驻泊靠</text>
+      </g>
+      <text x="14" y="390" font-size="10" fill="#8ba0b2">↑ 顶栏只暴露三域；泊位在域内横向移动，减少一级认知负荷</text>
+    </svg>
+    <figcaption>图 1 · 三域十二泊位。金色描边为「首屏最高频」的四个泊位（正对赛题四项指标）；紫色为定义待裁决位；江面与引航员是全站共用层，不属于任何一域。</figcaption>
+  </figure>
+
+  <h3 class="sub">3.1 导航规则（三条，写进设计规范）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:20%">规则</th><th style="width:44%">做法</th><th style="width:36%">为什么</th></tr></thead>
+    <tbody>
+      <tr><td><b>域可横渡</b></td><td>顶栏三个入口（Where／Who／What），切换用横向位移＋水位涨落，不做整页跳转刷新</td><td>三域是视角切换，不是页面跳转；用户应保持「在同一片江面上换一个角度」的感觉</td></tr>
+      <tr><td><b>泊位沿岸</b></td><td>域内四泊位横向排列，可滑动／方向键移动；不允许嵌套第三级导航</td><td>十二格若变成三级以上结构，游客会在第二次点击后迷路</td></tr>
+      <tr><td><b>一屏一任务</b></td><td>每个泊位首屏只回答一个问题；辅助信息折叠在「再看一层」里</td><td>十二格塞满内容＝十二格都没被读完</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">3.2 URL 即分享（评审可直达）</h3>
+  <p>每一格拥有独立路径（<code>/wuhan</code>、<code>/wuhan/guanggu</code>、<code>/spu/coordinate</code>、<code>/tech/markyin</code>），通过 NSH 的 <code>UrlScheme</code> 写入浏览器历史。这样带来三个直接收益：① 评委可在提交材料里直接给出「四功能各自一条链接」；② 现场演示不必每次从首屏点进去；③ 浏览器后退键＝应用内后退，符合 Web 直觉。<strong>对比赛而言，「可直达的 URL」本身就是一种专业度信号。</strong></p>
+</section>
+
+<!-- ================= 04 ================= -->
+<section class="sec" id="s4">
+  <div class="sec-head"><div class="sec-num">04</div>
+    <h2>体验设计：引航员三态与五个原创交互
+      <small>吉祥物不是贴纸。它的位置、状态、何时说话，决定这个产品是「有个人在那儿」还是「有个图标在那儿」。</small></h2>
+  </div>
+  <p class="lede">你要求的「点击更多介绍／路线按钮则自动和江小豚交互」，是全案最关键的一处体验设计。常规做法是「点了按钮 → 打开对话 → 用户再打一遍问题」，这一步多余。本方案把它反过来：<strong>按钮不是开关，是召唤</strong>——点下去，小豚自己游过来，并且已经知道你在看什么。</p>
+
+  <figure class="fig">
+    <svg class="svg" viewBox="0 0 700 210" role="img" aria-label="江小豚三态示意">
+      <!-- state 1 -->
+      <g>
+        <rect x="8" y="16" width="212" height="146" rx="12" fill="#0f161d" stroke="#26323d"/>
+        <text x="22" y="38" font-size="10" fill="#48c9c0" font-family="monospace">STATE 01 · 泊靠</text>
+        <rect x="22" y="56" width="184" height="10" rx="3" fill="#26323d"/>
+        <rect x="22" y="74" width="140" height="10" rx="3" fill="#26323d"/>
+        <rect x="22" y="92" width="164" height="10" rx="3" fill="#26323d"/>
+        <circle cx="188" cy="132" r="20" fill="#4ea8de" fill-opacity=".2" stroke="#4ea8de"/>
+        <text x="188" y="137" font-size="12" text-anchor="middle" fill="#e7eef6">豚</text>
+        <text x="22" y="136" font-size="10.5" fill="#7f92a3">56px · 不遮挡</text>
+        <text x="22" y="150" font-size="10" fill="#5fbf7f">滚动时下沉避让</text>
+      </g>
+      <!-- state 2 -->
+      <g>
+        <rect x="242" y="16" width="212" height="146" rx="12" fill="#0f161d" stroke="#26323d"/>
+        <text x="256" y="38" font-size="10" fill="#48c9c0" font-family="monospace">STATE 02 · 探头</text>
+        <rect x="256" y="50" width="126" height="34" rx="9" fill="#18222c" stroke="#33414e"/>
+        <text x="266" y="71" font-size="10" fill="#e7eef6">想知道黄鹤楼怎么逛？</text>
+        <rect x="256" y="94" width="56" height="18" rx="9" fill="#141c24" stroke="#33414e"/>
+        <text x="266" y="107" font-size="9.5" fill="#8ba0b2">必吃</text>
+        <rect x="318" y="94" width="56" height="18" rx="9" fill="#141c24" stroke="#33414e"/>
+        <text x="328" y="107" font-size="9.5" fill="#8ba0b2">3天</text>
+        <circle cx="412" cy="126" r="22" fill="#4ea8de" fill-opacity=".28" stroke="#4ea8de"/>
+        <text x="412" y="131" font-size="12" text-anchor="middle" fill="#e7eef6">豚</text>
+        <text x="256" y="136" font-size="10" fill="#5fbf7f">主动一次，45s 冷却</text>
+      </g>
+      <!-- state 3 -->
+      <g>
+        <rect x="476" y="16" width="216" height="146" rx="12" fill="#0f161d" stroke="#4ea8de"/>
+        <text x="490" y="38" font-size="10" fill="#48c9c0" font-family="monospace">STATE 03 · 全展</text>
+        <rect x="490" y="48" width="188" height="62" rx="9" fill="#18222c" stroke="#33414e"/>
+        <text x="500" y="64" font-size="9.5" fill="#8ba0b2">小豚正在看你打开的：</text>
+        <text x="500" y="80" font-size="10" fill="#e7eef6">武汉 · Top10 第 01 条「江汉揽胜」</text>
+        <rect x="500" y="88" width="84" height="16" rx="8" fill="#4ea8de" fill-opacity=".16"/>
+        <text x="508" y="100" font-size="9" fill="#4ea8de" font-family="monospace">上下文已带入</text>
+        <rect x="490" y="118" width="188" height="24" rx="12" fill="#141c24" stroke="#33414e"/>
+        <text x="500" y="134" font-size="9.5" fill="#5a6c7c">问我任何问题…</text>
+        <rect x="644" y="120" width="30" height="20" rx="10" fill="#4ea8de"/>
+        <text x="659" y="134" font-size="9" text-anchor="middle" fill="#0b0f14">发</text>
+      </g>
+      <text x="8" y="186" font-size="10.5" fill="#7f92a3">桌面：浮层从按钮生长（grow-from-trigger）；移动：底部 sheet，30% / 70% 两档，可下滑收起</text>
+    </svg>
+    <figcaption>图 2 · 引航员三态。状态升级只由「意图强度」触发：停留 &lt;3s 保持泊靠；接近底部内容区或悬停 800ms 升探头；点击或 ⌘K 升全展。</figcaption>
+  </figure>
+
+  <h3 class="sub">4.1 五个原创交互（都与「你是接待员」这个身份强相关）</h3>
+  <div class="grid2">
+    <div class="card"><span class="n">INTERACTION 01</span><h4>指路，而不是搜索</h4><p>「更多介绍／路线」按钮触发<strong>唤豚动作</strong>：桌面端小豚从 dock 沿一条曲线游到卡片旁（240ms，spring），卡片轻微抬起 4px 表示「被接手」；移动端 sheet 上推，卡片保留在顶部可对照。对话首句由系统预置，非用户输入。这满足了你「点击即自动交互」的要求，同时把行业普遍的「跳转到聊天页」改成了<strong>原地交接</strong>。</p></div>
+    <div class="card"><span class="n">INTERACTION 02</span><h4>水位线</h4><p>首屏底部一条 2px 江面线，随板块切换涨落、随阅读深度缓慢推进。它承担三个功能：进度感、品牌隐喻、以及一次极低频但高记忆点的动效。<strong>成本极低，辨识度极高</strong>——评委复述作品时往往会先描述这个细节。</p></div>
+    <div class="card"><span class="n">INTERACTION 03</span><h4>证据角标</h4><p>每个数字、票价、赛程后挂一个小方块，点开是「来源卡」：资料名／页码／抓取日期／原文摘录。这是全案最不像「学生作品」的一处设计，也是<strong>唯一能证明「不编造」的方式</strong>。它把一个诚实声明变成了可点击的物证。</p></div>
+    <div class="card"><span class="n">INTERACTION 04</span><h4>换一换，不换原则</h4><p>行程生成器的「换一换」只在<strong>同季节、同预算档</strong>内轮换，且每次轮换必须保留一个「必去锚点」（如黄鹤楼）。用户获得新鲜感，但不会拿到一条不成立的路（比如冬天推樱花）。</p></div>
+    <div class="card"><span class="n">INTERACTION 05</span><h4>坐标卡（见 06 节）</h4><p>六个问句 → 一张可保存、可分享、可再答的卡。它是唯一让用户「带走东西」的功能，也是赛后市场验证期最可能被自发传播的资产。</p></div>
+    <div class="card"><span class="n">INTERACTION 06</span><h4>长辈模式（预留）</h4><p>字号 +2 档、对比度提高、朗读默认开、chips 减到 2 个、去掉一切 hover 依赖。为「带父母来武汉」这一真实场景留的开关，本版只做 token 与开关位，不铺全量适配。</p></div>
+  </div>
+
+  <h3 class="sub">4.2 双主题的语义 token 表（两套值，一套名）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:24%">语义 token</th><th style="width:28%">日光江城（默认对外）</th><th style="width:28%">夜江灯影（专业／夜间）</th><th style="width:20%">用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>surface-canvas</code></td><td>#EAF3FB 江雾蓝白</td><td>#0B0F14 夜江</td><td>页面底</td></tr>
+      <tr><td><code>surface-card</code></td><td>rgba(255,255,255,.72) 玻璃</td><td>#141C24</td><td>卡片／面板</td></tr>
+      <tr><td><code>text-primary</code></td><td>#0E2A3D</td><td>#E7EEF6</td><td>标题与正文</td></tr>
+      <tr><td><code>accent-pilot</code></td><td>#2E8BC8 江豚蓝</td><td>#4EA8DE</td><td>主操作／小豚</td></tr>
+      <tr><td><code>accent-river</code></td><td>#43B7AE 江水青</td><td>#48C9C0</td><td>次级强调／证据</td></tr>
+      <tr><td><code>accent-mark</code></td><td>#D08A2C 暖黄</td><td>#D8A44A</td><td>码头灯／提醒</td></tr>
+      <tr><td><code>state-ok / warn / danger</code></td><td colspan="2">语义级：绿 / 琥珀 / 朱，两套各自调整明度以满足对比度 ≥ 4.5:1</td><td>状态与标注</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>规范硬约束：</b>表现层禁止出现裸色值，一切颜色走 token；两套主题共用同一套 radius／spacing／type／motion 尺度，切换只换色。<b>不可换的东西不能叫主题</b>，能换的东西必须能被一键整体切换。</div>
+</section>
+
+<!-- ================= 05 ================= -->
+<section class="sec" id="s5">
+  <div class="sec-head"><div class="sec-num">05</div>
+    <h2>十二格内容规格
+      <small>每格五件事：任务、必含内容、交互、数据源、验收判据。没有验收判据的格子不进开发。</small></h2>
+  </div>
+  <p class="lede">下面三张表是全案的工作量骨架，也是「内容是否注水」的自检表。特别注意每格最后的<strong>验收判据</strong>——它是可被第三人复核的，不是自我感觉良好。数据源一栏的编号对应附录 A 的来源锚点。</p>
+
+  <h3 class="sub">A 域 · 光聚武汉（Where · 在地认知与服务指引）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:9%">泊位</th><th style="width:22%">任务</th><th style="width:33%">必含内容（首屏可见）</th><th style="width:18%">交互</th><th style="width:18%">数据源 / 验收判据</th></tr></thead>
+    <tbody>
+      <tr><td><b>A1 武汉</b></td><td>让第一次来的人 90 秒建立城市轮廓，并直接拿到一条能走的线</td><td>地理位置与三镇格局；166 个湖泊／水域占 26.1%；3 个 5A（黄鹤楼、东湖、木兰）＋21 个 4A；市树水杉／市花梅花；气候与最佳季节；交通枢纽（三站一场）；<b>Top10 经典线路</b>清单</td><td>概貌卡 → 线路清单 → 点「更多介绍／路线」唤豚（带入线路 ID）；「换一换」轮换</td><td>①P.001–002、③01–10；<br><b>10 条线路均可展开到分日安排、单点时长、票价、预约要点，且每条标注手册页码</b></td></tr>
+      <tr><td><b>A2 光谷</b></td><td>讲清「光谷不是一个商场，是一条产业带」，并给出可执行的半日/一日动线</td><td>创新天地定位（智能体托管总部）；光电子信息产业底色；空轨／科技馆／中国建筑科技馆；科技研学线路；到智民里的距离与交通</td><td>产业—地标双栏；「按兴趣配半日」；转发/导航</td><td>③线路 08、⑦⑨；<br><b>不重复讲 SPU 社区机制；每个地标有到达方式</b></td></tr>
+      <tr><td><b>A3 智民里</b></td><td>回答「我到了这条老街，怎么签到、怎么逛、去哪儿吃、有没有无障碍」</td><td>6 栋文物建筑与红砖灰石窗套形制；3.7 公里街区串 5 处百年地标；创居模式（无固定工位、共享工坊与展厅）；机器人咖啡厅；周边过早与宵夜；地铁江汉路站／大智路站</td><td>手绘街区图（可点热点）；「从地铁口走过来」三步指引；周边生活三标签</td><td>②⑤⑥⑧；<br><b>含一条无障碍动线与一处母婴/休息点；不含会员机制细节（归 C4）</b></td></tr>
+      <tr><td><b>A4 SAIG</b></td><td>让选手、观众、出单方在 60 秒内知道「我要做什么、什么时候、去哪儿」</td><td>三阶段（线上／线下 12.18–19 每天 10:00–18:00 共 16 小时／市场检验至 2027.03.31）；108 位选手、45 个非 AI 名额、3 赛区、18 人气榜直邀；奖池 US$100 万（50 现金＋50 算力额度）；评分 现场 40%／市场 60%；吃住与路费政策；Mark 印集章</td><td>角色选择器（选手／观众／出单／摆摊）→ 各自动线；倒计时条；FAQ 折叠</td><td>①④⑤⑧；<br><b>所有时间与金额均可点开来源；赛程冲突以官网最新公告为准并标注抓取日</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B 域 · 超体 SPU（Who · 认知坐标与进化路径）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:9%">泊位</th><th style="width:22%">任务</th><th style="width:33%">必含内容</th><th style="width:18%">交互</th><th style="width:18%">数据源 / 验收判据</th></tr></thead>
+    <tbody>
+      <tr><td><b>B1 BDS</b><br><span class="b b-gap">定义待裁决</span></td><td>（按「需求发现／商机界定」暂读）判断一单能不能接、怎么把模糊需求变成可验收的活</td><td>三段验收（技术交付／流程变化／业务指标）；定价三档（雇佣价／项目价／订阅价，只写区间与来源）；客户配合条款；不接的三种信号</td><td>「可接性三问」→ 输出 可接／需补条件／建议不接 ＋ 理由</td><td>⑩ 册 08 §02／§05；<br><b>三问的每一种结果都对应一条具体条款，不是笼统建议</b></td></tr>
+      <tr><td><b>B2 SPU</b></td><td>用一句话让人明白 SPU 是什么，并知道自己在五能力里缺哪一项</td><td>U = P^S 与 P&gt;1 的临界含义；五项能力（独立判断／调用 AI／组织任务／完成交付／承担责任）；六类画像与六种现金流</td><td>五能力自评（5 个勾选）→ 短板定位 ＋ 一条对应动作</td><td>⑩ 册 05、②③；<br><b>能区分「SPU 不是一人公司」这一常见误读</b></td></tr>
+      <tr><td><b>B3 OPX</b></td><td>回答「我现在算第几级、能申请什么」</td><td>五级刻度（OPE 一人经营体／OPT 一人团队／OPD 一人部门／OPC 一人公司／OPG 一人集团）与判级问句；法人分水岭；八类十二条政策（税收／算力／场地／人才／场景／揭榜／社保／金融）；四条孵化通路</td><td>级别判定（1 问即出结果）→ 政策匹配清单 ＋ 四通路可行性</td><td>⑩ 册 07；<br><b>必须标注「OPE 不失败、OPG 不高级」；未取得案例的两级明确写「无公开案例」</b></td></tr>
+      <tr><td><b>B4 FDE</b></td><td>判断一单交付算不算 FDE，以及为什么交付成本不降就只是更贵的外包</td><td>四条件（雇佣／现场／写码／担责）；三个反例（驻场外包／售前／内部自设岗）；市场金字塔（中小企业 20–60 万／政务 80–350 万／厂商自建）；能力 8 项与风险 8 项；FDE ⇄ FDR 五步回路</td><td>四问自评 → 判定 ＋ 「你会退化成什么」提示</td><td>⑩ 册 08；<br><b>回路第 4 步必须点明「第二单要同行业，不是要更大」</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">C 域 · 数命科技（What · 企业与产品）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:9%">泊位</th><th style="width:22%">任务</th><th style="width:33%">必含内容</th><th style="width:18%">交互</th><th style="width:18%">数据源 / 验收判据</th></tr></thead>
+    <tbody>
+      <tr><td><b>C1 BIWEN</b></td><td>让「需求如何变成任务」这件抽象事，变成一秒钟能看懂的现场演示</td><td>弼马温：模糊需求 → 具体任务清单 → 市场比价；太白金星：找供给 → 验收交付；已为 32 个主体完成 400 多次生产力组织与交付；AIWIN 注册企业 3111 家</td><td><b>拆解演示器</b>（规则版）：输入一句模糊需求 → 输出 4–6 条原子任务 ＋ 量级区间 ＋ 验收要点</td><td>②⑤⑨；<br><b>演示器离线可用，明确标注「演示逻辑，非线上引擎」</b></td></tr>
+      <tr><td><b>C2 Mark 印</b></td><td>用一个具体物件解释「数字生命」为什么不抽象</td><td>碰一碰唤起文物数字人；约 230 万张、约 90 万用户、95% 销往北美、单张 30 美元、覆盖 300 多家博物馆；长者用户的「记录」需求；「只记录，不评判」</td><td>卡片墙（56 件文物择要）；碰卡动画演示；「留下你的印记」试用</td><td>⑧⑨；<br><b>数字均可点开来源；不夸大不承诺未上线功能</b></td></tr>
+      <tr><td><b>C3 超脑引擎</b></td><td>讲清算力底座与「多模型合规调用」的边界</td><td>面向合法合规大模型的算力工厂；与 BIWEN 的分层关系（引擎在下、调度在上）；成本与营收的现实口径</td><td>能力矩阵图（模型类目 × 用途），不承诺具体价格</td><td>⑧⑨；<br><b>不写任何未经确认的模型清单与价格</b></td></tr>
+      <tr><td><b>C4 SPU 社区</b></td><td>讲清「社区怎么运转、我怎么加入」——机制而非空间</td><td>订单即教材；AI 工坊交付；以订单养才；FDE 培养；OPC 孵化；供需对接；会员从大赛冠军与特邀专家产生</td><td>四阶段路径图（了解 → 学会 → 接单 → 独立）→ 点击各阶段看条件</td><td>②③⑤；<br><b>与 A3 无重复段落；顶部有「这是机制，空间见智民里」转场</b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>为什么 B 域最难、也最值钱：</b>十二格里，C 域是「展示」（谁都做得出来），A 域是「导览」（对标作品已经做到 80 分），只有 B 域是<strong>别人做不出来</strong>的——因为它需要一套已经成型的理论（五级刻度、三角色、四条件）加上一次真正的产品化（判定问句 → 坐标卡）。这也正是「生态级潜力」的具体所在：坐标卡是可以被一千个人各生成一张的东西。</div>
+</section>
+
+<!-- ================= 06 ================= -->
+<section class="sec" id="s6">
+  <div class="sec-head"><div class="sec-num">06</div>
+    <h2>超体 SPU：把「认知坐标」做出来
+      <small>不是画一张四象限图，而是六问定级、三条缺口、三个动作、证据可追。</small></h2>
+  </div>
+  <p class="lede">你给这一域的任务是「辅助建立智能个体进化认知坐标」。这句话若不落到可操作物上，就只是一句口号。本节的解法是：<strong>把纵轴（组织半径五级）× 横轴（三类贡献角色）× 第三维（AI 原生度）合成一张卡</strong>，用六个问句判定，输出位置、缺口、动作与证据。它不是测评，是一面镜子——这条边界必须写进产品文案，否则它就变成了等级焦虑制造机。</p>
+
+  <figure class="fig">
+    <svg class="svg" viewBox="0 0 700 400" role="img" aria-label="SPU 认知坐标图">
+      <!-- 轴 -->
+      <line x1="86" y1="330" x2="650" y2="330" stroke="#33414e"/>
+      <line x1="86" y1="330" x2="86" y2="46" stroke="#33414e"/>
+      <!-- 纵轴五级 -->
+      <g font-size="11.5" fill="#b6c4d2">
+        <text x="74" y="326" text-anchor="end" fill="#7f92a3">OPE</text>
+        <text x="74" y="272" text-anchor="end" fill="#7f92a3">OPT</text>
+        <text x="74" y="218" text-anchor="end" fill="#7f92a3">OPD</text>
+        <text x="74" y="164" text-anchor="end" fill="#7f92a3">OPC</text>
+        <text x="74" y="110" text-anchor="end" fill="#7f92a3">OPG</text>
+      </g>
+      <g font-size="10.5" fill="#5a6c7c">
+        <text x="94" y="322">一人经营体 · 停下来就没收入</text>
+        <text x="94" y="268">一人团队 · 替一个小组交结果</text>
+        <text x="94" y="214">一人部门 · 背部门预算（无公开案例）</text>
+        <text x="94" y="160">一人公司 · 有法人主体可签约开票</text>
+        <text x="94" y="106">一人集团 · 离开两周业务照转（无公开案例）</text>
+      </g>
+      <!-- 分水岭 -->
+      <line x1="86" y1="192" x2="650" y2="192" stroke="#d8a44a" stroke-dasharray="6 5" stroke-opacity=".75"/>
+      <rect x="90" y="176" width="308" height="14" fill="#141c24"/>
+      <text x="94" y="187" font-size="10" fill="#d8a44a">法人分水岭 · 决定你能申请什么，不决定你能交付什么</text>
+      <!-- 横轴三角色 -->
+      <g font-size="11" fill="#8ba0b2" text-anchor="middle">
+        <text x="196" y="350">Builder 定义</text>
+        <text x="368" y="350">Developer 实现</text>
+        <text x="540" y="350">Seller 成交</text>
+      </g>
+      <text x="86" y="374" font-size="10" fill="#5a6c7c">横轴＝同一笔生意里的三种贡献（可兼具，但必须分开判）</text>
+      <!-- 六画像簇 -->
+      <g>
+        <circle cx="196" cy="300" r="20" fill="#4ea8de" fill-opacity=".18" stroke="#4ea8de"/><text x="196" y="304" text-anchor="middle" font-size="9.5" fill="#cfe6f7">P1</text>
+        <circle cx="368" cy="286" r="17" fill="#48c9c0" fill-opacity=".16" stroke="#48c9c0"/><text x="368" y="290" text-anchor="middle" font-size="9.5" fill="#cfe6f7">P2</text>
+        <circle cx="300" cy="248" r="15" fill="#9b8cf0" fill-opacity=".16" stroke="#9b8cf0"/><text x="300" y="252" text-anchor="middle" font-size="9.5" fill="#ded8ff">P4</text>
+        <circle cx="228" cy="232" r="15" fill="#9b8cf0" fill-opacity=".16" stroke="#9b8cf0"/><text x="228" y="236" text-anchor="middle" font-size="9.5" fill="#ded8ff">P5</text>
+        <circle cx="540" cy="272" r="16" fill="#d8a44a" fill-opacity=".16" stroke="#d8a44a"/><text x="540" y="276" text-anchor="middle" font-size="9.5" fill="#f0dcae">P3</text>
+        <circle cx="424" cy="164" r="22" fill="#5fbf7f" fill-opacity=".16" stroke="#5fbf7f"/><text x="424" y="168" text-anchor="middle" font-size="9.5" fill="#c8ecd2">P6</text>
+      </g>
+      <!-- 你的位置 -->
+      <g>
+        <circle cx="548" cy="164" r="28" fill="none" stroke="#5fbf7f" stroke-opacity=".55" stroke-dasharray="3 4"/>
+        <text x="548" y="126" text-anchor="middle" font-size="10" fill="#5fbf7f">示例：你在这里</text>
+        <line x1="548" y1="132" x2="548" y2="142" stroke="#5fbf7f" stroke-opacity=".5"/>
+        <text x="548" y="208" text-anchor="middle" font-size="9.5" fill="#7f92a3">OPC · 双贡献 · AI 原生 2/3</text>
+      </g>
+      <!-- 图例 -->
+      <g font-size="10" fill="#7f92a3">
+        <rect x="560" y="46" width="90" height="52" rx="6" fill="#0f161d" stroke="#26323d"/>
+        <text x="570" y="62">纵：责任半径</text>
+        <text x="570" y="76">横：贡献角色</text>
+        <text x="570" y="90">圈：AI 原生度</text>
+      </g>
+    </svg>
+    <figcaption>图 3 · 认知坐标。纵轴刻度来自 07 册 OPX 五级，横轴来自 05 册三类角色，圆形大小表示 AI 原生度 0–3 分（链路／重写／担责）。虚线为法人分水岭——它决定「你能申请什么」，不决定「你能交付什么」。图内 P1–P6 为六类画像的典型位置簇，虚线圆为一次示例卡输出。</figcaption>
+  </figure>
+
+  <h3 class="sub">6.1 六问判定（全部单选，30 秒可答完）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:6%">#</th><th style="width:32%">问句</th><th style="width:40%">映射规则</th><th style="width:22%">决定</th></tr></thead>
+    <tbody>
+      <tr><td class="c">Q1</td><td>最近三个月，你的收入主要来自哪一类？</td><td>订阅买断→P1／薪资项目款→P2／会员课程→P3／单一雇主月薪→P4／多客户项目款→P5／合同款→P6</td><td>画像初判（横轴锚点）</td></tr>
+      <tr><td class="c">Q2</td><td>有没有一个「做什么、不做什么」的取舍是你定的，并且被别人采纳了？</td><td>是 → 具备 Builder 贡献；否 → 不计</td><td>横向贡献 ①</td></tr>
+      <tr><td class="c">Q3</td><td>有没有一个成果是别人真在用、且由你维护？</td><td>是 → 具备 Developer 贡献；否 → 不计</td><td>横向贡献 ②</td></tr>
+      <tr><td class="c">Q4</td><td>有没有一笔钱是客户付给你、并且交付由你负责？</td><td>是 → 具备 Seller 贡献；否 → 不计</td><td>横向贡献 ③</td></tr>
+      <tr><td class="c">Q5</td><td>停下来（两周）就没有收入吗？／你有一个必须负责的预算吗？／合同上盖章的是公司还是你？／你离开两周业务会停吗？</td><td><b>按序问，第一个「是」即停</b>：是停就无收入→OPE；能替小组交结果→OPT；有部门预算→OPD；有法人主体→OPC；离开照转→OPG</td><td>纵轴级别</td></tr>
+      <tr><td class="c">Q6</td><td>关掉 AI，你今天的主要交付物还能同质同交期产出吗？AI 改了工序还是贴在原工序上？出错时有具体的人验收并担责吗？</td><td>三问各 0/1 分：链路／重写／担责。3 分＝高，2 分＝中，≤1 分＝低</td><td>第三维 AI 原生度</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">6.2 输出样例：一张坐标卡长什么样</h3>
+  <div class="card" style="border-color:#33414e">
+    <span class="n">COORDINATE CARD · 示例（非真实用户）</span>
+    <h4 style="margin-bottom:12px">OPC · Seller / Builder · AI-Native 2/3</h4>
+    <dl class="kv">
+      <dt>位置</dt><dd>第 4 级「一人公司」：有法人主体、可签约开票；跨在法人分水岭之上，但交付仍高度依赖本人。</dd>
+      <dt>卡点 ①</dt><dd>分发是瓶颈，不是开发能力。<span class="b b-warn">识别信号</span> 你能做出东西，但没有人来看。</dd>
+      <dt>卡点 ②</dt><dd>收入过半来自一个客户。<span class="b b-warn">识别信号</span> 该客户换采购负责人时你会心慌。</dd>
+      <dt>卡点 ③</dt><dd>每单从零做，第 N 单工时不降。<span class="b b-warn">识别信号</span> 你无法说出上一单沉淀了什么组件。</dd>
+      <dt>动作 ①</dt><dd>把第二单限定在<strong>同一行业</strong>（不是更大），验证复用——这是 FDE⇄FDR 回路第 4 步唯一不塌的方式。</dd>
+      <dt>动作 ②</dt><dd>按结果分段收款，改掉按件验收条款（三段式：技术交付／流程变化／业务指标）。</dd>
+      <dt>动作 ③</dt><dd>查一遍能申请的政策：你有法人主体，八类工具里算力券与场地补贴对你开放；揭榜挂帅类明确排除个人，不必浪费时间。</dd>
+      <dt>证据</dt><dd>07 册 §02／§03／§05；08 册 §02／§05／§06。<span class="b b-info">可点开原文摘录</span></dd>
+    </dl>
+  </div>
+
+  <h3 class="sub">6.3 三条伦理边界（写死，不可在实现时妥协）</h3>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><span class="n">BOUND 01</span><h4>不做排名</h4><p>只显示「半径」不显示「等级分数」，不与他人比较，不出排行榜。OPG 不比 OPC 高级，OPE 不是失败。</p></div>
+    <div class="card"><span class="n">BOUND 02</span><h4>不评判</h4><p>沿用 Mark 印 那句「只记录，不评判」。缺口用「识别信号」表述，不用「你不合格」。</p></div>
+    <div class="card"><span class="n">BOUND 03</span><h4>不上传</h4><p>答案只存本机（localStorage），默认不出设备。要参与社区分布图必须显式授权，且只上传聚合后的级别分布。</p></div>
+  </div>
+  <p style="margin-top:16px">这三条不只是伦理姿态，也是产品策略。BOUND 03 让「坐标卡」在赛后市场验证期能被真实用户接受；BOUND 01/02 让它不会被当成又一个「能力测评」——<strong>一旦变成测评，它就失去了「认知坐标」的公共品属性</strong>，而公共品属性正是生态级产品的入场券。</p>
+</section>
+
+<!-- ================= 07 ================= -->
+<section class="sec" id="s7">
+  <div class="sec-head"><div class="sec-num">07</div>
+    <h2>技术方案：NSH（TSX 模式）
+      <small>一套代码，Web 为唯一发布面；桌面与移动目标白拿；不引 Rust，除非离线检索成为硬需求。</small></h2>
+  </div>
+  <p class="lede">选型理由与反理由已在 D6 交代。这一节只写落地细节：模式、目录、层级、状态、路由、体积、部署命令。所有 API 以项目内 <code>.nsh/types</code> 与对应元素文档为准，不凭记忆写。</p>
+
+  <h3 class="sub">7.1 模式与工具链</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:22%">项</th><th style="width:42%">选择</th><th style="width:36%">理由</th></tr></thead>
+    <tbody>
+      <tr><td>模式</td><td><b>Mode 1 · TSX</b>（<code>nsh init spuer-jiangxiaotun --template ts</code>）</td><td>内容型应用、无重计算；热更新快，12 天赛期内迭代成本最低</td></tr>
+      <tr><td>发布目标</td><td><b>web</b> 唯一；windows／macos 仅用于本地演示</td><td>评委与市场验证都只需要一个 URL</td></tr>
+      <tr><td>Rust 扩展</td><td>暂不引入；保留 <code>ext/</code> 位置</td><td>唯一可能的触发点是「离线全文检索／向量检索」性能不足，届时转 mixed 模式</td></tr>
+      <tr><td>环境前置</td><td><code>nsh</code> CLI、<code>rustup target add wasm32-unknown-unknown</code>、<code>clang</code>、<code>llvm-ar</code></td><td><b>本机目前均缺失（已实测）</b>，属 D0 阻塞项</td></tr>
+    </tbody>
+  </table>
+
+  <h4 class="sub2">目录与层级（严格对齐 NSH 的分层要求）</h4>
+  <pre class="mono" style="background:#0d141b;border:1px solid var(--line);border-radius:11px;padding:16px;overflow:auto;color:#a9c8dd;font-size:12.5px;line-height:1.85">spuer-jiangxiaotun/
+├─ nsh.json                  # name / id / web.base / capabilities
+├─ App.tsx                    # mount + 根布局（唯一 surface）
+├─ src/
+│  ├─ theme/
+│  │   ├─ tokens.ts           # 语义 token：色/径/距/字/动效时长（双主题两套值一套名）
+│  │   └─ index.ts            # theme() 读取 + 主题切换（日光江城 / 夜江灯影）
+│  ├─ ui/                     # 应用自有样式层，只包 nsh/base，不自己画控件
+│  │   ├─ Surface.tsx  Card.tsx  Pill.tsx  Dock.tsx  Sheet.tsx
+│  │   ├─ Button.tsx   Field.tsx  Tabs.tsx  Timeline.tsx  Stat.tsx
+│  │   └─ EvidenceTag.tsx PortalCard.tsx  Empty.tsx  Loading.tsx
+│  ├─ store/
+│  │   ├─ session.ts          # 当前域/泊位/语言/主题（私有 signal）
+│  │   ├─ dock.ts             # 引航员三态 + 冷却 + 上下文对象
+│  │   ├─ chat.ts             # 消息列表（List 虚拟化）+ 证据引用
+│  │   └─ card.ts             # 坐标卡草稿（六问答案，仅本机）
+│  ├─ data/                   # 框架无关：JSON + 纯函数，可直接给小程序复用
+│  │   ├─ knowledge/*.json    # 事实条目（id/source/page/lang/text）
+│  │   ├─ routes.json         # Top10 线路（分日/时长/票价/预约/页码）
+│  │   ├─ policy.json         # 八类十二条政策四件套
+│  │   ├─ levels.json         # OPX 五级判定问句与映射
+│  │   └─ answer/             # 规则生成器：行程/routematch/坐标判定/BDS三问
+│  └─ features/
+│      ├─ wuhan/  (A1 Wuhan, A2 Guanggu, A3 Zhiminli, A4 SAIG)
+│      ├─ spu/    (B1 BDS, B2 SPU, B3 OPX, B4 FDE, CoordinateCard)
+│      ├─ tech/   (C1 BIWEN, C2 Mark印, C3 Engine, C4 Community)
+│      └─ shell/  (TopBar, Waterline, Dock, ChatPanel, Settings, StudyRoom)</pre>
+  <div class="note"><b>分层纪律：</b>features 只 import <code>src/ui</code>，绝不直接用 <code>nsh/base</code> 的控件、也不在页面里写颜色或圆角。缺一个样式 → 先在 <code>src/ui</code> 加变体，再回到页面用。<b>任何一处为了赶时间破例，12 天后就会在十二格里长出十二种按钮。</b></div>
+
+  <h3 class="sub">7.2 状态所有权与「只跑一次」纪律</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:26%">状态</th><th style="width:22%">所有者</th><th style="width:52%">说明</th></tr></thead>
+    <tbody>
+      <tr><td>当前域／泊位／语言／主题</td><td><code>store/session</code></td><td>全局单例，私有 signal，外部只读订阅</td></tr>
+      <tr><td>引航员三态与上下文对象</td><td><code>store/dock</code></td><td>三态是派生值（意图强度 → 态），不手写赋值；冷却时间戳存在 store 内，不存组件</td></tr>
+      <tr><td>对话消息</td><td><code>store/chat</code></td><td>列表用 <code>List</code> 虚拟化；单条消息不持有 signal，避免复用单元格串味</td></tr>
+      <tr><td>坐标卡六问答案</td><td><code>store/card</code></td><td>仅本机持久化；清空按钮只清这一份</td></tr>
+      <tr><td>行程筛选（天数/季节/预算/兴趣）</td><td>页面本地 signal</td><td>离开页面即丢弃，符合「草稿属于页面」</td></tr>
+      <tr><td>设置（模型 Key 等）</td><td><code>store/session</code> → 本机存储</td><td>Key 永不上传，不写日志</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">7.3 体积与首屏预算（这是 web 目标最容易翻车的地方）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:34%">项</th><th style="width:30%">预算</th><th style="width:36%">手段</th></tr></thead>
+    <tbody>
+      <tr><td>首屏下载</td><td>≤ 1.5 MB gzip</td><td>首屏只 import 首页 + Dock + ChatPanel；十二格全部 <code>lazy()</code></td></tr>
+      <tr><td>wasm（TSX 运行时）</td><td>约 3.96 MB / gzip 1.32 MB（官方参考值）</td><td>不可再压；靠「首屏只引必要组件」控制，其余组件后台下载</td></tr>
+      <tr><td>路线数据</td><td>单文件 ≤ 120 KB</td><td>Top10 拆 10 个 chunk，进入 A1 才加载；正文与证据分文件</td></tr>
+      <tr><td>图片</td><td>全部 WebP/AVIF，首屏 ≤ 300 KB</td><td>智民里／黄鹤楼等实景压到 1200px 宽；装饰用 CSS/SVG 不用位图</td></tr>
+      <tr><td>首屏可交互</td><td>≤ 3s（4G，中端安卓）</td><td>加载指示器用 index.html 内联骨架；禁用一切阻塞字体</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">7.4 构建、部署与现场兜底</h3>
+  <pre class="mono" style="background:#0d141b;border:1px solid var(--line);border-radius:11px;padding:16px;overflow:auto;color:#a9c8dd;font-size:12.5px;line-height:1.9"># 本地开发（热更新）
+nsh run App.tsx --target web        # 打印 http://127.0.0.1:8790/
+
+# 类型与构建
+nsh check                          # 唯一类型检查
+nsh build                          # 捕获 check 看不到的问题（如 View 里的文本）
+
+# 产出静态站（可发布到任意静态托管 / CDN）
+nsh package App.tsx --target web   # → .nsh/out/&lt;Name&gt;/
+
+# 测试（headless）
+nsh test</pre>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:26%">部署要点</th><th style="width:74%">具体要求</th></tr></thead>
+    <tbody>
+      <tr><td>静态托管</td><td>Cloudflare Pages / Netlify / OSS+CDN 任选；输出目录整体上传，默认相对路径可部署在子路径</td></tr>
+      <tr><td>MIME</td><td><code>.wasm</code> 必须以 <code>application/wasm</code> 返回（流式编译），否则首屏明显变慢或失败</td></tr>
+      <tr><td>缓存头</td><td><code>index.html</code> / <code>manifest.webmanifest</code> → <code>no-cache</code>；其余 → <code>public, max-age=31536000, immutable</code></td></tr>
+      <tr><td>SPA 重写</td><td>无扩展名且 <code>Accept: text/html</code> 的 GET 重写到 <code>index.html</code>（Netlify <code>_redirects</code>；GitHub Pages 复制 404.html）</td></tr>
+      <tr><td>CSP</td><td><code>default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; base-uri 'none'</code></td></tr>
+      <tr><td>浏览器下限</td><td>Safari 16.4+ / Chrome 97+ / Firefox 108+；<b>旧内核白屏无降级</b>，需在 A3/A4 落地页写「请用最新版浏览器」</td></tr>
+      <tr><td><b>现场兜底</b></td><td>D12 产出「离线包」：同一份 <code>.nsh/out</code> ＋ 本地静态服务器脚本 ＋ U 盘备份；演示前 30 分钟本地起服，不依赖场馆网络</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>能力边界须知：</b>Web 上 <code>screenReaderEnabled()</code> 恒为 <code>false</code>、<code>platform.version</code> 为 <code>"0.0"</code>；<b>键盘可达与可见焦点必须自己保证</b>，不能指望读屏兜底。文本断行是 UAX #14 子集（无连字符、无双向重排），中英混排需在 UI 层做宽度约束。</div>
+</section>
+
+<!-- ================= 08 ================= -->
+<section class="sec" id="s8">
+  <div class="sec-head"><div class="sec-num">08</div>
+    <h2>知识层与可信契约
+      <small>「资料里没有就说没有」不能是一句 prompt，必须是数据结构 + 兜底路径 + 可视化物证。</small></h2>
+  </div>
+  <p class="lede">对标作品把这句话写在欢迎语里。我们把它变成三层机制：<strong>数据结构承载它、规则引擎执行它、证据角标证明它</strong>。这样即使模型幻觉，产品也不会说谎——因为模型在这套系统里说不上「事实」的位置。</p>
+
+  <h3 class="sub">8.1 知识条目格式（一切事实的最小单位）</h3>
+  <pre class="mono" style="background:#0d141b;border:1px solid var(--line);border-radius:11px;padding:16px;overflow:auto;color:#a9c8dd;font-size:12.5px;line-height:1.85">{
+  "id": "wuhan.lake.count",
+  "claim": "武汉有湖泊 166 个，其中城区内 43 个",
+  "value": { "total": 166, "urban": 43 },
+  "source": { "doc": "武汉概览", "section": "自然资源", "page": null, "fetched": "2026-12-05" },
+  "tags": ["geo", "nature"],
+  "lang": { "zh": "...", "en": "..." },
+  "confidence": "official",
+  "allowed_in": ["A1", "chat"],
+  "verify": { "by": "third_party", "rule": "数字必须与 source 原文一致" }
+}</pre>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:18%">字段</th><th style="width:40%">作用</th><th style="width:42%">不满足时的处理</th></tr></thead>
+    <tbody>
+      <tr><td><code>source</code></td><td>证据角标的来源卡内容；缺失即不可发布</td><td>无 source 的事实<strong>一律不得进入 knowledge</strong>，宁缺勿编</td></tr>
+      <tr><td><code>confidence</code></td><td>official（官方资料）／media（媒体报道）／inference（推断）</td><td>media 级在 UI 上加「媒体报道」小标；inference 必须显式写「推断」</td></tr>
+      <tr><td><code>fetched</code></td><td>时间锚点，赛程类必须显示</td><td>赛程／票价类超过 7 天未复核 → UI 加「以官方最新公告为准」</td></tr>
+      <tr><td><code>allowed_in</code></td><td>限定该条只在哪一泊位／对话里出现</td><td>防止「Mark 印销量」出现在武汉概貌里这种串场</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">8.2 回答生成的四条铁律（system prompt 与规则引擎共用）</h3>
+  <ol>
+    <li><b>只答有据。</b>检索命中即引用并给证据角标；未命中则答「这五份资料里没有写」，<b>紧接着给替代入口</b>（对应泊位／官网／官方公众号）。</li>
+    <li><b>不推算未给的值。</b>票价、时长、距离、奖金、截止日期一律取原值；原值缺失就写缺失。</li>
+    <li><b>不替主办方承诺。</b>涉及报名资格、报销、签证、IP 归属，只复述公开表述并标注来源与日期。</li>
+    <li><b>区分「资料说」与「我建议」。</b>建议类内容必须以「按你的情况，我建议……」开头，与事实段视觉分隔。</li>
+  </ol>
+  <div class="note"><b>为什么值得为此多花两天：</b>赛后有 3 个月市场验证期，占总分 60%。<b>真实用户不会因为你少答一条而扣分，但会因为你说错一条而不再来。</b>证据角标是这三个月里唯一能持续产生信任复利的东西。</div>
+</section>
+
+<!-- ================= 09 ================= -->
+<section class="sec" id="s9">
+  <div class="sec-head"><div class="sec-num">09</div>
+    <h2>12 天路线与 5 道硬关卡
+      <small>今天 12.05，预备日 12.17，开赛 12.18。倒排到日，不排「弹性缓冲」——缓冲放在关卡里，不放在日程里。</small></h2>
+  </div>
+  <p class="lede">排期原则：<strong>工具链先行、骨架先行、内容后置、动效最后</strong>。任何一天如果关卡的判据不达标，就砍内容而不是延工期——十二格可以少两格，但四功能与三条体验主轴不能残。</p>
+
+  <table class="tbl tbl-sm" style="font-size:12px">
+    <thead><tr><th style="width:16%">阶段</th><th style="width:44%">交付物</th><th style="width:22%">关卡判据</th><th style="width:18%">砍单顺序</th></tr></thead>
+    <tbody>
+      <tr><td><b>D0 · 12.05 今日</b></td><td>7 问决策定稿；安装 nsh／wasm32 target／clang；<code>nsh init</code> 骨架；<b>跑通 <code>nsh package --target web</code> 并部署到真实 URL</b></td><td><span class="b b-no">G1</span> 公网 URL 打得开、首屏有内容</td><td>若失败 → 当日切静态 HTML 底座</td></tr>
+      <tr><td><b>D1–D2 · 12.06–07</b></td><td>theme token（双主题）＋ ui 层 12 个基础件 ＋ 顶栏／水位线 ＋ 引航员三态 ＋ 三域骨架</td><td><span class="b b-no">G2</span> 三域可横渡、泊位可沿岸、三态可切换；键盘全通</td><td>长辈模式、拖拽吸附</td></tr>
+      <tr><td><b>D3–D4 · 12.08–09</b></td><td>A 域四格内容 ＋ Top10 线路数据 ＋ 行程生成器 ＋ 「唤豚」交接动效</td><td><span class="b b-no">G3</span> 四功能中 ①③ 可完整走通，线路可展开到页码</td><td>A2 光谷降为舷窗卡</td></tr>
+      <tr><td><b>D5 · 12.10</b></td><td>B 域四格 ＋ <b>认知坐标卡</b>（六问 → 坐标 → 缺口 → 动作 → 证据）</td><td><span class="b b-ok">G4</span> 六问全答后能出卡；三边界文案到位</td><td>B1 BDS 暂用「待定义」占位卡</td></tr>
+      <tr><td><b>D6 · 12.11</b></td><td>C 域四格 ＋ BIWEN 拆解演示器 ＋ 舷窗卡（外链三件套）</td><td>十二格全绿：每格有验收判据、无重复段</td><td>C3 超脑引擎降为一屏图</td></tr>
+      <tr><td><b>D7 · 12.12</b></td><td>知识层入库（knowledge／routes／policy／levels）＋ 证据角标 ＋ 四铁律 ＋ 无网兜底</td><td><span class="b b-ok">G5</span> 断网可走完四功能；每条事实可点开来源</td><td>LLM 接入整体推迟到赛后</td></tr>
+      <tr><td><b>D8 · 12.13</b></td><td>双语（中英全站）＋ 朗读 ＋ 设置面板 ＋ 清除本地记录</td><td>英文模式下无溢出、无截断、无中式硬译</td><td>英文只覆盖首屏＋四功能</td></tr>
+      <tr><td><b>D9 · 12.14</b></td><td>动效清单逐条落地（含 reduced motion）＋ 可访问性走查</td><td>Finishing checklist 全绿；焦点可见；对比度 ≥ 4.5:1</td><td>水位线动效降为静态刻度</td></tr>
+      <tr><td><b>D10 · 12.15</b></td><td>体积与首屏优化；<code>nsh check</code>＋<code>nsh build</code>＋<code>nsh test</code> 全绿</td><td>首屏 ≤1.5MB gzip；中端安卓 ≤3s 可交互</td><td>非首屏图片降质</td></tr>
+      <tr><td><b>D11 · 12.16</b></td><td>部署 ＋ 域名 ＋ 埋点 ＋ <b>3 分钟评委路径彩排</b> ＋ 演示视频脚本与录制</td><td>四功能各有一条直达 URL；彩排 ≤180s 无卡顿</td><td>视频改录屏＋旁白</td></tr>
+      <tr><td><b>D12 · 12.17</b></td><td>冻结；离线包＋U 盘；现场设备检查；明日动线确认</td><td>断网环境完整演示成功一次</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>五道关卡的意义：</b>G1 决定「技术路线是否存在」，G2 决定「交互骨架是否成立」，G3 决定「赛题是否及格」，G4 决定「有没有差异化」，G5 决定「可信度是否可被验证」。<b>G1 不过则全案转向，其余不过则砍内容。</b>不要用「再给我两天」解决关卡问题——赛期不允许。</div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="sec" id="s10">
+  <div class="sec-head"><div class="sec-num">10</div>
+    <h2>风险登记表
+      <small>十项，按「会不会让作品当场失效」排序。每项给识别信号与对冲动作，不给「密切关注」这种废话。</small></h2>
+  </div>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:5%">#</th><th style="width:22%">风险</th><th style="width:26%">识别信号</th><th style="width:31%">对冲</th><th style="width:16%">等级</th></tr></thead>
+    <tbody>
+      <tr><td class="c">R1</td><td>工具链装不上／装上了但 web 打不出包</td><td>D0 结束还拿不到公网 URL；<code>nsh package</code> 报 clang／wasm32 缺失</td><td>当日切静态 HTML 底座（同一份 data／answer 纯函数），界面骨架不变，只换渲染层</td><td><span class="b b-no">致命</span></td></tr>
+      <tr><td class="c">R2</td><td>首屏 wasm 体积导致弱网白屏</td><td>中端安卓 4G 首屏 &gt;5s；场馆 Wi-Fi 下首次加载失败</td><td>首屏严格分包；加载骨架＋进度提示；现场用离线包本地起服</td><td><span class="b b-no">致命</span></td></tr>
+      <tr><td class="c">R3</td><td>十二格内容注水（A2/A3/C4 同义）</td><td>三格出现相同段落或同一组数字</td><td>按 D4 强制分工；每格写验收判据，评审前做一次「去重走查」</td><td><span class="b b-warn">高</span></td></tr>
+      <tr><td class="c">R4</td><td>赛程／票价／政策口径过期或冲突</td><td>资料与官网不一致（如 48h vs 16h、报名截止 11.20 vs 顺延）</td><td>以官网最新公告为准并标注抓取日；冲突时双写并说明差异</td><td><span class="b b-warn">高</span></td></tr>
+      <tr><td class="c">R5</td><td>BDS 定义未定，B1 格空转</td><td>D5 时 B1 仍是占位</td><td>占位卡写「待与主办方确认」＋ 给出三种可能读法，把缺口显性化为诚实度</td><td><span class="b b-warn">中高</span></td></tr>
+      <tr><td class="c">R6</td><td>与主办方 IP（豚豚）定位混淆</td><td>观众问「这是不是豚豚」；文案与主办方物料冲突</td><td>明确「江小豚＝城市接待员视角的分身／访客版」，不称替代；视觉与命名保留差异</td><td><span class="b b-warn">中</span></td></tr>
+      <tr><td class="c">R7</td><td>移动端引航员遮挡输入区</td><td>小屏（375×667）下 sheet 与 dock 重叠</td><td>三态＋避让＋sheet 两档；375 宽逐屏截图验收</td><td><span class="b b-warn">中</span></td></tr>
+      <tr><td class="c">R8</td><td>中英双语工作量失控</td><td>D8 英文出现溢出、截断、生硬直译</td><td>英文只覆盖首屏＋四功能，其余显示「EN coming」并给中文锚点</td><td><span class="b b-info">中低</span></td></tr>
+      <tr><td class="c">R9</td><td>模型接入带来幻觉与成本</td><td>回答出现资料外事实；Key 消耗异常</td><td>默认关闭；开启时强制检索片段注入＋四铁律；Key 仅存本机</td><td><span class="b b-info">中低</span></td></tr>
+      <tr><td class="c">R10</td><td>坐标卡被误读为能力测评</td><td>用户问「我怎么才能升到 OPG」</td><td>三边界文案前置；结果页首句即「这是一张描述卡，不是评级」</td><td><span class="b b-info">中低</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 11 ================= -->
+<section class="sec" id="s11">
+  <div class="sec-head"><div class="sec-num">11</div>
+    <h2>待你抉择的 7 问
+      <small>这七问没有一条能由我代答——它们分别决定内容边界、审美主张、成本结构与赛后路线。</small></h2>
+  </div>
+  <p class="lede">建议按此顺序回答：<b>Q1 → Q2 → Q3</b> 决定 D0 能否开工；<b>Q4 → Q5</b> 决定 D3–D7 的内容边界；<b>Q6 → Q7</b> 决定赛后走向。每题都给了推荐项与代价，直接选或直接推翻。</p>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q1</i><b>BDS 到底指什么？（全案唯一硬缺口）</b></div>
+    <div class="dec-b">
+      <p style="margin-bottom:10px">四份资料、官网、公开报道中均未出现 BDS 定义。<b>这一格不定，B 域就少一根柱子。</b></p>
+      <div class="opt"><b>A. 需求发现／商机界定层（本方案暂读，推荐）</b><br><span>把模糊需求变成可接、可验收的单；与 FDE 形成「找单→交付」上下句。判定问句可直接复用 08 册的三段验收与不接信号。</span></div>
+      <div class="opt"><b>B. Business Development Specialist（商务拓展角色）</b><br><span>作为「人」的岗位，与 SPU／OPX／FDE 构成四种角色。内容改为「BD 的一天与现金流」，需新增画像数据。</span></div>
+      <div class="opt"><b>C. 你另有定义（如某册的研究层名）</b><br><span>请给一句定义 ＋ 2–3 条判据，我按同一架构替换 B1 内容，其余不动。</span></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q2</i><b>默认主题：日光江城，还是夜江灯影？</b></div>
+    <div class="dec-b">
+      <div class="opt"><b>A. 日光江城为默认，夜江灯影可切（推荐）</b><br><span>对外场景正确，代价是你日常看到的不是偏好的那一套。</span></div>
+      <div class="opt"><b>B. 跟随系统时段自动切换</b><br><span>最省心，但评委白天看到的是浅色——需确认你接受。</span></div>
+      <div class="opt"><b>C. 夜江灯影为默认</b><br><span>审美主张优先，代价是丢掉一部分「城市感」的第一印象。</span></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q3</i><b>LLM 接不接？怎么接？</b></div>
+    <div class="dec-b">
+      <div class="opt"><b>A. 默认不接，BYOK 可选（推荐）</b><br><span>可信度最高、成本为零、断网可演示。对话自然度靠预置话术与行程生成器补。</span></div>
+      <div class="opt"><b>B. 服务端代理一把 Key（体验最顺）</b><br><span>所有访客都能用，但要处理额度、滥用与「资料外不乱说」的强约束，且断网即失效。</span></div>
+      <div class="opt"><b>C. 完全不接</b><br><span>最稳，但长尾问题一律「资料里没有」，可能被判「交互僵硬」。</span></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q4</i><b>双语范围：全站，还是首屏＋四功能？</b></div>
+    <div class="dec-b">
+      <div class="opt"><b>A. 首屏＋四功能＋SAIG 全英（推荐）</b><br><span>覆盖海外选手与评委最关心的部分，工作量可控。</span></div>
+      <div class="opt"><b>B. 全站双语</b><br><span>最完整，代价是 D8 至少要占两天，会挤压动效与打磨。</span></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q5</i><b>外链策略：舷窗卡，还是新窗口直跳？</b></div>
+    <div class="dec-b">
+      <div class="opt"><b>A. 舷窗卡（本地摘要＋状态＋新窗口）</b><br><span>推荐。把「未完成」翻译成「路线图」，是这场比赛的加分项。</span></div>
+      <div class="opt"><b>B. 新窗口直跳</b><br><span>省一天工，但人设断裂、评审可感知为未完成。</span></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q6</i><b>小程序：本次排除，还是硬塞进来？</b></div>
+    <div class="dec-b">
+      <div class="opt"><b>A. 本次排除，赛后复用数据层（推荐）</b><br><span>NSH 不产小程序，硬塞等于两条渲染线并行，12 天内必崩其一。</span></div>
+      <div class="opt"><b>B. 现在并行</b><br><span>除非你能接受 NSH 版降级为「桌面演示」、小程序为「真交付」，二选一。</span></div>
+    </div>
+  </div>
+
+  <div class="dec">
+    <div class="dec-h"><i>Q7</i><b>江小豚与主办方「豚豚」的关系怎么摆？</b></div>
+    <div class="dec-b">
+      <div class="opt"><b>A. 城市接待员视角的分身（推荐）</b><br><span>借势不越位：豚豚是赛事／校园智能体，江小豚是在地接待员。文案明确分工，视觉保留差异。</span></div>
+      <div class="opt"><b>B. 完全独立人格</b><br><span>避免混淆，但放弃了一半的品牌联想红利。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 12 ================= -->
+<section class="sec" id="s12">
+  <div class="sec-head"><div class="sec-num">12</div>
+    <h2>附录 · 事实与来源锚点
+      <small>本方案引用的每一个数字都能回到这里。三处缺口显式标注，不补、不猜、不含糊。</small></h2>
+  </div>
+
+  <h3 class="sub">A 资料锚点</h3>
+  <dl class="kv">
+    <dt>①</dt><dd>《武汉概览》（中文资料／PDF，7 页）：地理、自然环境、自然资源、风景名胜、城市标识</dd>
+    <dt>②</dt><dd>《数命 SPU 社区说明》（docx）：两处场地近 8000㎡、AI 工坊、以订单养才、FDE 培养、OPC 孵化、智民里 6 栋文物</dd>
+    <dt>③</dt><dd>《2026 武汉旅游产品手册》（PDF，211 页）：线路攻略 01–10，印刷页 P.168–196</dd>
+    <dt>④</dt><dd>《SAIG 数命 SPU 国际 AI 大赛说明》（docx）：四功能赛题、三阶段、五地区题目、岗位探索</dd>
+    <dt>⑤</dt><dd>SAIG 官网 dlife.love（抓取 2026-12-05）：108 位选手、45 个非 AI 名额、US$100 万奖池、16 小时、评分 40/60、场地与交通</dd>
+    <dt>⑥</dt><dd>极目新闻《老里份迎来「新住户」》（2026-10）：创居一体、共享展厅与工坊、两栋 AI 场景展示楼</dd>
+    <dt>⑦</dt><dd>湖北日报《世界光谷·追光者》（2026）：AIWIN 双智能体（弼马温／太白金星）、超脑引擎、托管社区总部在光谷、注册企业 3111 家</dd>
+    <dt>⑧</dt><dd>环球人物／人民网（2026-10/11）：Mark 印 约 230 万张、约 90 万用户、95% 北美、30 美元、300 多家博物馆</dd>
+    <dt>⑨</dt><dd>36 氪《一场赛题全是真实订单的 AI 大赛》（2026-11）：3.7 公里街区、5 处百年地标、11 人团队、Player/SPU 双岗、首批会员产生方式</dd>
+    <dt>⑩</dt><dd>《智能个体进化全景》系列（桌面原件）：05 角色层（三角色／六画像／AI-Native 三判据）、07 OPX 层（五级／八类十二条政策／四通路）、08 FDE 层（四条件／市场金字塔／能力与风险各 8 项／FDE⇄FDR 回路）</dd>
+    <dt>⑪</dt><dd>NSH 官方文档（nsh.dev，2026-12-05）：模式与目标、<code>nsh package --target web</code> 产物结构、体积参考值、CSP／MIME／SPA 重写要求、Web 能力边界</dd>
+  </dl>
+
+  <h3 class="sub">B 显式缺口（三项）</h3>
+  <table class="tbl tbl-sm">
+    <thead><tr><th style="width:18%">缺口</th><th style="width:44%">状态</th><th style="width:38%">本稿处理</th></tr></thead>
+    <tbody>
+      <tr><td><b>BDS 定义</b></td><td>四份资料、官网、公开报道均未出现；你引用的 05／07／08 三册中亦无</td><td>按「需求发现／商机界定」暂读，列为 Q1 待裁决；架构不依赖该定义</td></tr>
+      <tr><td><b>比赛时长口径</b></td><td>说明文档写「48 小时」（12.18 12:00–12.20 12:00）；官网写「16 小时，两天每天 10:00–18:00，不通宵」</td><td>本稿按官网「16 小时」表述，并在产品内双写差异、标注抓取日</td></tr>
+      <tr><td><b>报名截止</b></td><td>说明文档 2026-11-20 截止；官网显示「报名顺延中，截止以赛事公告为准」</td><td>产品内不写死日期，改为状态条＋「以官网公告为准」</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">C 本稿未做的事（明确边界）</h3>
+  <ul>
+    <li>未写任何界面代码，未初始化 NSH 工程——因为 Q1–Q3 尚未定，且 D0 才允许动手。</li>
+    <li>未包含视觉稿。双主题的 token 表已给出，但配色需在真实屏幕上验对比度后再定稿。</li>
+    <li>未评估评委评分表细则（官方未公开）。本稿按「四功能完成度 × 可信度 × 体验 × 差异化」四项经验维度反推。</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <p><b>【方案】SPUer·江小豚 · 智能体应用开发方案（前期讨论稿 v0.1）</b>　·　2026-12-05　·　供抉明子裁决，非最终版</p>
+  <p>下一步：回答 Q1–Q3 → 我出 D0 施工单（环境安装清单＋骨架文件树＋首屏线框＋第一条四功能数据），并当日完成 G1。</p>
+  <p style="color:#5a6c7c">资料口径：官方资料优先，媒体信息标注来源；推断处已明示。凡本稿未标注的结论，请视为待验证。</p>
+</div>
+
+</div>
+</body>
+</html>
