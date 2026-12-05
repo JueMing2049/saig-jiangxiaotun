@@ -11,6 +11,8 @@ export const lang = signal<Lang>("zh");
 export const theme = signal<"day" | "night">("day");
 export const dockSide = signal<"left" | "right">("right");
 export const sourcesOpen = signal(false);
+export const thinking = signal(false);
+export const followups = signal<string[]>(["3天行程", "SPU是什么", "怎么报名"]);
 export const dockState = signal<DockState>("docked");
 export const chatOpen = signal(false);
 export const contextPod = signal("wuhan");
@@ -113,12 +115,28 @@ export function send(text: string): void {
   const q = text.trim();
   if (!q.length) return;
   messages.update((list) => [...list, { id: nextId++, role: "user", text: q }]);
-  const res = answer(q);
-  pushBot(res.text, res.facts);
-  void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));
+  thinking.set(true);
+  followups.set([]);
+  setTimeout(() => {
+    const res = answer(q);
+    pushBot(res.text, res.facts);
+    followups.set(res.followups ?? defaultFollowups());
+    thinking.set(false);
+    void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));
+  }, 420);
 }
 
-export interface Answer { text: string; facts?: Fact[] }
+function defaultFollowups(): string[] {
+  const d = domain();
+  const p = pod();
+  if (p === "saig") return ["比赛哪天", "在哪个场地", "怎么报名"];
+  if (d === "wuhan") return ["黄鹤楼怎么去", "3天行程", "必吃美食"];
+  if (d === "spu") return ["BDS 是什么", "OPX 五级", "FDE 四条件"];
+  if (d === "tech") return ["BIWEN 是什么", "Mark 印怎么用", "社区怎么加入"];
+  return ["介绍武汉", "3天行程", "SPU是什么"];
+}
+
+export interface Answer { text: string; facts?: Fact[]; followups?: string[] }
 
 export function answer(q: string): Answer {
   const lower = q.toLowerCase();
@@ -132,45 +150,45 @@ export function answer(q: string): Answer {
     const r = pool[(routeSeed() + q.length) % pool.length];
     const stops = r.stops.map((s, i) => `${i + 1}. ${s.name} · ${s.time} · ${s.cost}`).join("\n");
     const head = t(l, `按 ${f.days} 天、${f.season}、预算${f.budget}配一条：${r.name}`, `For ${f.days} days / ${f.season}: ${r.en}`);
-    return { text: `${head}\n${stops}\n${t(l, "来源：手册线路攻略 P." + r.page + "；点「换一换」在同档内轮换。", "Source: Wuhan Tourism Handbook P." + r.page)}`, facts: FACTS.filter((x) => x.id === "wh.5a") };
+    return { text: `${head}\n${stops}\n${t(l, "来源：手册线路攻略 P." + r.page + "；点「换一换」在同档内轮换。", "Source: Wuhan Tourism Handbook P." + r.page)}`, facts: FACTS.filter((x) => x.id === "wh.5a"), followups: ["这条路线多少钱", "换一条", "黄鹤楼怎么去"] };
   }
 
   if (/(报名|比赛|saig|大赛|赛程|签到|场地|地铁|票)/i.test(lower)) {
-    return { text: t(l, "SAIG 2026：12 月 18–20 日在武汉江岸举行，线下赛两天共 16 小时（每天 10:00–18:00）；108 位选手，总奖池 US$100 万。主会场在智民里，地铁江汉路站／大智路站可达。报名与开票状态以官网 dlife.love 最新公告为准（资料抓取 2026-12-05）。", "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan: 108 participants, 16 hours, US$1M. Venue: Zhiminli. Check dlife.love for the latest registration status."), facts: FACTS.filter((x) => x.id.startsWith("saig.")) };
+    return { text: t(l, "SAIG 2026：12 月 18–20 日在武汉江岸举行，线下赛两天共 16 小时（每天 10:00–18:00）；108 位选手，总奖池 US$100 万。主会场在智民里，地铁江汉路站／大智路站可达。报名与开票状态以官网 dlife.love 最新公告为准（资料抓取 2026-12-05）。", "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan: 108 participants, 16 hours, US$1M. Venue: Zhiminli. Check dlife.love for the latest registration status."), facts: FACTS.filter((x) => x.id.startsWith("saig.")), followups: ["比赛哪天", "在哪个场地", "怎么报名"] };
   }
 
   if (/(spu|超级个体|是什么|what is)/i.test(lower)) {
-    return { text: t(l, "SPU 是 AI 时代最小价值创造单元：一个人加 AI，就是一个完整的生产单元。它强调五项能力——独立判断、调用 AI、组织任务、完成交付、承担责任。", "SPU is the smallest value-creating unit in the AI era: one person plus AI, with five abilities: judge, use AI, organize, deliver and own the result."), facts: FACTS.filter((x) => x.id.startsWith("spu.")) };
+    return { text: t(l, "SPU 是 AI 时代最小价值创造单元：一个人加 AI，就是一个完整的生产单元。它强调五项能力——独立判断、调用 AI、组织任务、完成交付、承担责任。", "SPU is the smallest value-creating unit in the AI era: one person plus AI, with five abilities: judge, use AI, organize, deliver and own the result."), facts: FACTS.filter((x) => x.id.startsWith("spu.")), followups: ["BDS 是什么", "OPX 五级", "FDE 四条件"] };
   }
 
   if (/(bds|基础认知|认知层)/i.test(lower)) {
-    return { text: t(l, "BDS 是基础认知层，判据只有一句：知道自己能用 AI 做什么。它不是组织，也不是职位，而是一种认知状态。", "BDS is the awareness layer: knowing what you can hand to AI. It is a state of mind, not a job title."), facts: FACTS.filter((x) => x.id === "bds.def") };
+    return { text: t(l, "BDS 是基础认知层，判据只有一句：知道自己能用 AI 做什么。它不是组织，也不是职位，而是一种认知状态。", "BDS is the awareness layer: knowing what you can hand to AI. It is a state of mind, not a job title."), facts: FACTS.filter((x) => x.id === "bds.def"), followups: ["SPU 是什么", "怎么开始", "OPX 五级"] };
   }
 
   if (/(opx|ope|opc|opg|级别|第几级)/i.test(lower)) {
-    return { text: t(l, "OPX 五级按责任半径判：OPE 一人经营体 → OPT 一人团队 → OPD 一人部门 → OPC 一人公司 → OPG 一人集团。法人主体是分水岭，决定你能申请什么，不决定你能交付什么。", "OPX has five levels by responsibility radius: OPE → OPT → OPD → OPC → OPG. Incorporation changes what you can apply for, not what you can deliver."), facts: FACTS.filter((x) => x.id.startsWith("opx.")) };
+    return { text: t(l, "OPX 五级按责任半径判：OPE 一人经营体 → OPT 一人团队 → OPD 一人部门 → OPC 一人公司 → OPG 一人集团。法人主体是分水岭，决定你能申请什么，不决定你能交付什么。", "OPX has five levels by responsibility radius: OPE → OPT → OPD → OPC → OPG. Incorporation changes what you can apply for, not what you can deliver."), facts: FACTS.filter((x) => x.id.startsWith("opx.")), followups: ["我能申请什么", "法人分水岭", "FDE 四条件"] };
   }
 
   if (/(fde|交付|驻场|外包)/i.test(lower)) {
-    return { text: t(l, "FDE 要同时满足四条件：供应方雇佣、嵌入客户现场、亲手写生产代码、对业务指标负责并回流产品。缺一条就变成内部团队／远程交付／售前／驻场外包。", "FDE requires four conditions at once: supplier-employed, embedded, writing production code, accountable for metrics."), facts: FACTS.filter((x) => x.id.startsWith("fde.")) };
+    return { text: t(l, "FDE 要同时满足四条件：供应方雇佣、嵌入客户现场、亲手写生产代码、对业务指标负责并回流产品。缺一条就变成内部团队／远程交付／售前／驻场外包。", "FDE requires four conditions at once: supplier-employed, embedded, writing production code, accountable for metrics."), facts: FACTS.filter((x) => x.id.startsWith("fde.")), followups: ["怎么算 FDE", "交付成本", "五步回路"] };
   }
 
   if (/(社区|智民里|光谷|工坊|入驻)/i.test(lower)) {
-    return { text: t(l, "数命SPU社区在江岸智民里与光谷创新天地，合计近 8000 平方米。智民里讲空间：6 栋文物、3.7 公里街区、共享工坊与创居模式；社区机制讲订单即教材、AI 工坊、以订单养才。", "The SPU Community spans Zhiminli and Optics Valley, nearly 8,000 m². Zhiminli is the space; the community runs on real orders."), facts: FACTS.filter((x) => x.id.startsWith("community.") || x.id === "zhiminli.geom") };
+    return { text: t(l, "数命SPU社区在江岸智民里与光谷创新天地，合计近 8000 平方米。智民里讲空间：6 栋文物、3.7 公里街区、共享工坊与创居模式；社区机制讲订单即教材、AI 工坊、以订单养才。", "The SPU Community spans Zhiminli and Optics Valley, nearly 8,000 m². Zhiminli is the space; the community runs on real orders."), facts: FACTS.filter((x) => x.id.startsWith("community.") || x.id === "zhiminli.geom"), followups: ["智民里怎么走", "社区怎么加入", "周边吃什么"] };
   }
 
   if (/(mark|卡片|文物|博物馆|数字人|印)/i.test(lower)) {
-    return { text: t(l, "Mark 印：手机碰一下唤起文物数字人。约 230 万张、90 万用户，95% 销往北美，单张 30 美元，服务全球 300 多家博物馆。它只记录，不评判。", "Mark Print wakes a cultural-relic guide with a tap: ~2.3M cards, 300+ museums. It records without judging."), facts: FACTS.filter((x) => x.id === "dl.mark") };
+    return { text: t(l, "Mark 印：手机碰一下唤起文物数字人。约 230 万张、90 万用户，95% 销往北美，单张 30 美元，服务全球 300 多家博物馆。它只记录，不评判。", "Mark Print wakes a cultural-relic guide with a tap: ~2.3M cards, 300+ museums. It records without judging."), facts: FACTS.filter((x) => x.id === "dl.mark"), followups: ["Mark 印怎么用", "多少钱", "在哪买"] };
   }
 
   if (/(biwen|弼马温|超脑|算力|数命科技|公司)/i.test(lower)) {
-    return { text: t(l, "数命科技（武汉）有限公司总部在武汉，创始人罗弼文。BIWEN 是组织交付智能体，已为 32 个主体完成 400 多次组织交付；超脑引擎提供多模型算力。", "Digital Life (Wuhan) builds BIWEN, Mark Print and the super-brain engine. BIWEN has organized 400+ deliveries for 32 entities."), facts: FACTS.filter((x) => x.id.startsWith("dl.")) };
+    return { text: t(l, "数命科技（武汉）有限公司总部在武汉，创始人罗弼文。BIWEN 是组织交付智能体，已为 32 个主体完成 400 多次组织交付；超脑引擎提供多模型算力。", "Digital Life (Wuhan) builds BIWEN, Mark Print and the super-brain engine. BIWEN has organized 400+ deliveries for 32 entities."), facts: FACTS.filter((x) => x.id.startsWith("dl.")), followups: ["BIWEN 是什么", "超脑引擎", "Mark 印"] };
   }
 
   // 关键词命中事实
   const hit = FACTS.filter((f) => f.keywords.some((k) => lower.indexOf(k.toLowerCase()) >= 0));
   if (hit.length) {
-    return { text: l === "zh" ? hit.slice(0, 3).map((f) => f.zh).join("\n") : hit.slice(0, 3).map((f) => f.en).join("\n"), facts: hit.slice(0, 3) };
+    return { text: l === "zh" ? hit.slice(0, 3).map((f) => f.zh).join("\n") : hit.slice(0, 3).map((f) => f.en).join("\n"), facts: hit.slice(0, 3), followups: ["再问一层", "换个问法", "看资料来源"] };
   }
 
   return { text: t(l, "这几份资料里没有写这个问题。你可以换个说法，或者点上方入口看武汉、社区、行程与 SAIG 的已有内容。", "These sources do not cover that question. Try one of the four entries above, or ask about Wuhan, the community, trips or SAIG.") };

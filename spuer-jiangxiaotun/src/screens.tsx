@@ -1,5 +1,5 @@
 import { Scroll, Text, View, signal, type JSX } from "nsh";
-import { Button } from "nsh/base";
+import { Button, Carousel, CarouselContent, CarouselItem, CarouselPagination, CarouselPaginationItem } from "nsh/base";
 import { Image } from "nsh";
 import mascot from "../assets/mascot-front.png";
 import towerIcon from "../assets/icons/tower.svg";
@@ -46,6 +46,7 @@ function MoreButton(props: { routeId?: string; label?: string }) {
 // ---------- A 域 ----------
 export function WuhanScreen() {
   const activeDay = signal(0);
+  const routeIndex = signal(0);
   const chosen = (): TripRoute => {
     const f = filters();
     let pool = ROUTES.filter((r) => filters().season === "四季" || r.season === filters().season);
@@ -76,17 +77,30 @@ export function WuhanScreen() {
           <FactBlock facts={factsOf("wh.")} />
         </Card>
 
-        <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "含分日安排、时长、票价与预约要点", "With daily plan, duration, cost and booking notes")}>
-          <View class="gap-1">
-            <Each of={ROUTES} key={(r: TripRoute) => r.id}>
-              {(r) => <Row
-                label={lang() === "zh" ? r().name : r().en}
-                value={"P." + r().page}
-                note={lang() === "zh" ? r().tags.join(" · ") : r().season}
-                onPress={() => summon(lang() === "zh" ? r().name : r().en, r().id)}
-              />}
-            </Each>
-          </View>
+        <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "左右滑动切换 · 点卡片直接问江小豚", "Swipe to browse · tap a card to ask")}>
+          <Carousel index={routeIndex()} onChange={({ index }) => routeIndex.set(index)} style={{ gap: 12 }}>
+            <CarouselContent style={{ height: 150 }}>
+              <Each of={ROUTES}>
+                {(r) => <CarouselItem style={{ width: "100%" }}>
+                  <Button onPress={() => summon(lang() === "zh" ? r().name : r().en, r().id)} class="h-full w-full flex-col items-start gap-2 rounded-2xl border border-border/60 bg-card/90 p-5 text-left shadow-sm active:opacity-80">
+                    <View class="flex-row items-center justify-between">
+                      <Text class="text-lg font-semibold text-foreground">{lang() === "zh" ? r().name : r().en}</Text>
+                      <Text class="text-xs text-muted-foreground">P.{r().page}</Text>
+                    </View>
+                    <Text class="text-xs text-muted-foreground">{r().tags.join(" · ")}</Text>
+                    <Text class="text-sm leading-6 text-foreground">{r().stops.slice(0, 3).map((x) => x.name).join(" → ")}</Text>
+                  </Button>
+                </CarouselItem>}
+              </Each>
+            </CarouselContent>
+            <CarouselPagination>
+              <Each of={ROUTES}>
+                {(_, i) => <CarouselPaginationItem index={i()}>
+                  <View class={`h-1.5 rounded-full ${i() === routeIndex() ? "w-6 bg-primary" : "w-1.5 bg-muted"}`} />
+                </CarouselPaginationItem>}
+              </Each>
+            </CarouselPagination>
+          </Carousel>
         </Card>
 
         <Card title={t(lang(), `你的 ${filters().days} 天武汉行程`, `Your ${filters().days}-day Wuhan trip`)} subtitle={t(lang(), `${filters().season} · 预算${filters().budget} · ${filters().interest}`, `${filters().season} · ${filters().budget}`)}>

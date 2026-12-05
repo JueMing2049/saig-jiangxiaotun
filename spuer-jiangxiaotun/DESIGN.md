@@ -55,3 +55,11 @@
 - 引航员：右下角 128px 单只海豚，泊靠态带「点我聊聊吧」气泡；三态切换、拖拽吸附与快捷键保持不变。
 - 行程页：筛选条＋Day 页签＋时间轴（序号圆点、名称、时长、费用）＋住宿/餐饮标签＋换一换＋更多介绍。
 - 图标：全部为项目内 SVG 资源（`assets/icons/`），不使用 emoji 或文字符号充当图标。
+
+## 从 NSH Gallery 引入的交互（2026-12-05 三次迭代）
+
+- `nsh/base` 的 `Carousel` / `CarouselContent` / `CarouselItem` / `CarouselPagination`：Top10 线路改为跟手滑动＋吸附的单卡轮播，分页圆点反映当前路线；点击卡片直接唤豚并带入路线 ID。
+- `Animated.loop` + `Animated.sequence` + `Easing.inOut`：江小豚原生呼吸浮动（±8pt / 1400ms），`reduceMotion()` 时禁用；`cleanup` 随组件释放。
+- `createMotion` + `fadeInUp`：唤豚面板 240ms 入场。
+- 对话：思考态用 `animate-pulse` 文案；答复后按意图给 3 个追问 chip，形成多轮路径；答案为本地证据驱动（默认不接 LLM，依用户裁决）。
+- 注意：NSX 中 `Carousel` 等容器组件会吞掉同一父级后续兄弟节点，轮播卡必须作为父级的最后一个子节点，或把后续卡片放到轮播之前。

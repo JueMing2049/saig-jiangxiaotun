@@ -1,4 +1,4 @@
-import { Image, List, PanResponder, Scroll, Text, View, createMotion, keymap, setColorScheme, signal } from "nsh";
+import { Animated, Easing, Image, List, PanResponder, Scroll, Text, View, cleanup, createAnimatedValue, createMotion, keymap, reduceMotion, setColorScheme, signal } from "nsh";
 import { Button, Input } from "nsh/base";
 import { mount } from "nsh";
 import mascot from "./assets/mascot-front.png";
@@ -6,7 +6,7 @@ import stage from "./assets/stage-day.png";
 import towerIcon from "./assets/icons/tower.svg";
 import aiIcon from "./assets/icons/ai.svg";
 import labIcon from "./assets/icons/lab.svg";
-import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, goDomain, goPod, lang, messages, pod, podName, quickQuestions, routeSeed, send, sourcesOpen, summon, theme, type Domain, type DockState } from "./src/store";
+import { DOMAIN_PODS, chatOpen, clearLocal, dockSide, dockState, domain, followups, goDomain, goPod, lang, messages, thinking, pod, podName, quickQuestions, routeSeed, send, sourcesOpen, summon, theme, type Domain, type DockState } from "./src/store";
 import { screenFor } from "./src/screens";
 import { FACTS, t, type Lang } from "./src/data";
 import { EvidenceTag, SourcePanel } from "./src/ui";
@@ -114,7 +114,12 @@ function ChatPanel() {
       <Text class="text-xs text-muted-foreground">
         {t(lang(), "上下文：", "Context: ") + podName(pod(), lang()) + (routeSeed() ? " · " + t(lang(), "线路已带入", "route attached") : "")}
       </Text>
-      <Scroll class="max-h-[320px]">
+      <If when={thinking()}>
+        <View class="self-start rounded-xl bg-muted px-3 py-2">
+          <Text class="text-xs text-muted-foreground animate-pulse">{t(lang(), "江小豚正在翻资料…", "Looking through the sources…")}</Text>
+        </View>
+      </If>
+      <Scroll class="max-h-[300px]">
         <List each={messages()} keyExtractor={(m) => String(m.id)} estimatedItemSize={64} class="gap-2">
           {(m) => (
             <View class={`gap-1 rounded-md px-3 py-2 ${m().role === "user" ? "bg-muted" : "bg-background"}`}>
@@ -126,6 +131,18 @@ function ChatPanel() {
           )}
         </List>
       </Scroll>
+      <If when={followups().length > 0}>
+        <View class="gap-1">
+          <Text class="text-xs text-muted-foreground">{t(lang(), "还可以问", "You can also ask")}</Text>
+          <View class="flex-row flex-wrap gap-1.5">
+            <Each of={followups()} key={(q) => q}>
+              {(q) => <Button onPress={() => send(q())} class="rounded-full border border-primary/40 bg-card px-2 py-1">
+                <Text class="text-xs text-primary">{q()}</Text>
+              </Button>}
+            </Each>
+          </View>
+        </View>
+      </If>
       <View class="flex-row flex-wrap gap-1.5">
         <Each of={quickQuestions().slice(0, 4)} key={(q) => q}>
           {(q) => <Button onPress={() => send(q())} class="rounded-full border border-border px-2 py-1">
@@ -151,7 +168,15 @@ function ChatPanel() {
 }
 
 function Dock() {
-  
+  const float = createAnimatedValue(0);
+  if (!reduceMotion()) {
+    const breathe = Animated.loop(Animated.sequence([
+      Animated.timing(float, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin) }),
+      Animated.timing(float, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin) }),
+    ]));
+    breathe.start();
+    cleanup(() => breathe.stop());
+  }
   return (
     <View class="absolute bottom-5 right-5 z-10 items-end gap-2">
       <If when={dockState() === "full"}>
@@ -180,7 +205,7 @@ function Dock() {
         }}
         class="items-center justify-center rounded-full border-0 bg-transparent active:opacity-90"
       >
-        <Image src={mascot} class="h-32 w-32" />
+        <Image src={mascot} style={{ width: 128, height: 128, transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }} />
       </Button>
     </View>
   );
