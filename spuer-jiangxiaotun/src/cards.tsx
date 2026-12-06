@@ -50,18 +50,19 @@ export function WuhanCard() {
 export function RoutesCard() {
   const index = signal(0);
   return (
-    <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "左右滑动 · 点卡片继续问", "Swipe · tap a card to ask")}>
+    <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "左右滑动 · 点卡片看这条路线怎么走", "Swipe · tap a card for details")}>
       <Carousel index={index()} onChange={({ index: i }) => index.set(i)} style={{ gap: 12 }}>
-        <CarouselContent style={{ height: 150 }}>
+        <CarouselContent style={{ height: 190 }}>
           <Each of={ROUTES}>
             {(r) => <CarouselItem style={{ width: "100%" }}>
-              <Button onPress={() => send(lang() === "zh" ? r().name : r().en)} class="h-full w-full flex-col items-start gap-2 rounded-2xl border border-border/60 bg-card p-5 text-left active:opacity-80">
+              <Button onPress={() => send(lang() === "zh" ? `详细介绍${r().name}这条路线` : `Tell me about the ${r().en} route`)} class="h-full w-full flex-col items-start gap-2 rounded-2xl border border-border/60 bg-card p-6 text-left active:opacity-80">
                 <View class="w-full flex-row items-center justify-between">
-                  <Text class="text-lg font-semibold text-foreground">{lang() === "zh" ? r().name : r().en}</Text>
-                  <Text class="text-xs text-muted-foreground">P.{r().page}</Text>
+                  <Text class="text-xl font-semibold text-foreground">{lang() === "zh" ? r().name : r().en}</Text>
+                  <Text class="text-sm text-muted-foreground">P.{r().page}</Text>
                 </View>
-                <Text class="text-xs text-muted-foreground">{r().tags.join(" · ")}</Text>
-                <Text class="text-sm leading-6 text-foreground">{r().stops.slice(0, 3).map((x) => x.name).join(" → ")}</Text>
+                <Text class="text-sm text-muted-foreground">{r().tags.join(" · ")}</Text>
+                <Text class="text-base leading-7 text-foreground">{r().stops.slice(0, 3).map((x) => x.name).join(" → ")}</Text>
+                <Text class="text-sm text-primary">{t(lang(), "点这张卡，看完整路线 →", "Tap for the full route →")}</Text>
               </Button>
             </CarouselItem>}
           </Each>
@@ -92,7 +93,12 @@ export function ItineraryCard() {
   };
   const selectRoute = (id: string) => {
     const idx = ROUTES.findIndex((r) => r.id === id);
-    if (idx >= 0) { routeSeed.set(idx); day.set(0); saveCard(); }
+    if (idx >= 0) {
+      routeSeed.set(idx);
+      day.set(0);
+      saveCard();
+      send(lang() === "zh" ? `详细介绍${ROUTES[idx].name}这条路线` : `Tell me about the ${ROUTES[idx].en} route`);
+    }
   };
   return (
     <Card title={t(lang(), `你的 ${f().days} 天武汉行程`, `Your ${f().days}-day trip`)} subtitle={t(lang(), `${f().season} · 预算${f().budget} · ${f().interest}`, `${f().season} · ${f().budget}`)}>

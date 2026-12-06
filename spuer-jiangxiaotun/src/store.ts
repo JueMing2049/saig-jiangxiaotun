@@ -188,6 +188,15 @@ export function answer(q: string): Answer {
       text: `${head}\n${stops}${detailed ? "\n" + t(l, "旅行要点：", "Tips: ") + "\n" + tips : ""}\n${t(l, "来源：手册线路攻略 P." + r.page, "Source: Wuhan Tourism Handbook P." + r.page)}`,
       facts: FACTS.filter((x) => x.id === "wh.5a"),
       followups: [t(l, "换一条路线", "Another route"), t(l, "这条路线多少钱", "How much"), t(l, "怎么去", "How to get there")],
+      spec: {
+        a2ui: "1.0",
+        title: r.name,
+        subtitle: t(l, "手册线路攻略 P." + r.page + " · " + r.tags.join(" / "), "Handbook P." + r.page),
+        blocks: [
+          { type: "route", title: r.name, from: r.stops[0].name, to: r.stops[r.stops.length - 1].name, stops: r.stops.map((x) => x.name + " · " + x.time + " · " + x.cost), note: r.tips.join("；") },
+          { type: "source", items: [{ name: "2026武汉旅游产品手册", page: "P." + r.page }] },
+        ],
+      },
     };
   }
 
