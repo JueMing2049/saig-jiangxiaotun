@@ -8,10 +8,29 @@
 
 ## 状态
 
-前期方案阶段。尚未进入编码（尚未初始化 NSH 工程）。
+**开发阶段**：Comet Native change 已归档，验收 15/15；核心功能、表现层与真实模型接入已完成，公网发布待授权。
 
 - 方案稿：[`【方案】SPUer·江小豚-前期讨论稿-v0.1.html`](./【方案】SPUer·江小豚-前期讨论稿-v0.1.html)
+- 开发文档：[`DEVELOPMENT.md`](./DEVELOPMENT.md)（影响地图、故事地图、验收契约）
+- 设计规范：[`spuer-jiangxiaotun/DESIGN.md`](./spuer-jiangxiaotun/DESIGN.md)
 - 技术选型：NSH（Native Shell）TSX 模式，发布面为 Web（`nsh package --target web` → 静态托管）
+
+### 本地运行
+
+```bash
+cd spuer-jiangxiaotun
+nsh run App.tsx --target web
+# 或构建静态站
+nsh package App.tsx --target web
+```
+
+### 模型 API（BYOK）
+
+设置面板中填写 Base URL、Model、API Key；默认 `https://x.uumit.com/v1` 与 `deepseek-v4.1-flash`，Key 默认空、只存本机 Storage，不进仓库。点「测试连接」只请求 `/v1/models`，不消耗生成额度。该模型有 reasoning 字段，应用已将 `max_tokens` 提到 1200。未启用或无 Key 时自动回落本地证据规则。
+
+### A2UI
+
+模型按 `src/a2ui.tsx` 的协议输出 JSON，界面用统一 `A2UISurface` 渲染（不成功则回落纯文本）。官网等外链使用 `nsh/base` 的 `Link` 打开，能力声明在 `nsh.json` 的 `openUrl`。
 
 ## 赛题四项硬指标与覆盖
 
@@ -47,18 +66,18 @@
 - 知识层以结构化 JSON 沉淀（每条事实带来源与日期），代码与数据分离，便于复用与审计。
 - 提交信息用中文简述变更意图，不以「update」为提交信息。
 
-## 计划目录（初始化 NSH 后落地）
-
-工程目录名统一为 `spuer-jiangxiaotun`（与方案一致）：
+## 工程结构
 
 ```
 spuer-jiangxiaotun/
-  App.tsx            # mount 与根布局
-  src/theme/         # 语义 token（双主题：日光江城 / 夜江灯影）
-  src/ui/            # 应用自有样式层，只包 nsh/base
-  src/store/         # session / dock / chat / card
-  src/data/          # knowledge / routes / policy / levels + 规则生成器
-  src/features/      # wuhan / spu / tech / shell
+  App.tsx            # 接待台外壳：左侧主体栏 + 单列对话流 + 底部输入区
+  src/data.ts        # 事实、Top10 线路、四层坐标、产品数据
+  src/store.ts       # 消息、三态引航员、设置状态、本地持久化
+  src/model.ts       # BYOK 设置、连接测试、模型对话与本地兜底
+  src/a2ui.tsx       # A2UI 协议与统一渲染器
+  src/cards.tsx      # 本地证据卡（武汉/路线/行程/SAIG/坐标/科技/社区/资料室）
+  src/ui.tsx         # 应用自有样式层，只包 nsh/base
+  DESIGN.md          # 设计规范、双主题 token、动效清单
 ```
 
 ---
