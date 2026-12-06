@@ -54,3 +54,6 @@ desktop.ini
 
 # ---- 本地工具链（NSH CLI 与运行时，不入库） ----
 .tools/
+
+# 本地测试代理（不含密钥）
+.deepseek-proxy*.py
