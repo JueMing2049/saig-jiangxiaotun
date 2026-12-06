@@ -1,5 +1,5 @@
 import { Animated, Easing, Image, Scroll, Text, View, cleanup, createAnimatedValue, createMotion, effect, keymap, reduceMotion, setColorScheme, signal, type ImageAsset } from "nsh";
-import { Button, Input } from "nsh/base";
+import { Button, Input, Link } from "nsh/base";
 import { mount } from "nsh";
 import mascot from "./assets/mascot-front.png";
 import stage from "./assets/stage-day.png";
@@ -9,6 +9,7 @@ import mapIcon from "./assets/icons/map.svg";
 import aiIcon from "./assets/icons/ai.svg";
 import labIcon from "./assets/icons/lab.svg";
 import settingsIcon from "./assets/icons/settings.svg";
+import githubIcon from "./assets/icons/github.svg";
 import bdsIcon from "./assets/icons/bds.svg";
 import ringsIcon from "./assets/icons/rings.svg";
 import targetIcon from "./assets/icons/target.svg";
@@ -166,6 +167,14 @@ function TopActions() {
         <Image src={settingsIcon} class="h-4 w-4" />
         <Text class="text-xs">{t(lang(), "设置", "Settings")}</Text>
       </Button>
+      <Link
+        href="https://github.com/JueMing2049/saig-jiangxiaotun"
+        title={t(lang(), "在项目 GitHub 仓库中打开", "Open project on GitHub")}
+        class="flex-row items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-foreground transition-colors duration-150 hover:border-primary/50 hover:bg-muted active:opacity-80"
+      >
+        <Image src={githubIcon} class="h-4 w-4" />
+        <Text class="text-xs">GitHub</Text>
+      </Link>
     </View>
   );
 }
