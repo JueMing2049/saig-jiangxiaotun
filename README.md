@@ -94,7 +94,7 @@
 | OPX | 组织形态 | 一个人的组织半径能撑到多大 | OPE → OPT → OPD → OPC → OPG |
 | FDE | 交付形态 | 从驻场到对结果负责 | 四条件、市场金字塔、五步回路 |
 
-定义来源：SAIG 官网（www.dlife.love）与赛事说明。
+SPU 层定义来源：SAIG 官网（www.dlife.love）与赛事说明；BDS／OPX／FDE 层定义来源：作者经验总结。
 
 ---
 
