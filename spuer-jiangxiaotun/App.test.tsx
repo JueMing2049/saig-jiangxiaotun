@@ -92,3 +92,12 @@ test("BDS 是什么不再被导向 SPU 卡", async () => {
   expect(app.texts()).toContain("BDS · 基础认知");
   expect(app.texts()).not.toContain("SPU · 个体单元");
 });
+
+test("BIWEN 是什么不再被导向 SPU 卡", async () => {
+  const app = await open("./App.tsx");
+  await app.type("composer", "BIWEN 是什么");
+  await app.submit("composer");
+  await app.waitFor("数命科技 · 组织交付");
+  expect(app.texts()).toContain("数命科技 · 组织交付");
+  expect(app.texts()).not.toContain("SPU · 个体单元");
+});

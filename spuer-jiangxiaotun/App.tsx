@@ -385,7 +385,7 @@ function Composer() {
         </View>
         <View class="flex-row items-end gap-2">
           <Image src={mascot} class="h-10 w-10 shrink-0 lg:h-12 lg:w-12" />
-          <Input value={draft()} onChange={(e) => draft.set(e.value)} onSubmit={(e) => { draft.set(e.text); submit(); }} placeholder={t(lang(), "问我任何关于武汉、社区、行程与 SAIG 的问题…", "Ask me about Wuhan, the community, trips or SAIG…")} returnKeyType="send" style={{ flex: 1, minWidth: 0 }} class="rounded-full border border-border bg-card px-4 py-2.5 text-foreground" />
+          <Input value={draft()} onChange={(e) => draft.set(e.value)} onSubmit={(e) => { draft.set(e.text); submit(); }} testID="composer" placeholder={t(lang(), "问我任何关于武汉、社区、行程与 SAIG 的问题…", "Ask me about Wuhan, the community, trips or SAIG…")} returnKeyType="send" style={{ flex: 1, minWidth: 0 }} class="rounded-full border border-border bg-card px-4 py-2.5 text-foreground" />
           <Button onPress={submit} style={{ flexShrink: 0 }} class="rounded-full bg-primary px-4 py-2.5 active:opacity-80 lg:px-5">
             <Text class="text-sm text-primary-foreground">{t(lang(), "发送", "Send")}</Text>
           </Button>
