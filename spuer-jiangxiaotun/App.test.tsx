@@ -31,3 +31,31 @@ test("英文切换覆盖左侧能力与卡片", async () => {
   await app.keyboard.press("mod+l");
   await app.waitFor("Trip planner");
 });
+
+test("旅游规划：Top10、Day页签与换一换都可用", async () => {
+  const app = await open("./App.tsx");
+  await app.press("旅游规划");
+  await app.waitFor("你的 3 天武汉行程");
+  expect(app.texts()).toContain("Top 10 经典线路 · 点选即换");
+  await app.press("Day 2");
+  await app.press("换一换");
+  expect(app.texts()).toContain("浪漫赏花");
+});
+
+test("社区卡：空间/机制/加入三个场景切换", async () => {
+  const app = await open("./App.tsx");
+  await app.press("智民里 SPU 社区");
+  await app.waitFor("空间与服务");
+  await app.press("运行机制");
+  expect(app.texts()).toContain("AI 工坊组织人与智能体完成交付");
+  await app.press("怎么加入");
+  expect(app.texts()).toContain("考核后接单；具体流程以官网为准");
+});
+
+test("SAIG 卡：按身份切换内容", async () => {
+  const app = await open("./App.tsx");
+  await app.press("SAIG 比赛");
+  await app.waitFor("我是选手");
+  await app.press("我是观众");
+  expect(app.texts()).toContain("六大主题区，按容量分时预约");
+});

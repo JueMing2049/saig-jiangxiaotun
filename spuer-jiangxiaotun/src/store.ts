@@ -169,12 +169,70 @@ export function answer(q: string): Answer {
     const f = filters();
     let pool = ROUTES.filter((r) => f.season === "四季" || r.season === f.season || r.season === "四季");
     if (!pool.length) pool = ROUTES.slice();
-    const r = pool[(routeSeed() + q.length) % pool.length];
+    const named = ROUTES.find((r) => q.indexOf(r.name) >= 0 || q.toLowerCase().indexOf(r.en.toLowerCase()) >= 0);
+    const idx = named
+      ? ROUTES.indexOf(named)
+      : /(换一条|换一换|换一个|another)/i.test(q)
+        ? (routeSeed() + 1) % ROUTES.length
+        : routeSeed() % ROUTES.length;
+    const r = ROUTES[idx];
     const stops = r.stops.map((s, i) => `${i + 1}. ${s.name} · ${s.time} · ${s.cost}`).join("\n");
-    const head = t(l, `按 ${f.days} 天、${f.season}、预算${f.budget}配一条：${r.name}`, `For ${f.days} days / ${f.season}: ${r.en}`);
-    return { text: `${head}\n${stops}\n${t(l, "来源：手册线路攻略 P." + r.page + "；点「换一换」在同档内轮换。", "Source: Wuhan Tourism Handbook P." + r.page)}`, facts: FACTS.filter((x) => x.id === "wh.5a"), followups: ["这条路线多少钱", "换一条", "黄鹤楼怎么去"] };
+    const tips = r.tips.map((x) => "· " + x).join("\n");
+    const head = t(l, `${r.name}（手册线路攻略 P.${r.page}）：${r.tags.join(" / ")}`, `${r.en} (Handbook P.${r.page})`);
+    const detailed = /(详细|介绍|怎么玩|tips)/i.test(q);
+    return {
+      text: `${head}\n${stops}${detailed ? "\n" + t(l, "旅行要点：", "Tips: ") + "\n" + tips : ""}\n${t(l, "来源：手册线路攻略 P." + r.page, "Source: Wuhan Tourism Handbook P." + r.page)}`,
+      facts: FACTS.filter((x) => x.id === "wh.5a"),
+      followups: [t(l, "换一条路线", "Another route"), t(l, "这条路线多少钱", "How much"), t(l, "怎么去", "How to get there")],
+    };
   }
 
+  // SAIG：按用户身份分流，避免所有问题都回同一段介绍。
+  if (/(观众|来逛逛|观赛|spectator)/i.test(q)) {
+    return {
+      text: t(l, "观众：12.18–20 每天 10:00–20:00，江岸百年老街六大主题区按容量分时预约，碰卡进入，不做人脸识别。票价与开售时间尚未公布，官网登记开票提醒。", "Visitors: Dec 18–20, 10:00–20:00, six themed zones, timed entry by tap-card, no face recognition. Ticket price and sale date are not announced yet."),
+      facts: FACTS.filter((x) => x.id.startsWith("saig.")),
+      followups: [t(l, "票务与人脸", "Tickets"), t(l, "展区在哪", "Venue"), t(l, "Mark 印", "Mark Print")],
+      spec: { a2ui: "1.0", title: t(l, "观众 · 来逛逛", "Visitor · come and explore"), subtitle: "12.18–20 · 10:00–20:00", blocks: [
+        { type: "timeline", items: [
+          { time: "六大主题", title: t(l, "动手做 AI 作品", "Make your own AI work"), desc: t(l, "教育 / 生产力 / 生活 / 文娱 / 民生 / 未来产业", "Education, productivity, life, culture, care, future") },
+          { time: "12.19 13:00", title: t(l, "时间胶囊", "Time capsule"), desc: t(l, "给家人或一年后的自己留一段话", "Leave a message for family or your future self") },
+          { time: "12.20 09:30", title: t(l, "长者照护课", "Elder care class"), desc: t(l, "长者和家人一起学用 AI", "Learn AI with elders") },
+        ] },
+        { type: "link", items: [{ label: t(l, "官网登记开票提醒", "Register for ticket alerts"), url: "https://www.dlife.love/saig/", desc: "dlife.love/saig" }] },
+      ] },
+    };
+  }
+  if (/(出单|需求方|甲方|提交需求|buyer)/i.test(q)) {
+    return {
+      text: t(l, "出单方把一件真实的小事交出来当赛题：企业 AI 化与数据治理、AIGC 内容制作、个人智能体定制托管。选手自选、做完再选，按订单金额累加总分；被采用的订单另签合同，费用独立于奖金。", "Buyers submit real tasks in three categories: enterprise AI, AIGC content and personal agents. Makers pick orders, accumulate scores; accepted orders are contracted separately."),
+      facts: FACTS.filter((x) => x.id.startsWith("saig.")),
+      followups: [t(l, "怎么出单", "How to submit"), t(l, "联系方式", "Contact"), t(l, "比赛规则", "Rules")],
+      spec: { a2ui: "1.0", title: t(l, "出单方 · 把需求变成赛题", "Buyer · turn needs into orders"), subtitle: t(l, "不抽订单佣金 · 按结果验收", "No order commission · accepted by outcome"), blocks: [
+        { type: "timeline", items: [
+          { time: "①", title: t(l, "交需求", "Submit"), desc: t(l, "说清问题、验收标准与预算", "Problem, acceptance and budget") },
+          { time: "②", title: t(l, "现场接单", "Pick-up"), desc: t(l, "选手自选，做完再选", "Makers choose and repeat") },
+          { time: "③", title: t(l, "签约交付", "Contract"), desc: t(l, "费用独立于奖金", "Payment separate from prizes") },
+        ] },
+        { type: "link", items: [{ label: t(l, "打开官网 · 来出单", "Official site · submit an order"), url: "https://www.dlife.love/saig/", desc: "dlife.love/saig" }] },
+      ] },
+    };
+  }
+  if (/(摆摊|参展|小店|vendor)/i.test(q)) {
+    return {
+      text: t(l, "摆摊：黎黄陂路 100 多个摊位，一人公司和个体工商户可现场接单、当场交付；小店可接入智能体、加入兑换券；参展可带产品进主题区让观众亲手试。", "Vendors: 100+ booths on Lihuangpi Road; shops can join the agent and coupon network; exhibitors let visitors try products."),
+      facts: FACTS.filter((x) => x.id.startsWith("saig.")),
+      followups: [t(l, "小店加入", "Join as a shop"), t(l, "来帮忙", "Volunteer"), t(l, "联系方式", "Contact")],
+      spec: { a2ui: "1.0", title: t(l, "摆摊 / 参展 · 在老街开张", "Vendor · set up on the old street"), subtitle: t(l, "黎黄陂路 · 主题区 · 招聘会", "Old street, theme zones, hiring fair"), blocks: [
+        { type: "timeline", items: [
+          { time: "摆摊", title: "黎黄陂路", desc: t(l, "100+ 摊位直接面对客户", "100+ booths facing customers") },
+          { time: "小店", title: t(l, "碰一下智能体", "Tap an agent"), desc: t(l, "兑换券换当天指定商品", "Coupons for designated goods") },
+          { time: "参展", title: t(l, "主题区首发", "Theme zones"), desc: t(l, "产品试用与招聘会", "Trials and hiring fair") },
+        ] },
+        { type: "link", items: [{ label: t(l, "官网 · 来摆摊 / 参展", "Official site · vendor"), url: "https://www.dlife.love/saig/", desc: "dlife.love/saig" }] },
+      ] },
+    };
+  }
   if (/(报名|比赛|saig|大赛|赛程|签到|场地|地铁|票)/i.test(lower)) {
     return {
       text: t(l, "SAIG 2026：12 月 18–20 日在武汉江岸举行，线下赛两天共 16 小时；108 位选手，总奖池 US$100 万。主会场在智民里，地铁江汉路站／大智路站可达。", "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan: 108 makers, 16 hours, US$1M. Venue: Zhiminli."),
@@ -213,6 +271,37 @@ export function answer(q: string): Answer {
     return { text: t(l, "FDE 要同时满足四条件：供应方雇佣、嵌入客户现场、亲手写生产代码、对业务指标负责并回流产品。缺一条就变成内部团队／远程交付／售前／驻场外包。", "FDE requires four conditions at once: supplier-employed, embedded, writing production code, accountable for metrics."), facts: FACTS.filter((x) => x.id.startsWith("fde.")), followups: ["怎么算 FDE", "交付成本", "五步回路"] };
   }
 
+  // 社区：空间 / 机制 / 加入三条路径，避免同一段话反复出现。
+  if (/(怎么走|地铁|交通|地址|周边|吃什么|空间|展厅|工坊在哪)/i.test(q)) {
+    return {
+      text: t(l, "智民里在汉口历史风貌区，地铁江汉路站（2、6 号线）或大智路站（1、6 号线）可达。共享展厅与工坊在同层；附近山海关路、兰陵路过早，万松园宵夜。", "Zhiminli is in the Hankou historic district, reachable via Jianghan Road or Dazhi Road metro. Showroom and workshop are on one level; nearby breakfast and late-night streets."),
+      facts: FACTS.filter((x) => x.id.startsWith("community.") || x.id === "zhiminli.geom"),
+      followups: [t(l, "社区机制", "Mechanism"), t(l, "社区怎么加入", "How to join"), t(l, "SAIG 场地", "Venue")],
+      spec: { a2ui: "1.0", title: t(l, "智民里 · 空间与服务", "Zhiminli · space & services"), subtitle: t(l, "6 栋文物 · 3.7 公里街区", "Six heritage buildings · 3.7 km"), blocks: [
+        { type: "stats", items: [{ value: "6", label: t(l, "栋文物", "buildings") }, { value: "3.7", label: t(l, "公里街区", "km street") }, { value: "2", label: t(l, "条地铁线可达", "metro lines") }] },
+        { type: "timeline", items: [
+          { time: "地铁", title: t(l, "江汉路 / 大智路", "Jianghan Rd / Dazhi Rd"), desc: t(l, "2、6 号线 / 1、6 号线", "Lines 2/6 or 1/6") },
+          { time: "空间", title: t(l, "共享展厅与工坊", "Showroom & workshop"), desc: t(l, "见客户、组队、共同交付", "Meet clients, team up, deliver") },
+          { time: "周边", title: t(l, "过早与宵夜", "Breakfast & late night"), desc: t(l, "山海关路、兰陵路、万松园", "Shanhaiguan Rd, Lanling Rd, Wansongyuan") },
+        ] },
+      ] },
+    };
+  }
+  if (/(加入|入驻|报名社区|怎么成为|how to join)/i.test(q)) {
+    return {
+      text: t(l, "官网列出「来帮忙」「来合作」「小店加入」等入口；具体加入流程资料里没有写，建议通过官网或赛事页登记，或邮件 developer@markyin.com 咨询。", "The official site lists volunteer, partner and shop entries. The exact joining process is not in the sources; use the site or email developer@markyin.com."),
+      facts: FACTS.filter((x) => x.id.startsWith("community.")),
+      followups: [t(l, "智民里怎么走", "How to get there"), t(l, "社区机制", "Mechanism"), t(l, "联系方式", "Contact")],
+      spec: { a2ui: "1.0", title: t(l, "怎么加入 SPU 社区", "How to join the community"), subtitle: t(l, "从看到、学到，到接真实订单", "See it, learn it, deliver"), blocks: [
+        { type: "timeline", items: [
+          { time: "①", title: t(l, "看入口", "Find an entry"), desc: t(l, "来帮忙 / 来合作 / 小店加入", "Volunteer / partner / shop") },
+          { time: "②", title: t(l, "参加赛事或公开课", "Join an event"), desc: t(l, "以真实订单为教材", "Real orders as curriculum") },
+          { time: "③", title: t(l, "考核后接单", "Get assessed"), desc: t(l, "具体流程以官网为准", "Follow the official site") },
+        ] },
+        { type: "link", items: [{ label: t(l, "打开官网 · 来合作", "Official site · partner"), url: "https://www.dlife.love/saig/", desc: "developer@markyin.com" }] },
+      ] },
+    };
+  }
   if (/(社区|智民里|光谷|工坊|入驻)/i.test(lower)) {
     return { text: t(l, "数命SPU社区在江岸智民里与光谷创新天地，合计近 8000 平方米。智民里讲空间：6 栋文物、3.7 公里街区、共享工坊与创居模式；社区机制讲订单即教材、AI 工坊、以订单养才。", "The SPU Community spans Zhiminli and Optics Valley, nearly 8,000 m². Zhiminli is the space; the community runs on real orders."), facts: FACTS.filter((x) => x.id.startsWith("community.") || x.id === "zhiminli.geom"), followups: ["智民里怎么走", "社区怎么加入", "周边吃什么"] };
   }
