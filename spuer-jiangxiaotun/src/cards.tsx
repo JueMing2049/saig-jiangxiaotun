@@ -70,7 +70,7 @@ export function RoutesCard() {
         <CarouselPagination>
           <Each of={ROUTES}>
             {(_, i) => <CarouselPaginationItem index={i()}>
-              <View class={`h-1.5 rounded-full ${i() === index() ? "w-6 bg-primary" : "w-1.5 bg-muted"}`} />
+              <View class={`h-3 rounded-full ${i() === index() ? "w-12 bg-primary" : "w-3 bg-muted-foreground/40"}`} />
             </CarouselPaginationItem>}
           </Each>
         </CarouselPagination>

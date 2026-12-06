@@ -69,10 +69,10 @@ export function EvidenceTag(props: { facts?: Fact[] }) {
   const facts = props.facts ?? [];
   if (!facts.length) return <View />;
   return (
-    <View style={enter ? enter.style : undefined} class="mt-2 gap-1 rounded-xl border border-border/60 bg-card/60 p-2">
-      <Button onPress={() => open.update((v) => !v)} class="self-start flex-row items-center gap-1.5 rounded-md px-1 py-1 transition-colors duration-150 hover:bg-muted active:opacity-80 motion-reduce:transition-none">
-        <Decoration src={ringsIcon} class="h-3.5 w-3.5 opacity-70" />
-        <Text class="text-xs text-muted-foreground">{t(lang(), "证据", "Source")} {facts.length} · {facts[0].source}</Text>
+    <View style={enter ? enter.style : undefined} class="mt-3 gap-1 rounded-xl border border-border bg-card/80 p-3 shadow-sm">
+      <Button onPress={() => open.update((v) => !v)} class="self-start flex-row items-center gap-2 rounded-lg px-2 py-1.5 transition-colors duration-150 hover:bg-muted active:opacity-80 motion-reduce:transition-none">
+        <Decoration src={ringsIcon} class="h-4 w-4 opacity-80" />
+        <Text class="text-sm font-medium text-foreground">{t(lang(), "证据", "Source")} {facts.length} · {facts[0].source}</Text>
       </Button>
       <If when={open()}>
         <View class="gap-1 rounded-md border border-border bg-background p-3">
