@@ -64,3 +64,6 @@ desktop.ini
 .chrome-debug/
 jiangxiaotun-promo/
 .chrome-debug*/
+.facts/
+.sources/
+.merge_facts.py

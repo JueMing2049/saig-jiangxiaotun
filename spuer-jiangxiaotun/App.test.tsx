@@ -83,3 +83,12 @@ test("数命科技：BIWEN 演示可运行", async () => {
   await app.press("BIWEN 演示");
   expect(app.texts()).toContain("③ 三段验收：技术交付 / 流程变化 / 业务指标");
 });
+
+test("BDS 是什么不再被导向 SPU 卡", async () => {
+  const app = await open("./App.tsx");
+  await app.press("SPU 个体单元");
+  await app.waitFor("四层进化坐标");
+  await app.press("BDS 是什么");
+  expect(app.texts()).toContain("BDS · 基础认知");
+  expect(app.texts()).not.toContain("SPU · 个体单元");
+});

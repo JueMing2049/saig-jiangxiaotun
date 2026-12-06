@@ -268,7 +268,7 @@ export function answer(q: string): Answer {
     };
   }
 
-  if (/(spu|超级个体|是什么|what is)/i.test(lower)) {
+  if (/(spu|超级个体|个体单元|super person)/i.test(lower)) {
     return {
       text: t(l, "SPU 是 AI 时代最小价值创造单元：一个人加 AI，就是一个完整的生产单元。五项能力缺一不可，其中承担责任最难替代。", "SPU is the smallest value-creating unit: one person plus AI. Five abilities, with responsibility the hardest to replace."),
       facts: FACTS.filter((x) => x.id.startsWith("spu.")),
@@ -281,8 +281,21 @@ export function answer(q: string): Answer {
     };
   }
 
-  if (/(bds|基础认知|认知层)/i.test(lower)) {
-    return { text: t(l, "BDS 是基础认知层，判据只有一句：知道自己能用 AI 做什么。它不是组织，也不是职位，而是一种认知状态。", "BDS is the awareness layer: knowing what you can hand to AI. It is a state of mind, not a job title."), facts: FACTS.filter((x) => x.id === "bds.def"), followups: ["SPU 是什么", "怎么开始", "OPX 五级"] };
+  if (/(bds|基础认知|认知层|awareness)/i.test(lower)) {
+    return {
+      text: t(l, "BDS 是基础认知层，判据只有一句：知道自己能用 AI 做什么。它不是组织，也不是职位，而是一种认知状态。", "BDS is the awareness layer: knowing what you can hand to AI. It is a state of mind, not a job title."),
+      facts: FACTS.filter((x) => x.id.startsWith("bds.")),
+      followups: [t(l, "SPU 是什么", "What is SPU"), t(l, "怎么开始", "How to start"), t(l, "OPX 五级", "OPX levels")],
+      spec: { a2ui: "1.0", title: t(l, "BDS · 基础认知", "BDS · awareness"), subtitle: t(l, "知道自己能用 AI 做什么", "Know what to hand to AI"), blocks: [
+        { type: "stats", items: [{ value: "01", label: t(l, "四层起点", "layer one") }, { value: "3", label: t(l, "类任务分拣", "task buckets") }] },
+        { type: "list", items: [
+          t(l, "可交给 AI：找资料、整理表格、写初稿、润色", "AI can: find, organize, draft, polish"),
+          t(l, "必须自己来：定目标、拍板、承担责任", "You must: decide and own"),
+          t(l, "不是组织，不是职位，是一种认知状态", "Not a role, not an organization"),
+        ] },
+        { type: "quote", text: t(l, "不知道什么能交给 AI，后面三层都无从谈起。", "Without this, the upper three layers cannot start.") },
+      ] },
+    };
   }
 
   if (/(opx|ope|opc|opg|级别|第几级)/i.test(lower)) {
