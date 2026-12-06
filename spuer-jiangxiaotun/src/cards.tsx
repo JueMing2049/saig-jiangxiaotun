@@ -1,5 +1,5 @@
 import { Scroll, Text, View, signal } from "nsh";
-import { Button, Carousel, CarouselContent, CarouselItem, CarouselPagination, CarouselPaginationItem } from "nsh/base";
+import { Button } from "nsh/base";
 import { Card, EvidenceTag, LinkButton, Pill } from "./ui";
 import {
   FACTS, LAYERS, OPX_LEVELS, PRODUCTS, ROUTES, STOP_EN, TIPS_EN, PRODUCT_EN, LAYER_DETAIL_EN, enLabel, t,
@@ -49,32 +49,57 @@ export function WuhanCard() {
 
 export function RoutesCard() {
   const index = signal(0);
+  const scroller = signal<any>(null);
+  const step = 312;
+  const go = (i: number) => {
+    const next = Math.max(0, Math.min(ROUTES.length - 1, i));
+    index.set(next);
+    const ref = scroller();
+    if (ref) ref.scrollTo({ x: next * step, animated: true });
+  };
   return (
-    <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "左右滑动 · 点卡片看这条路线怎么走", "Swipe · tap a card for details")}>
-      <Carousel index={index()} onChange={({ index: i }) => index.set(i)} style={{ gap: 12 }}>
-        <CarouselContent style={{ height: 190 }}>
-          <Each of={ROUTES}>
-            {(r) => <CarouselItem style={{ width: "100%" }}>
-              <Button onPress={() => send(lang() === "zh" ? `详细介绍${r().name}这条路线` : `Tell me about the ${r().en} route`)} class="h-full w-full flex-col items-start gap-2 rounded-2xl border border-border/60 bg-card p-6 text-left active:opacity-80">
-                <View class="w-full flex-row items-center justify-between">
-                  <Text class="text-xl font-semibold text-foreground">{lang() === "zh" ? r().name : r().en}</Text>
-                  <Text class="text-sm text-muted-foreground">P.{r().page}</Text>
+    <Card title={t(lang(), "Top 10 经典线路", "Top 10 classic routes")} subtitle={t(lang(), "左右滑动或点箭头 · 点卡片看完整路线", "Swipe or use arrows · tap a card for details")}>
+      <View class="flex-row items-center justify-between">
+        <Text class="text-sm text-muted-foreground">{t(lang(), "手册线路攻略", "Handbook routes")}</Text>
+        <View class="flex-row items-center gap-2">
+          <Button onPress={() => go(index() - 1)} class="h-8 w-8 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
+            <Text class="text-base text-foreground">‹</Text>
+          </Button>
+          <Text class="text-sm font-medium text-foreground">{String(index() + 1).padStart(2, "0")} / {ROUTES.length}</Text>
+          <Button onPress={() => go(index() + 1)} class="h-8 w-8 items-center justify-center rounded-full border border-border bg-card active:opacity-70">
+            <Text class="text-base text-foreground">›</Text>
+          </Button>
+        </View>
+      </View>
+      <Scroll ref={scroller as any} horizontal style={{ width: "100%" }}>
+        <View class="flex-row gap-3 px-3">
+          <Each of={ROUTES} key={(r) => r.id}>
+            {(r, i) => <Button
+              onPress={() => send(lang() === "zh" ? `详细介绍${r().name}这条路线` : `Tell me about the ${r().en} route`)}
+              style={{ width: 300, height: 176, minWidth: 300 }}
+              class="flex-col items-start gap-2 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-sm transition-all active:scale-[0.98] active:opacity-80"
+            >
+              <View class="w-full flex-row items-center justify-between">
+                <View class="flex-row items-center gap-2">
+                  <View class="h-7 w-7 items-center justify-center rounded-lg bg-primary/12"><Text class="text-xs font-semibold text-primary">{String(i() + 1).padStart(2, "0")}</Text></View>
+                  <Text class="text-lg font-semibold text-foreground">{lang() === "zh" ? r().name : r().en}</Text>
                 </View>
-                <Text class="text-sm text-muted-foreground">{r().tags.join(" · ")}</Text>
-                <Text class="text-base leading-7 text-foreground">{r().stops.slice(0, 3).map((x) => x.name).join(" → ")}</Text>
-                <Text class="text-sm text-primary">{t(lang(), "点这张卡，看完整路线 →", "Tap for the full route →")}</Text>
-              </Button>
-            </CarouselItem>}
+                <Text class="text-xs text-muted-foreground">P.{r().page}</Text>
+              </View>
+              <Text class="text-sm text-muted-foreground">{r().tags.join(" · ")}</Text>
+              <Text style={{ numberOfLines: 2 }} class="text-base leading-6 text-foreground">{r().stops.slice(0, 3).map((x) => x.name).join(" → ")}</Text>
+              <Text class="text-sm font-medium text-primary">{t(lang(), "看完整路线 →", "See the full route →")}</Text>
+            </Button>}
           </Each>
-        </CarouselContent>
-        <CarouselPagination>
-          <Each of={ROUTES}>
-            {(_, i) => <CarouselPaginationItem index={i()}>
-              <View class={`h-3 rounded-full ${i() === index() ? "w-12 bg-primary" : "w-3 bg-muted-foreground/40"}`} />
-            </CarouselPaginationItem>}
-          </Each>
-        </CarouselPagination>
-      </Carousel>
+        </View>
+      </Scroll>
+      <View class="flex-row items-center gap-1.5">
+        <Each of={ROUTES} key={(r) => r.id}>
+          {(r, i) => <Button onPress={() => go(i())} class="flex-1 py-1 active:opacity-70">
+            <View class={`h-1.5 w-full rounded-full ${i() === index() ? "bg-primary" : "bg-muted"}`} />
+          </Button>}
+        </Each>
+      </View>
       <EvidenceTag facts={[FACTS.find((x) => x.id === "wh.5a")!]} />
     </Card>
   );
