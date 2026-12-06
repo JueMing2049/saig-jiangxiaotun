@@ -14,12 +14,20 @@
 | 功能开发 | 完成；回归测试 **11/11** 通过 |
 | 表现层 | 完成：双主题、江城插画底图、玻璃卡、生成图标、A2UI 渲染 |
 | 模型 | 已接入 `deepseek-v4.1-flash`（BYOK，默认关闭，失败回落本地规则） |
-| 公网发布 | 见对话中给出的分享链接 |
+| 公网发布 | 已上线，分享链接见下方「在线体验」 |
 
 文档入口：
 - [开发文档 DEVELOPMENT.md](./DEVELOPMENT.md)：影响地图、故事地图、验收契约
 - [设计规范 DESIGN.md](./spuer-jiangxiaotun/DESIGN.md)：视觉语言、双主题 token、动效清单、迭代记录
 - [前期讨论稿 v0.2](./【方案】SPUer·江小豚-前期讨论稿-v0.1.html)：需求解构与辩证审查
+
+---
+
+## 在线体验
+
+<https://jiangxiaotun-receptionist-46280.app.workbuddy.host/?sharecode=UR22Y5Q7Z5>
+
+> 说明：公网版本未预置 API Key，默认走本地证据规则；如需真实模型回答，在应用内「设置」中填入自己的 Key（只存本机）。
 
 ---
 
