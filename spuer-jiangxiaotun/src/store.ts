@@ -141,7 +141,7 @@ export function send(text: string): void {
     const res = answer(q);
     const kind: MsgKind | undefined = /(行程|路线|几天|trip|route|itinerary)/i.test(q) ? "itinerary" : undefined;
     const remote = await modelReply(q);
-    pushBot(remote ? remote.text : res.text, res.facts, kind, remote ? remote.spec : undefined);
+    pushBot(remote ? remote.text : res.text, res.facts, kind, remote ? remote.spec : res.spec);
     followups.set(res.followups ?? defaultFollowups());
     thinking.set(false);
     void Storage.setItem("jxt.chat", JSON.stringify(messages().slice(-40)));
@@ -158,7 +158,7 @@ function defaultFollowups(): string[] {
   return ["介绍武汉", "3天行程", "SPU是什么"];
 }
 
-export interface Answer { text: string; facts?: Fact[]; followups?: string[] }
+export interface Answer { text: string; facts?: Fact[]; followups?: string[]; spec?: A2UISpec }
 
 export function answer(q: string): Answer {
   const lower = q.toLowerCase();
@@ -176,7 +176,25 @@ export function answer(q: string): Answer {
   }
 
   if (/(报名|比赛|saig|大赛|赛程|签到|场地|地铁|票)/i.test(lower)) {
-    return { text: t(l, "SAIG 2026：12 月 18–20 日在武汉江岸举行，线下赛两天共 16 小时（每天 10:00–18:00）；108 位选手，总奖池 US$100 万。主会场在智民里，地铁江汉路站／大智路站可达。报名与开票状态以官网 dlife.love 最新公告为准（资料抓取 2026-12-05）。", "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan: 108 participants, 16 hours, US$1M. Venue: Zhiminli. Check dlife.love for the latest registration status."), facts: FACTS.filter((x) => x.id.startsWith("saig.")), followups: ["比赛哪天", "在哪个场地", "怎么报名"] };
+    return {
+      text: t(l, "SAIG 2026：12 月 18–20 日在武汉江岸举行，线下赛两天共 16 小时；108 位选手，总奖池 US$100 万。主会场在智民里，地铁江汉路站／大智路站可达。", "SAIG 2026 runs Dec 18–20 in Jiang'an, Wuhan: 108 makers, 16 hours, US$1M. Venue: Zhiminli."),
+      facts: FACTS.filter((x) => x.id.startsWith("saig.")),
+      followups: ["比赛哪天", "在哪个场地", "怎么报名"],
+      spec: {
+        a2ui: "1.0",
+        title: t(l, "SAIG 2026 · 参赛入口", "SAIG 2026 · Entry"),
+        subtitle: t(l, "报名与最新公告以官网为准", "Registration and updates on the official site"),
+        blocks: [
+          { type: "stats", items: [
+            { value: "12.18–20", label: t(l, "线下赛", "On-site") },
+            { value: "108", label: t(l, "位选手", "makers") },
+            { value: "US$1M", label: t(l, "总奖池", "prize pool") },
+          ] },
+          { type: "link", items: [{ label: t(l, "打开 SAIG 官网报名 / 看公告", "Open SAIG official site"), url: "https://www.dlife.love/saig/", desc: t(l, "报名入口、赛程、票务与 FAQ", "Registration, schedule, tickets and FAQ") }] },
+          { type: "source", items: [{ name: "SAIG 官网", page: "dlife.love" }] },
+        ],
+      },
+    };
   }
 
   if (/(spu|超级个体|是什么|what is)/i.test(lower)) {
@@ -210,10 +228,45 @@ export function answer(q: string): Answer {
   // 关键词命中事实
   const hit = FACTS.filter((f) => f.keywords.some((k) => lower.indexOf(k.toLowerCase()) >= 0));
   if (hit.length) {
-    return { text: l === "zh" ? hit.slice(0, 3).map((f) => f.zh).join("\n") : hit.slice(0, 3).map((f) => f.en).join("\n"), facts: hit.slice(0, 3), followups: ["再问一层", "换个问法", "看资料来源"] };
+    const picked = hit.slice(0, 3);
+  const text = l === "zh" ? picked.map((f) => f.zh).join("\n") : picked.map((f) => f.en).join("\n");
+  const urls: { label: string; url: string; desc?: string }[] = [];
+  for (const f of picked) {
+    for (const u of (f.zh.match(/https?:\/\/[^\s，。)）]+/g) ?? [])) {
+      const clean = u.replace(/[.,;]$/, "");
+      if (!urls.some((x) => x.url === clean)) urls.push({ label: clean.replace(/^https?:\/\//, ""), url: clean });
+    }
+  }
+  return {
+    text,
+    facts: picked,
+    followups: ["再问一层", "换个问法", "看资料来源"],
+    spec: {
+      a2ui: "1.0",
+      title: t(l, "小豚查到了这些", "What Xiaotun found"),
+      subtitle: t(l, "以下每条都可追溯", "Every line is traceable"),
+      blocks: (() => {
+        const blocks: A2UISpec["blocks"] = [{ type: "text", text }];
+        if (urls.length) blocks.push({ type: "link", items: urls.map((u) => ({ label: u.label, url: u.url, desc: u.desc ?? "" })) });
+        blocks.push({ type: "source", items: picked.map((f) => ({ name: f.source, page: f.page ?? "" })) });
+        return blocks;
+      })(),
+    },
+  };
   }
 
-  return { text: t(l, "这几份资料里没有写这个问题。你可以换个说法，或者点上方入口看武汉、社区、行程与 SAIG 的已有内容。", "These sources do not cover that question. Try one of the four entries above, or ask about Wuhan, the community, trips or SAIG.") };
+  return {
+    text: t(l, "这几份资料里没有写这个问题。你可以换个说法，或者到 SAIG 官网查最新公告。", "These sources do not cover that question. Try another phrasing, or check the SAIG official site."),
+    spec: {
+      a2ui: "1.0",
+      title: t(l, "去官网找答案", "Find it on the official site"),
+      subtitle: t(l, "资料里没有的部分，官网可能有更新", "The official site may have newer details"),
+      blocks: [
+        { type: "text", text: t(l, "赛事报名、开票与日程以官网公告为准。", "Registration, tickets and schedule follow the official announcements.") },
+        { type: "link", items: [{ label: "dlife.love", url: "https://www.dlife.love/", desc: t(l, "SAIG 数命 SPU 国际 AI 大赛官网", "SAIG official site") }] },
+      ],
+    },
+  };
 }
 
 export function quickQuestions(): string[] {

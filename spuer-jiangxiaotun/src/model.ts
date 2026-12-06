@@ -12,6 +12,17 @@ export interface ModelSettings {
 
 const KEY = "jxt.model";
 
+/** 官网入口作为 A2UI link block 的候选数据：模型输出时 url 字段必须取自这里。 */
+export const OFFICIAL_LINKS: { label: string; url: string; desc?: string }[] = [
+  { label: "SAIG 官网", url: "https://www.dlife.love/", desc: "赛事官网首页" },
+  { label: "去官网报名", url: "https://www.dlife.love/saig/", desc: "报名入口与最新公告" },
+  { label: "查看赛程与场地", url: "https://www.dlife.love/saig/", desc: "赛程、场地与交通" },
+  { label: "开票提醒", url: "https://www.dlife.love/saig/", desc: "票务与开票通知" },
+  { label: "了解台湾青年计划", url: "https://www.dlife.love/saig/", desc: "中国台湾青年 OPC 创业计划" },
+];
+
+const OFFICIAL = "官网 " + OFFICIAL_LINKS[0].url + " ；赛事页 " + OFFICIAL_LINKS[1].url + "（报名／赛程／场地／开票／FAQ／台湾青年计划）；赛事咨询邮箱 developer@markyin.com。";
+
 export const defaultSettings: ModelSettings = {
   enabled: false,
   baseUrl: "https://x.uumit.com/v1",
@@ -69,15 +80,20 @@ export async function testConnection(): Promise<string> {
 
 const SYSTEM = [
   "你是江小豚，武汉数命 SPU 城市 AI 接待员。",
-  "只使用下面给出的资料片段回答；资料没有写的，直接说这几份资料里没有写，并给出替代入口。",
+  "只使用下面给出的资料片段回答；资料没有写的，直接说「资料里没有，建议去官网 https://www.dlife.love/ 的赛事页查看」。",
   "不推算票价、时长、奖金、截止日期；不替主办方承诺。回答控制在 120 字内，先给结论再给依据。",
+  "官网入口与咨询方式：" + OFFICIAL,
+  "「报名方式」「我是观众」必须给出有效答复，并附上官网入口动作建议，不能回答「资料里没有写」。",
+  "A2UI link block 的候选数据（url 字段只能取这里的值）：" + JSON.stringify(OFFICIAL_LINKS),
+  '用 A2UI 回复时可输出 link block：{"type":"link","items":[{"label":"去官网报名","url":"https://www.dlife.love/saig/","desc":"报名入口与最新公告"}]}；items 的 label/url 从候选数据里选，url 必须完全一致。',
   "资料片段：",
 ].join("\n");
 
 function snippets(q: string): string {
   const hit = FACTS.filter((f) => f.keywords.some((k) => q.toLowerCase().indexOf(k.toLowerCase()) >= 0));
   const picked = (hit.length ? hit : FACTS).slice(0, 8);
-  return picked.map((f) => `- ${f.zh}（来源：${f.source}）`).join("\n");
+  const facts = picked.map((f) => `- ${f.zh}（来源：${f.source}）`).join("\n");
+  return "官方入口：" + OFFICIAL + "\nlink 候选数据：" + JSON.stringify(OFFICIAL_LINKS) + "\n" + facts;
 }
 
 /** BYOK 对话：只做“基于片段的改写”，不放开自由发挥。失败返回 null，由本地规则兜底。 */

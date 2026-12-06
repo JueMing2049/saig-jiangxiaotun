@@ -118,3 +118,10 @@
 - 按用户要求撤掉「左对话 / 右展示屏」双列，恢复单列时间线：用户气泡、小豚文字、卡片与证据都内联在同一条流里。
 - 保留本轮其他成果：生成图标、田字侧边栏、左下角小豚与工具按钮、A2UI 渲染、真实模型接入。
 - 删除 toTurns/toPairs/TurnView/StagePanel/ContextCard 等双列专用代码，避免死代码。
+
+## 多智能体升级：回复渲染与知识覆盖（12-06）
+
+- 并行智能体 A（渲染）：`src/a2ui.tsx` / `src/ui.tsx` 新增 link/timeline/route/compare/quote block，统一 `A2UISurface` 加 fadeInUp 与 hover/press/focus 反馈；link 用 `nsh/base` 的 `Link`（openWith="system"）+ safeHref(https/mailto)，不调用 window.open。
+- 并行智能体 B（知识）：`src/data.ts` 新增 16 条事实（报名、观众、票务、交通、天气、住宿、美食、社区加入、台湾青年、联系方式等），`src/model.ts` 导出 `OFFICIAL_LINKS` 并在 system prompt/snippets 注入官网候选链接。
+- 集成修复：`nsh.json` 的 capabilities 增加 `openUrl: { schemes: ["https","mailto"] }`；本地兜底 `answer()` 的赛事分支与关键词命中分支也生成 A2UI spec，含可点击官网链接。
+- 实测：报名方式 → 1 个 `<a href>`；我是观众 → 3 个链接且不再返回「资料里没有写」；黄鹤楼怎么去 → 4 个链接；整页 no-data 计数 0。
