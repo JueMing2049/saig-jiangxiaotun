@@ -256,7 +256,16 @@ export function answer(q: string): Answer {
   }
 
   if (/(spu|超级个体|是什么|what is)/i.test(lower)) {
-    return { text: t(l, "SPU 是 AI 时代最小价值创造单元：一个人加 AI，就是一个完整的生产单元。它强调五项能力——独立判断、调用 AI、组织任务、完成交付、承担责任。", "SPU is the smallest value-creating unit in the AI era: one person plus AI, with five abilities: judge, use AI, organize, deliver and own the result."), facts: FACTS.filter((x) => x.id.startsWith("spu.")), followups: ["BDS 是什么", "OPX 五级", "FDE 四条件"] };
+    return {
+      text: t(l, "SPU 是 AI 时代最小价值创造单元：一个人加 AI，就是一个完整的生产单元。五项能力缺一不可，其中承担责任最难替代。", "SPU is the smallest value-creating unit: one person plus AI. Five abilities, with responsibility the hardest to replace."),
+      facts: FACTS.filter((x) => x.id.startsWith("spu.")),
+      followups: [t(l, "BDS 是什么", "What is BDS"), t(l, "OPX 五级", "OPX levels"), t(l, "FDE 四条件", "FDE conditions")],
+      spec: { a2ui: "1.0", title: t(l, "SPU · 个体单元", "SPU · individual unit"), subtitle: "U = P^S · " + t(l, "五项能力", "five abilities"), blocks: [
+        { type: "stats", items: [{ value: "5", label: t(l, "项核心能力", "core abilities") }, { value: "U=P^S", label: t(l, "价值公式", "value formula") }] },
+        { type: "list", items: [t(l, "独立判断", "Judge independently"), t(l, "调用 AI", "Use AI"), t(l, "组织任务", "Organize tasks"), t(l, "完成交付", "Deliver"), t(l, "承担责任", "Own the result")] },
+        { type: "quote", text: t(l, "P 大于 1 时，S 才放大价值；P 小于 1 时，S 越大价值越接近零。", "Only when P > 1 does S multiply value.") },
+      ] },
+    };
   }
 
   if (/(bds|基础认知|认知层)/i.test(lower)) {
@@ -264,11 +273,38 @@ export function answer(q: string): Answer {
   }
 
   if (/(opx|ope|opc|opg|级别|第几级)/i.test(lower)) {
-    return { text: t(l, "OPX 五级按责任半径判：OPE 一人经营体 → OPT 一人团队 → OPD 一人部门 → OPC 一人公司 → OPG 一人集团。法人主体是分水岭，决定你能申请什么，不决定你能交付什么。", "OPX has five levels by responsibility radius: OPE → OPT → OPD → OPC → OPG. Incorporation changes what you can apply for, not what you can deliver."), facts: FACTS.filter((x) => x.id.startsWith("opx.")), followups: ["我能申请什么", "法人分水岭", "FDE 四条件"] };
+    return {
+      text: t(l, "OPX 五级只按责任半径判：停下来有没有收入、能不能替小组交结果、有没有部门预算、是否法人主体、离开两周是否照转。法人主体是分水岭，不是升级按钮。", "OPX has five levels by responsibility radius. Incorporation is a watershed, not an upgrade button."),
+      facts: FACTS.filter((x) => x.id.startsWith("opx.")),
+      followups: [t(l, "我能申请什么", "What can I apply for"), t(l, "法人分水岭", "Incorporation"), t(l, "FDE 四条件", "FDE conditions")],
+      spec: { a2ui: "1.0", title: "OPX · " + t(l, "组织形态五级刻度", "five levels"), subtitle: t(l, "按序问，第一个「是」即停", "Ask in order; stop at the first yes"), blocks: [
+        { type: "timeline", items: [
+          { time: "OPE", title: t(l, "一人经营体", "One-person business"), desc: t(l, "停下来两周就没有收入？", "No income if you stop for two weeks?") },
+          { time: "OPT", title: t(l, "一人团队", "One-person team"), desc: t(l, "能替一个小组交出结果？", "Can deliver for a small team?") },
+          { time: "OPD", title: t(l, "一人部门", "One-person department"), desc: t(l, "有必须负责的预算？（无公开案例）", "Own a department budget?") },
+          { time: "OPC", title: t(l, "一人公司", "One-person company"), desc: t(l, "合同上盖章的是公司？", "Does the company sign the contract?") },
+          { time: "OPG", title: t(l, "一人集团", "One-person group"), desc: t(l, "离开两周业务照转？（无公开案例）", "Runs without you for two weeks?") },
+        ] },
+        { type: "quote", text: t(l, "OPE 不失败，OPG 不高级；注册主体决定能申请什么，不决定能交付什么。", "OPE is not failure, OPG is not superior.") },
+      ] },
+    };
   }
 
   if (/(fde|交付|驻场|外包)/i.test(lower)) {
-    return { text: t(l, "FDE 要同时满足四条件：供应方雇佣、嵌入客户现场、亲手写生产代码、对业务指标负责并回流产品。缺一条就变成内部团队／远程交付／售前／驻场外包。", "FDE requires four conditions at once: supplier-employed, embedded, writing production code, accountable for metrics."), facts: FACTS.filter((x) => x.id.startsWith("fde.")), followups: ["怎么算 FDE", "交付成本", "五步回路"] };
+    return {
+      text: t(l, "FDE 要同时满足四条件：供应方雇佣、嵌入客户现场、亲手写生产代码、对业务指标负责并回流产品。缺一条就降级成另一种生意。", "FDE needs four conditions at once. Miss one and it becomes another kind of business."),
+      facts: FACTS.filter((x) => x.id.startsWith("fde.")),
+      followups: [t(l, "怎么算 FDE", "What counts as FDE"), t(l, "交付成本", "Delivery cost"), t(l, "五步回路", "Five-step loop")],
+      spec: { a2ui: "1.0", title: t(l, "FDE · 交付形态", "FDE · delivery"), subtitle: t(l, "四条件同时成立才算", "All four conditions must hold"), blocks: [
+        { type: "timeline", items: [
+          { time: "①", title: t(l, "雇佣", "Employment"), desc: t(l, "由供应方派出，不是客户自招", "Sent by the supplier, not hired by the client") },
+          { time: "②", title: t(l, "现场", "On site"), desc: t(l, "嵌入客户的系统、数据与流程", "Embedded in systems, data and workflow") },
+          { time: "③", title: t(l, "写码", "Code"), desc: t(l, "亲手写生产代码，不是画架构图", "Write production code yourself") },
+          { time: "④", title: t(l, "担责", "Accountability"), desc: t(l, "对业务指标负责并把问题带回产品", "Own metrics and feed problems back") },
+        ] },
+        { type: "quote", text: t(l, "交付成本不降，FDE 就只是更贵的外包；第二单要同行业，不是更大。", "If delivery cost never falls, FDE is just pricier outsourcing.") },
+      ] },
+    };
   }
 
   // 社区：空间 / 机制 / 加入三条路径，避免同一段话反复出现。
@@ -307,11 +343,37 @@ export function answer(q: string): Answer {
   }
 
   if (/(mark|卡片|文物|博物馆|数字人|印)/i.test(lower)) {
-    return { text: t(l, "Mark 印：手机碰一下唤起文物数字人。约 230 万张、90 万用户，95% 销往北美，单张 30 美元，服务全球 300 多家博物馆。它只记录，不评判。", "Mark Print wakes a cultural-relic guide with a tap: ~2.3M cards, 300+ museums. It records without judging."), facts: FACTS.filter((x) => x.id === "dl.mark"), followups: ["Mark 印怎么用", "多少钱", "在哪买"] };
+    return {
+      text: t(l, "Mark 印：手机碰一下唤起文物数字人；约 230 万张、90 万用户、95% 销往北美。它只记录，不评判。购买渠道资料里没有写，建议到官网或博物馆渠道查询。", "Mark Print wakes a cultural-relic guide with a tap. It records without judging."),
+      facts: FACTS.filter((x) => x.id === "dl.mark"),
+      followups: [t(l, "Mark 印怎么用", "How to use"), t(l, "多少钱", "Price"), t(l, "SAIG 集章", "SAIG stamping")],
+      spec: { a2ui: "1.0", title: "Mark 印 · " + t(l, "数字生命的身份证", "digital identity"), subtitle: t(l, "碰一下，留下印记", "Tap and leave a mark"), blocks: [
+        { type: "stats", items: [{ value: "230万", label: t(l, "张卡片", "cards") }, { value: "300+", label: t(l, "家博物馆", "museums") }, { value: "$30", label: t(l, "单张售价", "per card") }] },
+        { type: "timeline", items: [
+          { time: "①", title: t(l, "碰一下", "Tap"), desc: t(l, "手机 NFC 唤起文物数字人", "NFC wakes the digital guide") },
+          { time: "②", title: t(l, "听讲解", "Listen"), desc: t(l, "边走边问，不按固定顺序", "Ask as you walk") },
+          { time: "③", title: t(l, "留下印记", "Leave a mark"), desc: t(l, "记录一段话或一张照片，分享给同款持有人", "Record and share with other holders") },
+        ] },
+        { type: "quote", text: t(l, "它只记录，不评判。", "It records, without judging.") },
+      ] },
+    };
   }
 
   if (/(biwen|弼马温|超脑|算力|数命科技|公司)/i.test(lower)) {
-    return { text: t(l, "数命科技（武汉）有限公司总部在武汉，创始人罗弼文。BIWEN 是组织交付智能体，已为 32 个主体完成 400 多次组织交付；超脑引擎提供多模型算力。", "Digital Life (Wuhan) builds BIWEN, Mark Print and the super-brain engine. BIWEN has organized 400+ deliveries for 32 entities."), facts: FACTS.filter((x) => x.id.startsWith("dl.")), followups: ["BIWEN 是什么", "超脑引擎", "Mark 印"] };
+    return {
+      text: t(l, "数命科技（武汉）总部在武汉，创始人罗弼文。BIWEN 把模糊需求拆成任务并组织人与 AI 交付；超脑引擎提供多模型算力；11 人团队每周四天工作制。", "Digital Life builds BIWEN, the super-brain engine and Mark Print; an 11-person team on a four-day week."),
+      facts: FACTS.filter((x) => x.id.startsWith("dl.")),
+      followups: [t(l, "BIWEN 是什么", "What is BIWEN"), t(l, "超脑引擎", "Super-brain"), t(l, "Mark 印", "Mark Print")],
+      spec: { a2ui: "1.0", title: t(l, "数命科技 · 组织交付", "Digital Life · delivery"), subtitle: t(l, "让每个人都能成为一支队伍", "Everyone can be a whole team"), blocks: [
+        { type: "stats", items: [{ value: "32", label: t(l, "个主体", "entities") }, { value: "400+", label: t(l, "次组织交付", "deliveries") }, { value: "3111", label: t(l, "家企业注册", "companies") }] },
+        { type: "timeline", items: [
+          { time: "弼马温", title: t(l, "需求 → 任务", "Need → tasks"), desc: t(l, "把模糊问题拆成可执行任务并找方案", "Split vague requests into tasks") },
+          { time: "太白金星", title: t(l, "找供给 → 验收", "Match → accept"), desc: t(l, "匹配个人、OPC 或智能体并验收交付", "Match suppliers and accept delivery") },
+          { time: "超脑引擎", title: t(l, "算力底座", "Compute base"), desc: t(l, "支持全球合法合规的大模型调用", "Compliant multi-model compute") },
+        ] },
+        { type: "link", items: [{ label: t(l, "打开官网", "Official site"), url: "https://www.dlife.love/", desc: "dlife.love" }] },
+      ] },
+    };
   }
 
   // 关键词命中事实

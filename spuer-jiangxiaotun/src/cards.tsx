@@ -81,9 +81,9 @@ export function RoutesCard() {
 
 export function ItineraryCard() {
   const day = signal(0);
-  const f = filters();
+  const f = () => filters();
   const chosen = (): TripRoute => ROUTES[routeSeed() % ROUTES.length];
-  const dayCount = () => Math.max(1, Math.min(f.days, 3));
+  const dayCount = () => Math.max(1, Math.min(f().days, 4));
   const stopsForDay = (): Stop[] => {
     const r = chosen();
     const per = Math.ceil(r.stops.length / dayCount());
@@ -95,18 +95,18 @@ export function ItineraryCard() {
     if (idx >= 0) { routeSeed.set(idx); day.set(0); saveCard(); }
   };
   return (
-    <Card title={t(lang(), `你的 ${f.days} 天武汉行程`, `Your ${f.days}-day trip`)} subtitle={t(lang(), `${f.season} · 预算${f.budget} · ${f.interest}`, `${f.season} · ${f.budget}`)}>
+    <Card title={t(lang(), `你的 ${f().days} 天武汉行程`, `Your ${f().days}-day trip`)} subtitle={t(lang(), `${f().season} · 预算${f().budget} · ${f().interest}`, `${f().season} · ${f().budget}`)}>
       <View class="gap-1.5">
         <Text class="text-xs text-muted-foreground">{t(lang(), "天数", "Days")}</Text>
         <View class="flex-row flex-wrap gap-1.5">
           <Each of={[1, 2, 3, 4]} key={(d) => d}>
-            {(d) => <Pill label={`${d()}${t(lang(), "天", "d")}`} active={f.days === d()} onPress={() => { filters.update((x) => ({ ...x, days: d() })); day.set(0); }} />}
+            {(d) => <Pill label={`${d()}${t(lang(), "天", "d")}`} active={f().days === d()} onPress={() => { filters.update((x) => ({ ...x, days: d() })); day.set(0); }} />}
           </Each>
         </View>
         <Text class="text-xs text-muted-foreground">{t(lang(), "季节", "Season")}</Text>
         <View class="flex-row flex-wrap gap-1.5">
           <Each of={["四季", "春", "夏", "秋", "冬"]} key={(x) => x}>
-            {(x) => <Pill label={x()} active={f.season === x()} onPress={() => filters.update((v) => ({ ...v, season: x() }))} />}
+            {(x) => <Pill label={x()} active={f().season === x()} onPress={() => filters.update((v) => ({ ...v, season: x() }))} />}
           </Each>
         </View>
       </View>
@@ -209,62 +209,137 @@ export function SaigCard() {
 }
 
 export function CoordinateCard() {
-  const ans = () => answered();
-  const passed = () => ans().filter(Boolean).length;
-  const current = () => (passed() === 0 ? LAYERS[0] : LAYERS[Math.min(passed(), 3)]);
-  const questions = [
-    t(lang(), "我能说出今天就能交给 AI 的三件事，和三件必须自己做的事", "I can name three tasks to give AI and three to keep"),
-    t(lang(), "五项能力中我至少能独立做到四项", "I can do at least four of the five abilities"),
-    t(lang(), "我的组织半径已经超过一人经营体", "My radius goes beyond a one-person shop"),
-    t(lang(), "我同时满足 FDE 四条件", "I meet all four FDE conditions"),
+  const step = signal(0);
+  const bds = signal<boolean[]>([false, false, false]);
+  const fde = signal<boolean[]>([false, false, false, false]);
+  const steps = [
+    { code: "BDS", zh: "基础认知", en: "Awareness", criteria: t(lang(), "知道自己能用 AI 做什么", "Know what to hand to AI") },
+    { code: "SPU", zh: "个体单元", en: "Individual", criteria: t(lang(), "五项能力能否独立闭环", "Five abilities, delivered alone") },
+    { code: "OPX", zh: "组织形态", en: "Organization", criteria: t(lang(), "一个人的组织半径能撑到多大", "How far your responsibility radius reaches") },
+    { code: "FDE", zh: "交付形态", en: "Delivery", criteria: t(lang(), "从驻场到对结果负责", "From on-site to owning outcomes") },
   ];
+  const abilities = [t(lang(), "独立判断", "Judge"), t(lang(), "调用 AI", "Use AI"), t(lang(), "组织任务", "Organize"), t(lang(), "完成交付", "Deliver"), t(lang(), "承担责任", "Own it")];
+  const bdsTasks = [t(lang(), "找资料 / 整理表格", "Find and organize"), t(lang(), "写初稿 / 润色", "Draft and polish"), t(lang(), "定目标 / 拍板 / 担责", "Decide and own")];
+  const fdeItems = [t(lang(), "供应方雇佣", "Supplier-employed"), t(lang(), "嵌入客户现场", "Embedded on site"), t(lang(), "亲手写生产代码", "Write production code"), t(lang(), "对指标负责并回流", "Own metrics and feed back")];
+  const current = () => steps[step()];
+  const pass = () => (step() === 0 ? bds().filter(Boolean).length : step() === 1 ? answered().filter(Boolean).length : step() === 2 ? opxLevel() + 1 : fde().filter(Boolean).length);
   return (
-    <Card title={t(lang(), "你的四层坐标", "Your four-layer coordinate")} subtitle={t(lang(), "BDS → SPU → OPX → FDE · 由下往上", "Bottom-up, not four parallel cards")}>
-      <View class="gap-2">
-        <Each of={LAYERS.slice().reverse()} key={(x) => x.id}>
-          {(x) => <View class="gap-0.5 rounded-xl border border-border/60 bg-background/70 p-3">
-            <Text class="text-xs text-muted-foreground">{x().code} · {t(lang(), "深度", "depth")} {x().depth}</Text>
-            <Text class="text-sm font-medium text-foreground">{lang() === "zh" ? x().name : x().en}</Text>
-            <Text class="text-xs text-muted-foreground">{x().scale}</Text>
-          </View>}
-        </Each>
-      </View>
-      <View class="gap-2">
-        <Each of={questions} key={(q) => q}>
-          {(q, index) => <Button selected={ans()[index()] ?? false} onPress={() => { answered.update((l) => l.map((v, j) => (j === index() ? !v : v))); saveCard(); }} class="w-full flex-row items-start gap-3 rounded-xl border border-border px-3 py-2 text-left selected:border-primary">
-            <Text class="text-sm text-foreground">{ans()[index()] ? "✓" : "○"}</Text>
-            <Text class="flex-1 text-sm leading-6 text-foreground">{q()}</Text>
+    <Card title={t(lang(), "四层进化坐标", "Four-layer coordinate")} subtitle={t(lang(), "BDS → SPU → OPX → FDE · 由下往上", "Bottom-up path, not four parallel cards")}>
+      <View class="flex-row flex-wrap gap-1.5">
+        <Each of={steps} key={(x) => x.code}>
+          {(x, i) => <Button selected={step() === i()} onPress={() => step.set(i())} class="rounded-full border border-border px-3 py-1.5 text-xs text-foreground active:opacity-80 selected:border-primary selected:bg-primary selected:text-primary-foreground">
+            <Text class="text-xs">{x().code}</Text>
           </Button>}
         </Each>
       </View>
-      <View class="gap-1 rounded-xl bg-muted/60 p-3">
-        <Text class="text-sm font-medium text-foreground">{t(lang(), "位置：", "Position: ") + (lang() === "zh" ? current().name : current().en)}</Text>
-        <Text class="text-xs text-muted-foreground">{t(lang(), "通过 ", "passed ") + passed() + "/4 · " + OPX_LEVELS[opxLevel()].code}</Text>
-        <Text class="text-sm leading-6 text-foreground">{t(lang(), "下一步：先补短板，再把第二单限定在同行业验证复用。", "Next: close the gap, then make the second deal same-industry to prove reuse.")}</Text>
+      <View class="gap-1 rounded-xl bg-primary/8 p-3">
+        <Text class="text-base font-semibold text-foreground">{current().code} · {lang() === "zh" ? current().zh : current().en}</Text>
+        <Text class="text-sm leading-6 text-foreground">{current().criteria}</Text>
+        <Text class="text-xs text-muted-foreground">{t(lang(), "判据：", "Check: ") + pass() + " / 5"}</Text>
       </View>
-      <EvidenceTag facts={factsOf("bds.").concat(factsOf("opx.")).concat(factsOf("fde."))} />
+      <If when={step() === 0}>
+        <View class="gap-1.5">
+          <Text class="text-xs text-muted-foreground">{t(lang(), "哪些能交给 AI？（前两类可交，最后一类必须自己来）", "Which can AI do?")}</Text>
+          <Each of={bdsTasks} key={(x, i) => i}>
+            {(x, i) => <Button selected={bds()[i()]} onPress={() => bds.update((v) => v.map((b, j) => (j === i() ? !b : b)))} class="w-full flex-row items-center gap-3 rounded-xl border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
+              <Text class="text-sm text-foreground">{bds()[i()] ? "✓" : "○"}</Text><Text class="flex-1 text-sm text-foreground">{x()}</Text>
+            </Button>}
+          </Each>
+        </View>
+      </If>
+      <If when={step() === 1}>
+        <View class="flex-row flex-wrap gap-1.5">
+          <Each of={abilities} key={(x, i) => i}>
+            {(x, i) => <Button selected={answered()[i()]} onPress={() => { answered.update((v) => v.map((b, j) => (j === i() ? !b : b))); saveCard(); }} class="rounded-full border border-border px-3 py-1.5 text-xs text-foreground selected:border-primary selected:bg-primary selected:text-primary-foreground">
+              <Text class="text-xs">{x()}</Text>
+            </Button>}
+          </Each>
+        </View>
+      </If>
+      <If when={step() === 2}>
+        <View class="gap-1.5">
+          <Each of={OPX_LEVELS} key={(x) => x.code}>
+            {(x, i) => <Button selected={opxLevel() === i()} onPress={() => { opxLevel.set(i()); saveCard(); }} class="w-full flex-row items-center gap-3 rounded-xl border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
+              <Text class="text-xs font-medium text-primary">{x().code}</Text>
+              <Text class="flex-1 text-sm text-foreground">{x().q}</Text>
+            </Button>}
+          </Each>
+        </View>
+      </If>
+      <If when={step() === 3}>
+        <View class="gap-1.5">
+          <Each of={fdeItems} key={(x, i) => i}>
+            {(x, i) => <Button selected={fde()[i()]} onPress={() => fde.update((v) => v.map((b, j) => (j === i() ? !b : b)))} class="w-full flex-row items-center gap-3 rounded-xl border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
+              <Text class="text-sm text-foreground">{fde()[i()] ? "✓" : "○"}</Text><Text class="flex-1 text-sm text-foreground">{x()}</Text>
+            </Button>}
+          </Each>
+        </View>
+      </If>
+      <View class="gap-1 rounded-xl bg-muted/60 p-3">
+        <Text class="text-sm font-medium text-foreground">{t(lang(), "你的位置", "Your position") + " · " + OPX_LEVELS[opxLevel()].code}</Text>
+        <Text class="text-sm leading-6 text-foreground">{t(lang(), "下一步：先补当前层短板，再把第二单限定在同行业验证复用。", "Next: close this layer's gap, then make the second deal same-industry.")}</Text>
+      </View>
+      <View class="flex-row flex-wrap gap-2">
+        <LinkButton label={t(lang(), "BDS 是什么", "What is BDS")} onPress={() => send(t(lang(), "BDS 是什么", "What is BDS"))} />
+        <LinkButton primary label={t(lang(), "问我的坐标", "Ask about my coordinate")} onPress={() => send(t(lang(), "我的 SPU 坐标", "My SPU coordinate"))} />
+      </View>
+      <EvidenceTag facts={factsOf("bds.").concat(factsOf("spu.")).concat(factsOf("opx.")).concat(factsOf("fde."))} />
     </Card>
   );
 }
 
 export function TechCard() {
+  const demo = signal<string[]>([]);
+  const metrics = [
+    { v: "300+", l: t(lang(), "家博物馆", "museums") },
+    { v: "230万", l: t(lang(), "张 Mark 印", "cards") },
+    { v: "3111", l: t(lang(), "家企业注册", "companies") },
+    { v: "11", l: t(lang(), "人团队", "person team") },
+  ];
+  const products = PRODUCTS;
+  const runDemo = () => demo.set([
+    t(lang(), "① 需求：做一个活动报名系统", "1. Need: an event signup system"),
+    t(lang(), "② 拆任务：需求梳理 / 表单 / 通知 / 看板 / 验收", "2. Tasks: discovery / form / notice / dashboard / acceptance"),
+    t(lang(), "③ 三段验收：技术交付 / 流程变化 / 业务指标", "3. Three-part acceptance"),
+    t(lang(), "演示逻辑，非线上引擎。", "Demo logic, not the live engine."),
+  ]);
   return (
     <Card title={t(lang(), "数命科技", "Digital Life")} subtitle={t(lang(), "BIWEN · Mark 印 · 超脑引擎 · SPU 社区", "Products and community")}>
-      <FactLines facts={factsOf("dl.co")} />
+      <View class="flex-row flex-wrap gap-2">
+        <Each of={metrics} key={(m) => m.v}>
+          {(m) => <View class="min-w-[110px] flex-1 gap-0.5 rounded-xl bg-muted/60 p-3">
+            <Text class="text-lg font-semibold text-foreground">{m().v}</Text>
+            <Text class="text-xs text-muted-foreground">{m().l}</Text>
+          </View>}
+        </Each>
+      </View>
       <View class="gap-2">
-        <Each of={PRODUCTS} key={(p) => p.id}>
-          {(p) => <View class="gap-1 rounded-xl border border-border/60 bg-background/70 p-3">
-            <Text class="text-sm font-semibold text-foreground">{p().name}</Text>
-            <Text class="text-xs text-muted-foreground">{p().role}</Text>
+        <Each of={products} key={(p) => p.id}>
+          {(p) => <View class="gap-1 rounded-xl border border-border/60 bg-background/60 p-3">
+            <View class="flex-row items-center gap-2">
+              <View class="h-7 w-7 items-center justify-center rounded-lg bg-primary/10"><Text class="text-xs font-semibold text-primary">{p().name.slice(0, 1)}</Text></View>
+              <Text class="text-sm font-semibold text-foreground">{p().name}</Text>
+              <Text class="text-xs text-muted-foreground">{p().role}</Text>
+            </View>
             <Text class="text-sm leading-6 text-foreground">{lang() === "zh" ? p().desc : (PRODUCT_EN[p().id] ?? p().desc)}</Text>
           </View>}
         </Each>
       </View>
-      <View class="flex-row flex-wrap gap-2">
-        <Pill label="BIWEN" onPress={() => send("BIWEN 是什么")} />
-        <Pill label="Mark 印" onPress={() => send("Mark 印怎么用")} />
-        <Pill label={t(lang(), "社区机制", "Community")} onPress={() => send(t(lang(), "社区怎么加入", "How to join"))} />
+      <View class="gap-1.5">
+        <View class="flex-row flex-wrap gap-2">
+          <Pill label={t(lang(), "BIWEN 演示", "BIWEN demo")} onPress={runDemo} />
+          <Pill label="Mark 印" onPress={() => send(t(lang(), "Mark 印怎么用", "How to use Mark Print"))} />
+          <Pill label={t(lang(), "社区机制", "Community")} onPress={() => send(t(lang(), "社区怎么加入", "How to join"))} />
+        </View>
+        <If when={demo().length > 0}>
+          <View class="gap-1 rounded-xl bg-muted/60 p-3">
+            <Each of={demo()} key={(x, i) => i}>
+              {(x) => <Text class="text-sm leading-6 text-foreground">{x()}</Text>}
+            </Each>
+          </View>
+        </If>
       </View>
+      <LinkButton label={t(lang(), "打开官网", "Official site")} onPress={() => send(t(lang(), "SAIG 官网", "SAIG official site"))} />
       <EvidenceTag facts={factsOf("dl.")} />
     </Card>
   );

@@ -59,3 +59,27 @@ test("SAIG 卡：按身份切换内容", async () => {
   await app.press("我是观众");
   expect(app.texts()).toContain("六大主题区，按容量分时预约");
 });
+
+test("旅游规划：天数筛选真实生效", async () => {
+  const app = await open("./App.tsx");
+  await app.press("旅游规划");
+  await app.waitFor("你的 3 天武汉行程");
+  await app.press("4天");
+  expect(app.texts()).toContain("你的 4 天武汉行程");
+});
+
+test("超体 SPU：四层页签可切换", async () => {
+  const app = await open("./App.tsx");
+  await app.press("SPU 个体单元");
+  await app.waitFor("四层进化坐标");
+  await app.press("OPX");
+  expect(app.texts()).toContain("你离开两周业务照转吗？");
+});
+
+test("数命科技：BIWEN 演示可运行", async () => {
+  const app = await open("./App.tsx");
+  await app.press("产品总览");
+  await app.waitFor("BIWEN 演示");
+  await app.press("BIWEN 演示");
+  expect(app.texts()).toContain("③ 三段验收：技术交付 / 流程变化 / 业务指标");
+});

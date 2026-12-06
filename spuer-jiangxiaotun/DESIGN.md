@@ -133,3 +133,11 @@
 - SAIG：卡片改为统计块 + 四种身份（选手/观众/出单/摆摊）页签；store 回答按身份分流，观众答分时预约与碰卡、出单答三类订单与验收、摆摊答摊位与兑换券。
 - 所有场景回答输出 A2UI spec（stats / timeline / link / source），不再是文字堆；官网链接可点击。
 - 测试 8/8 通过（新增社区场景切换、SAIG 身份切换、Top10/Day/换一换）。
+
+## 全模块交互修复（12-06 晚二）
+
+- 修复旅游规划天数/季节筛选的快照 BUG：`const f = filters()` 改为 `const f = () => filters()`，标题、判据、Day 数、选中态全部响应式；4 天筛选现在显示 Day1–Day4。
+- 超体 SPU 卡重做：四层页签（BDS/SPU/OPX/FDE），每层有可交互判据（BDS 任务分拣、SPU 五能力勾选、OPX 五级判定问句、FDE 四条件勾选），结果区显示当前位置与下一步。
+- 数命科技卡重做：四项运营数据（300+/230万/3111/11）+ 四产品卡 + BIWEN 可运行演示器 + 官网入口。
+- store 的 SPU/OPX/FDE/Mark/BIWEN 回答全部升级为 A2UI spec（stats/list/timeline/quote/link/source），不再纯文本堆砌。
+- 回归测试 11/11 通过（新增天数筛选、四层页签、BIWEN 演示）。
