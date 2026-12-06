@@ -1,6 +1,7 @@
 import { LayoutAnimation, signal, Storage, UrlScheme } from "nsh";
 import { FACTS, ROUTES, QUICK, t, type Fact, type Lang } from "./data";
 import { loadSettings, modelReply } from "./model";
+import { playTap } from "./sound";
 import { type A2UISpec } from "./a2ui";
 
 export type Domain = "wuhan" | "spu" | "tech";
@@ -45,6 +46,7 @@ void Storage.getItem("jxt.chat").then((v) => {
   } catch { /* 忽略损坏的本地记录 */ }
 });
 export function saveCard(): void {
+  playTap();
   void Storage.setItem("jxt.card", JSON.stringify({ answered: answered(), opx: opxLevel() }));
 }
 void Storage.getItem("jxt.card").then((v) => {
@@ -120,6 +122,7 @@ export function pushBot(text: string, facts?: Fact[], kind?: MsgKind, spec?: A2U
 
 /** 左侧能力/泊位点击：小豚先“想一下”，再把卡片作为它的回复说出来。 */
 export function ask(kind: MsgKind, label: string, intro: string): void {
+  playTap();
   messages.update((list) => [...list, { id: nextId++, role: "user", text: label }]);
   thinking.set(true);
   followups.set([]);
@@ -132,6 +135,7 @@ export function ask(kind: MsgKind, label: string, intro: string): void {
 }
 
 export function send(text: string): void {
+  playTap();
   const q = text.trim();
   if (!q.length) return;
   messages.update((list) => [...list, { id: nextId++, role: "user", text: q }]);

@@ -10,7 +10,7 @@ export interface ModelSettings {
   readAloud: boolean;
 }
 
-const KEY = "jxt.model";
+const KEY = "jxt.model.v2";
 
 /** 官网入口作为 A2UI link block 的候选数据：模型输出时 url 字段必须取自这里。 */
 export const OFFICIAL_LINKS: { label: string; url: string; desc?: string }[] = [
@@ -25,8 +25,8 @@ const OFFICIAL = "官网 " + OFFICIAL_LINKS[0].url + " ；赛事页 " + OFFICIAL
 
 export const defaultSettings: ModelSettings = {
   enabled: false,
-  baseUrl: "https://x.uumit.com/v1",
-  model: "deepseek-v4.1-flash",
+  baseUrl: "https://api.deepseek.com/v1",
+  model: "deepseek-chat",
   apiKey: "",
   readAloud: false,
 };

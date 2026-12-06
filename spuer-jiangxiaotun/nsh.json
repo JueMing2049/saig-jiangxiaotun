@@ -57,6 +57,7 @@
         "https",
         "mailto"
       ]
-    }
+    },
+    "audio": true
   }
 }

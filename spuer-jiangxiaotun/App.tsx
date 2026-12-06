@@ -26,6 +26,8 @@ import pngBiwen from "./assets/icons/biwen.png";
 import pngMark from "./assets/icons/mark.png";
 import pngNetwork from "./assets/icons/network.png";
 import voiceIcon from "./assets/icons/voice.svg";
+import globeIcon from "./assets/icons/globe.svg";
+import skylineIcon from "./assets/icons/skyline.svg";
 import {
   activeRail, ask, chatOpen, clearLocal, dockState, followups, lang, messages, quickQuestions, settingsOpen,
   send, sourcesOpen, summon, theme, thinking, type MsgKind,
@@ -33,6 +35,7 @@ import {
 import { CardFor } from "./src/cards";
 import { A2UISurface } from "./src/a2ui";
 import { defaultSettings, getSettings, setSettings, testConnection } from "./src/model";
+import { setSounds, soundsOn } from "./src/sound";
 import { EvidenceTag } from "./src/ui";
 import { FACTS, t, type Lang } from "./src/data";
 
@@ -70,6 +73,7 @@ const GROUPS: { zh: string; en: string; icon: ImageAsset | string; items: RailIt
 ];
 
 const MOBILE_ITEMS = GROUPS.flatMap((g) => g.items);
+const MOBILE_ROWS: RailItem[][] = [MOBILE_ITEMS.slice(0, 3), MOBILE_ITEMS.slice(3, 6), MOBILE_ITEMS.slice(6, 9), MOBILE_ITEMS.slice(9, 12)];
 
 function runItem(it: RailItem): void {
   const l = lang();
@@ -208,6 +212,12 @@ function SettingsPanel() {
         <Button selected={read()} onPress={() => read.update((v) => !v)} class="rounded-lg border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
           <Text class="text-sm text-foreground">{read() ? t(lang(), "朗读已开启（系统 TTS 待接入）", "Read-aloud on (system TTS pending)") : t(lang(), "朗读未开启", "Read-aloud off")}</Text>
         </Button>
+        <Button selected={soundsOn()} onPress={() => setSounds(!soundsOn())} class="rounded-lg border border-border px-3 py-2 text-left selected:border-primary selected:bg-primary/10">
+          <Text class="text-sm text-foreground">{soundsOn() ? t(lang(), "按钮音效 · 开", "Button sounds · on") : t(lang(), "按钮音效 · 关", "Button sounds · off")}</Text>
+        </Button>
+        <Button onPress={() => { settingsOpen.set(false); ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these.")); }} class="rounded-lg border border-border px-3 py-2 text-left active:opacity-80">
+          <Text class="text-sm text-foreground">{t(lang(), "资料室 · 查看来源", "Sources")}</Text>
+        </Button>
         <Text class="text-xs text-muted-foreground">{t(lang(), "语音输入需要系统语音能力，本轮先保留入口。", "Voice input needs the system's speech capability; the entry is reserved.")}</Text>
       </View>
     </View>
@@ -250,6 +260,63 @@ function MessageRow(props: { msg: any; withCard?: boolean }) {
   );
 }
 
+function Hero() {
+  const float = useFloat();
+  const enter = createMotion({ initial: { opacity: 0, translateY: 14 } });
+  void enter.play("fadeInUp", { duration: 320 });
+  const tiles = [
+    { kind: "wuhan" as MsgKind, icon: pngWuhan, zh: "介绍武汉", en: "Wuhan", desc: "三镇 · 百湖 · 文脉", descEn: "Three towns, a hundred lakes" },
+    { kind: "itinerary" as MsgKind, icon: pngTrip, zh: "旅游规划", en: "Trip planner", desc: "Top10 线路 · Day 时间轴", descEn: "Top 10 routes and day plans" },
+    { kind: "community" as MsgKind, icon: pngCommunity, zh: "智民里 SPU 社区", en: "SPU Community", desc: "空间 · 机制 · 加入", descEn: "Space, mechanism, join" },
+    { kind: "saig" as MsgKind, icon: pngAi, zh: "SAIG 比赛", en: "SAIG", desc: "选手 · 观众 · 出单 · 摆摊", descEn: "Four roles, one event" },
+  ];
+  return (
+    <Scroll style={{ flex: 1, width: "100%" }}>
+      <View style={enter.style} class="mx-auto w-full max-w-[640px] items-center gap-4 px-4 py-5">
+        <View class="flex-row flex-wrap items-center justify-center gap-2">
+          <View class="flex-row items-center gap-1.5 rounded-full border border-primary/40 bg-card/80 px-3 py-1">
+            <Image src={globeIcon} class="h-4 w-4" />
+            <Text class="text-xs font-medium text-primary">SAIG 2026</Text>
+          </View>
+          <View class="flex-row items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 py-1">
+            <Image src={skylineIcon} class="h-4 w-8" />
+            <Text class="text-xs text-foreground">{t(lang(), "中国光谷", "Optics Valley")}</Text>
+          </View>
+        </View>
+        <Image src={mascot} style={{ width: 150, height: 150, transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) }] }} />
+        <View class="items-center gap-1">
+          <Text role="header" class="text-3xl font-semibold text-foreground">{t(lang(), "江小豚", "Jiang Xiaotun")}</Text>
+          <Text class="text-sm text-muted-foreground">{t(lang(), "武汉数命 SPU 城市 AI 接待员", "Wuhan SPU city AI receptionist")}</Text>
+          <Text class="text-center text-sm leading-6 text-foreground">{t(lang(), "黄鹤楼的早晨，光谷的深夜，都陪你走。", "From the Crane Tower morning to the Optics Valley night.")}</Text>
+        </View>
+        <View class="w-full grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Each of={tiles} key={(x) => x.kind}>
+            {(x) => <Button onPress={() => { const intro = INTRO[x().kind]; ask(x().kind, lang() === "zh" ? x().zh : x().en, intro ? (lang() === "zh" ? intro.zh : intro.en) : ""); }} style={{ minWidth: 0 }} class="w-full flex-row items-center gap-2 overflow-hidden rounded-2xl border border-border/70 bg-card/85 p-2.5 text-left shadow-sm transition-all hover:bg-muted active:scale-[0.98] active:opacity-80">
+              <Image src={x().icon} class="h-8 w-8 shrink-0 rounded-lg" />
+              <View style={{ minWidth: 0, width: "100%" }} class="flex-1 gap-0.5">
+                <Text style={{ width: "100%", numberOfLines: 1 }} class="text-sm font-semibold text-foreground">{lang() === "zh" ? x().zh : x().en}</Text>
+                <Text style={{ width: "100%", numberOfLines: 2 }} class="text-xs text-muted-foreground">{lang() === "zh" ? x().desc : x().descEn}</Text>
+              </View>
+            </Button>}
+          </Each>
+        </View>
+        <View class="flex-row flex-wrap justify-center gap-1.5">
+          <Button onPress={() => { const intro = INTRO["routes"]; ask("routes", t(lang(), "Top10 线路", "Top 10 routes"), intro ? (lang() === "zh" ? intro.zh : intro.en) : ""); }} class="rounded-full border border-border bg-card/75 px-3 py-1.5 active:opacity-80">
+            <Text class="text-xs text-foreground">{t(lang(), "Top10 线路", "Top 10 routes")}</Text>
+          </Button>
+          <Button onPress={() => send(t(lang(), "报名方式", "How to register"))} class="rounded-full border border-border bg-card/75 px-3 py-1.5 active:opacity-80">
+            <Text class="text-xs text-foreground">{t(lang(), "报名方式", "Register")}</Text>
+          </Button>
+          <Button onPress={() => send(t(lang(), "社区怎么加入", "How to join"))} class="rounded-full border border-border bg-card/75 px-3 py-1.5 active:opacity-80">
+            <Text class="text-xs text-foreground">{t(lang(), "社区怎么加入", "Join the community")}</Text>
+          </Button>
+        </View>
+        <Text class="text-center text-xs text-muted-foreground">{t(lang(), "12.18–20 · 武汉江岸 · 108 位选手 · US$1M 奖池", "Dec 18–20 · Jiang'an, Wuhan · 108 makers · US$1M")}</Text>
+      </View>
+    </Scroll>
+  );
+}
+
 function Conversation() {
   const end = signal<{ scrollToEnd: (o?: { animated?: boolean }) => void } | null>(null);
   effect(() => {
@@ -258,7 +325,13 @@ function Conversation() {
     const ref = end();
     if (ref) ref.scrollToEnd({ animated: true });
   });
+  const hero = () => messages().length <= 1 && !thinking();
   return (
+    <View style={{ flex: 1, width: "100%" }}>
+    <If when={hero()}>
+      <Hero />
+    </If>
+    <If when={!hero()}>
     <Scroll ref={end as any} style={{ flex: 1, width: "100%" }}>
       <View style={{ width: "100%" }} class="mx-auto max-w-[820px] gap-5 px-3 py-5 lg:px-6 lg:py-6">
         <Each of={messages()} key={(m: any) => String(m.id)}>
@@ -283,6 +356,8 @@ function Conversation() {
         </If>
       </View>
     </Scroll>
+    </If>
+    </View>
   );
 }
 
@@ -292,17 +367,17 @@ function Composer() {
   return (
     <View class="w-full border-t border-border/60 bg-background/80 px-3 py-3 backdrop-blur-xl lg:px-6">
       <View style={{ width: "100%", maxWidth: 768 }} class="mx-auto gap-2">
-        <View class="flex-row flex-wrap gap-1.5">
+        <View class="flex-row flex-wrap justify-center gap-1.5">
           <Each of={quickQuestions().slice(0, 5)} key={(q) => q}>
-            {(q) => <Button onPress={() => send(q())} class="rounded-full border border-border/70 bg-card/70 px-2.5 py-1 active:opacity-80">
-              <Text class="text-xs text-muted-foreground">{q()}</Text>
+            {(q) => <Button onPress={() => send(q())} style={{ maxWidth: 128, overflow: "hidden" }} class="rounded-full border border-border/70 bg-card/70 px-2.5 py-1 active:opacity-80">
+              <Text style={{ numberOfLines: 1 }} class="text-xs text-muted-foreground">{q()}</Text>
             </Button>}
           </Each>
         </View>
         <View class="flex-row items-end gap-2">
           <Image src={mascot} class="h-10 w-10 shrink-0 lg:h-12 lg:w-12" />
           <Input value={draft()} onChange={(e) => draft.set(e.value)} onSubmit={(e) => { draft.set(e.text); submit(); }} placeholder={t(lang(), "问我任何关于武汉、社区、行程与 SAIG 的问题…", "Ask me about Wuhan, the community, trips or SAIG…")} returnKeyType="send" style={{ flex: 1, minWidth: 0 }} class="rounded-full border border-border bg-card px-4 py-2.5 text-foreground" />
-          <Button onPress={submit} class="rounded-full bg-primary px-4 py-2.5 active:opacity-80 lg:px-5">
+          <Button onPress={submit} style={{ flexShrink: 0 }} class="rounded-full bg-primary px-4 py-2.5 active:opacity-80 lg:px-5">
             <Text class="text-sm text-primary-foreground">{t(lang(), "发送", "Send")}</Text>
           </Button>
         </View>
@@ -315,26 +390,25 @@ function MobileHeader() {
   return (
     <View class="gap-2 border-b border-border/60 bg-background/75 px-4 py-2.5 backdrop-blur-xl lg:hidden">
       <View class="flex-row items-center justify-between">
-        <View class="gap-0">
+        <View style={{ minWidth: 0 }} class="gap-0">
           <Text class="text-sm font-semibold text-foreground">{t(lang(), "江小豚", "Jiang Xiaotun")}</Text>
-          <Text class="text-xs text-muted-foreground">{t(lang(), "武汉城市 AI 接待员", "Wuhan AI receptionist")}</Text>
+          <Text style={{ numberOfLines: 1 }} class="text-xs text-muted-foreground">{t(lang(), "武汉 AI 接待员", "Wuhan receptionist")}</Text>
         </View>
         <View class="flex-row items-center gap-2">
           <TopActions />
-          <Button onPress={() => ask("sources", t(lang(), "资料来源", "Sources"), t(lang(), "我只用这些资料回答你。", "Every answer comes from these."))} class="rounded-full border border-border px-3 py-1">
-            <Text class="text-xs text-foreground">{t(lang(), "资料室", "Sources")}</Text>
-          </Button>
         </View>
       </View>
-      <Scroll horizontal class="w-full">
-        <View class="flex-row gap-2">
-          <Each of={MOBILE_ITEMS} key={(x) => x.zh}>
-            {(x) => <Button onPress={() => runItem(x())} class="rounded-full border border-border/70 bg-card/80 px-3 py-1.5 active:opacity-80">
-              <Text class="text-xs text-foreground">{lang() === "zh" ? x().zh : x().en}</Text>
-            </Button>}
-          </Each>
-        </View>
-      </Scroll>
+      <View class="w-full gap-1.5">
+        <Each of={MOBILE_ROWS} key={(row) => row[0].zh}>
+          {(row) => <View class="w-full flex-row gap-1.5">
+            <Each of={row()} key={(x) => x.zh}>
+              {(x) => <Button onPress={() => runItem(x())} style={{ flex: 1, minWidth: 0, overflow: "hidden" }} class="items-center justify-center rounded-full border border-border/70 bg-card/80 px-1 py-1.5 active:opacity-80">
+                <Text style={{ width: "100%", textAlign: "center", numberOfLines: 1 }} class="text-xs text-foreground">{lang() === "zh" ? x().zh : x().en}</Text>
+              </Button>}
+            </Each>
+          </View>}
+        </Each>
+      </View>
     </View>
   );
 }
@@ -355,7 +429,7 @@ function App() {
       </If>
       <View class="relative w-full flex-1 flex-row overflow-hidden">
         <LeftRail />
-        <View style={{ flex: 1, minWidth: 0 }} class="flex-col">
+        <View style={{ flex: 1, minWidth: 0, width: "100%", maxWidth: "100%", overflow: "hidden" }} class="flex-col">
           <View class="hidden w-full flex-row items-center justify-between border-b border-border/60 bg-background/60 px-6 py-2 backdrop-blur-xl lg:flex">
             <Text class="text-xs text-muted-foreground">{t(lang(), "接待中 · 武汉在地", "Receiving · in Wuhan")}</Text>
             <TopActions />

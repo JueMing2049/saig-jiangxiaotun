@@ -57,3 +57,9 @@ desktop.ini
 
 # 本地测试代理（不含密钥）
 .deepseek-proxy*.py
+
+# 本地发布标记与应用临时文件
+.wbapp_*.genie
+.evo/
+.chrome-debug/
+jiangxiaotun-promo/

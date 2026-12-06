@@ -100,9 +100,9 @@
 - A2UI：新增 `src/a2ui.tsx`，定义 `A2UISpec`（title/subtitle + text/stats/list/chips/source blocks）与统一 `A2UISurface` 渲染；`src/model.ts` 的模型回复会解析 JSON spec，成功则渲染 UI，否则回落纯文本。
 - 模型输出协议写进 system prompt（只输出 JSON、最多 4 个 block、事实必须来自片段）。本地 mock 上游返回 A2UI JSON 时，界面已实测渲染出标题、统计块、文本、chips 与来源。
 
-## 真实模型接入：deepseek-v4.1-flash @ x.uumit.com（20:55）
+## 真实模型接入与默认端点（12-06）
 
-- 默认端点改为 `https://x.uumit.com/v1`，模型 `deepseek-v4.1-flash`；`capabilities.network.hosts` 加入 `x.uumit.com`。
+- 默认端点：`https://api.deepseek.com/v1` + `deepseek-chat`；支持在设置中替换为任意 OpenAI 兼容端点；`capabilities.network.hosts` 同时保留 `api.deepseek.com` 与可选端点。
 - 该模型返回 `reasoning` 字段；`max_tokens` 从 320 提到 **1200**，否则额度被推理吃掉、`content` 为空。
 - 实测：`/models` 200；设置里「测试连接」返回成功；提问「武汉为什么叫江城」得到 A2UI JSON（标题「江城由来」、正文、来源），界面渲染为统一 UI 卡。
 - Key 只在设置面板填入、存本机 Storage，不进仓库；默认值为空。

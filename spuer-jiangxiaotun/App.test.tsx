@@ -10,13 +10,13 @@ test("首屏以小豚为主体，左侧能力入口可见", async () => {
 
 test("点「介绍武汉」，小豚用卡片回复", async () => {
   const app = await open("./App.tsx");
-  await app.press("介绍武汉");
+  await app.press("介绍武汉 >> nth=0");
   await app.waitFor("166");
 });
 
 test("点「旅游规划」，回复一张行程卡而不是跳页", async () => {
   const app = await open("./App.tsx");
-  await app.press("旅游规划");
+  await app.press("旅游规划 >> nth=0");
   await app.waitFor("Day 1");
 });
 
@@ -34,7 +34,7 @@ test("英文切换覆盖左侧能力与卡片", async () => {
 
 test("旅游规划：Top10、Day页签与换一换都可用", async () => {
   const app = await open("./App.tsx");
-  await app.press("旅游规划");
+  await app.press("旅游规划 >> nth=0");
   await app.waitFor("你的 3 天武汉行程");
   expect(app.texts()).toContain("Top 10 经典线路 · 点选即换");
   await app.press("Day 2");
@@ -44,7 +44,7 @@ test("旅游规划：Top10、Day页签与换一换都可用", async () => {
 
 test("社区卡：空间/机制/加入三个场景切换", async () => {
   const app = await open("./App.tsx");
-  await app.press("智民里 SPU 社区");
+  await app.press("智民里 SPU 社区 >> nth=0");
   await app.waitFor("空间与服务");
   await app.press("运行机制");
   expect(app.texts()).toContain("AI 工坊组织人与智能体完成交付");
@@ -54,7 +54,7 @@ test("社区卡：空间/机制/加入三个场景切换", async () => {
 
 test("SAIG 卡：按身份切换内容", async () => {
   const app = await open("./App.tsx");
-  await app.press("SAIG 比赛");
+  await app.press("SAIG 比赛 >> nth=0");
   await app.waitFor("我是选手");
   await app.press("我是观众");
   expect(app.texts()).toContain("六大主题区，按容量分时预约");
@@ -62,7 +62,7 @@ test("SAIG 卡：按身份切换内容", async () => {
 
 test("旅游规划：天数筛选真实生效", async () => {
   const app = await open("./App.tsx");
-  await app.press("旅游规划");
+  await app.press("旅游规划 >> nth=0");
   await app.waitFor("你的 3 天武汉行程");
   await app.press("4天");
   expect(app.texts()).toContain("你的 4 天武汉行程");
